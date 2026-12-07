@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { runNpm } from '../../../../tools/adk/airgap-bundle.mjs';
+import { packPublicPackages } from '../../../../tools/adk/airgap-bundle.mjs';
+import { installLocalTarballs } from '../../../../tools/adk/pack-install.mjs';
 
 /** The CLI reports the version in packages/addon-cli/package.json. */
 const CLI_VERSION: string = JSON.parse(
@@ -37,17 +38,22 @@ describe('installed kassis-addon CLI', () => {
     fs.mkdirSync(packs);
     fs.mkdirSync(client);
     try {
-      runNpm(['pack', '--workspace', '@kassis/addon-api', '--pack-destination', packs], repo);
-      runNpm(['pack', '--workspace', '@kassis/addon-sdk', '--pack-destination', packs], repo);
-      runNpm(['pack', '--workspace', '@kassis/addon-testkit', '--pack-destination', packs], repo);
-      runNpm(['pack', '--workspace', '@kassis/addon-cli', '--pack-destination', packs], repo);
-      const tarballs = fs
-        .readdirSync(packs)
-        .filter((name) => name.endsWith('.tgz'))
-        .map((name) => path.join(packs, name));
-      expect(tarballs).toHaveLength(4);
-      runNpm(['init', '-y'], client);
-      runNpm(['install', ...tarballs, '--no-fund', '--no-audit'], client);
+      const packed = packPublicPackages(repo, packs);
+      const names = packed.map((item) => item.name);
+      expect(names).toEqual(
+        expect.arrayContaining([
+          '@kassis/addon-api',
+          '@kassis/addon-sdk',
+          '@kassis/addon-testkit',
+          '@kassis/addon-cli',
+          '@kassis/adk-protocol',
+        ])
+      );
+      expect(names).not.toContain('@kassis/mcp-contract');
+      expect(names).not.toContain('@kassis/adk-core');
+      installLocalTarballs(client, packed, {
+        npmrc: '@kassis:registry=http://127.0.0.1:9/\n',
+      });
       const version = runCli(client, ['--version']);
       expect(version.status).toBe(0);
       expect(version.stdout).toContain(`kassis-addon ${CLI_VERSION}`);

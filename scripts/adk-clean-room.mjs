@@ -6,8 +6,10 @@
  *   node scripts/adk-clean-room.mjs --airgap --bundle=<dir>
  *
  * The default run uses this repository checkout. It packs the four public packages
- * (@kassis/addon-api, addon-sdk, addon-cli, addon-testkit). It does not pack
- * @kassis/mcp-contract. It does not deploy or approve. After package, `dev` runs
+ * (@kassis/addon-api, addon-sdk, addon-cli, addon-testkit) and every fixed-group
+ * package those four depend on, including @kassis/adk-protocol. It does not pack
+ * @kassis/mcp-contract or @kassis/adk-core unless one of the four depends on them.
+ * It does not deploy or approve. After package, `dev` runs
  * against the pinned devhost image, or prints `blocked` when that image is not
  * published yet (P22/P29). --airgap installs file: tarballs and refuses the registry.
  */
@@ -29,6 +31,7 @@ import {
   runNpm,
   writeAirgapBundle,
 } from '../tools/adk/airgap-bundle.mjs';
+import { installLocalTarballs, pinFileSpecs } from '../tools/adk/pack-install.mjs';
 import {
   CLEAN_ROOM_SCAFFOLD_REFUSALS,
   CLEAN_ROOM_SCAFFOLD_SUCCESS,
@@ -334,16 +337,7 @@ function alignPackedKassisDeps(addonDir, specs) {
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('addon package.json is not an object');
   }
-  for (const field of ['dependencies', 'devDependencies']) {
-    const deps = field in parsed ? parsed[field] : null;
-    if (deps === null || typeof deps !== 'object' || Array.isArray(deps)) continue;
-    for (const name of Object.keys(deps)) {
-      const spec = specs[name];
-      if (typeof spec === 'string' && spec.startsWith('file:')) {
-        deps[name] = spec;
-      }
-    }
-  }
+  pinFileSpecs(parsed, specs);
   fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
@@ -416,6 +410,7 @@ function usePackedDependencies(addonDir, specs) {
   for (const name of AIRGAP_TOOLCHAIN) {
     if (specs[name]) parsed.devDependencies[name] = specs[name];
   }
+  pinFileSpecs(parsed, specs);
   fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
@@ -534,10 +529,7 @@ async function runOnline(writeBundle) {
     const installDir = path.join(work, 'install');
     fs.mkdirSync(installDir);
     process.stdout.write('install tarballs\n');
-    runNpm(
-      ['install', '--no-package-lock', '--no-audit', '--no-fund', ...tarballs.map((item) => item.file)],
-      installDir
-    );
+    installLocalTarballs(installDir, tarballs);
     process.stdout.write('import runtime entries\n');
     importRuntime(installDir);
     process.stdout.write('publish dry-run\n');
@@ -567,12 +559,18 @@ async function runOnline(writeBundle) {
 }
 
 /**
- * @param {string} bundleDir
+ * Public packages plus any other @kassis tarball in the bundle index.
  * @param {Record<string, string>} index
- * @param {readonly string[]} names
- * @param {string} installDir
  * @returns {string[]}
  */
+function kassisBundleNames(index) {
+  const names = new Set(PUBLIC_PACKAGE_NAMES);
+  for (const name of Object.keys(index)) {
+    if (name.startsWith('@kassis/')) names.add(name);
+  }
+  return [...names];
+}
+
 function specifiersFor(bundleDir, index, names, installDir) {
   return names.map((name) => {
     const rel = index[name];
@@ -608,6 +606,13 @@ function useBundlePackages(addonDir, bundleDir, index) {
     typescript: spec('typescript'),
     vite: spec('vite'),
   };
+  /** @type {Record<string, string>} */
+  const specs = {};
+  for (const name of kassisBundleNames(index)) {
+    specs[name] = spec(name);
+  }
+  for (const name of AIRGAP_TOOLCHAIN) specs[name] = spec(name);
+  pinFileSpecs(parsed, specs);
   fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
@@ -623,22 +628,14 @@ async function runAirgap(bundleDir) {
     const cacheDir = path.join(resolved, 'npm-cache');
     const installDir = path.join(work, 'install');
     process.stdout.write('air-gap install\n');
-    const names = [...PUBLIC_PACKAGE_NAMES, ...AIRGAP_TOOLCHAIN];
-    const dependencies = {};
-    for (const name of names) {
+    const names = [...kassisBundleNames(index), ...AIRGAP_TOOLCHAIN];
+    const tarballs = names.map((name) => {
       const rel = index[name];
       if (typeof rel !== 'string') throw new Error(`air-gap bundle has no tarball for ${name}`);
-      dependencies[name] = fileSpec(path.join(resolved, rel));
-    }
-    fs.mkdirSync(installDir, { recursive: true });
-    fs.writeFileSync(path.join(installDir, 'package.json'), `${JSON.stringify({ dependencies }, null, 2)}\n`);
-    runNpm(
-      ['install', '--no-package-lock', '--offline', '--no-audit', '--no-fund', '--cache', cacheDir],
-      installDir,
-      'pipe',
-      { npm_config_offline: 'true' }
-    );
-    const specs = { ...dependencies };
+      return { name, file: path.join(resolved, rel) };
+    });
+    installLocalTarballs(installDir, tarballs, { offline: true, cacheDir });
+    const specs = Object.fromEntries(tarballs.map((item) => [item.name, fileSpec(item.file)]));
     process.stdout.write('air-gap client flow\n');
     await exerciseClient(installedCli(installDir), work, specs, { offline: true, cacheDir });
     passed = true;
