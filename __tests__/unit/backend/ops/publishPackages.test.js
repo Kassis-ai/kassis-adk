@@ -9,6 +9,7 @@ import {
   NPM_TOKEN_HELP,
   formatSummaryTable,
   githubActionsProvenance,
+  latestTagRepair,
   parsePublishArgs,
   resolveAuth,
   selectPackages,
@@ -88,6 +89,19 @@ describe('publish-packages helpers', () => {
     expect(snapshotVersion('0.2.0', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
     expect(snapshotVersion('0.2.0-next-oldsha', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
     expect(() => snapshotVersion('0.2.0', 'not-a-sha')).toThrow(/sha/);
+  });
+
+  it('puts latest back when a next publish took it', () => {
+    expect(latestTagRepair('0.2.0', '0.2.0-next-abc', '0.2.0-next-abc', 'next')).toEqual({
+      action: 'restore',
+      version: '0.2.0',
+    });
+    expect(latestTagRepair('', '0.2.0-next-abc', '0.2.0-next-abc', 'next')).toEqual({
+      action: 'remove',
+    });
+    expect(latestTagRepair('0.2.0', '0.2.0', '0.2.0-next-abc', 'next')).toEqual({ action: 'none' });
+    expect(latestTagRepair('0.2.0', '0.2.0', '0.2.0', 'next')).toEqual({ action: 'none' });
+    expect(latestTagRepair('', '0.2.0', '0.2.0', 'latest')).toEqual({ action: 'none' });
   });
 
   it('publishes the next channel without moving latest', () => {

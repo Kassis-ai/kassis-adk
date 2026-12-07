@@ -175,6 +175,25 @@ export function githubActionsProvenance() {
 }
 
 /**
+ * The registry sets `latest` on the first publish of a package even when
+ * the publish used another dist-tag. A next snapshot must not stay on latest.
+ * @param {string} beforeLatest
+ * @param {string} afterLatest
+ * @param {string} publishedVersion
+ * @param {string} tag
+ * @returns {{ action: 'none' } | { action: 'remove' } | { action: 'restore', version: string }}
+ */
+export function latestTagRepair(beforeLatest, afterLatest, publishedVersion, tag) {
+  if (tag === 'latest') return { action: 'none' };
+  if (!publishedVersion.includes('-')) return { action: 'none' };
+  if (!afterLatest || afterLatest !== publishedVersion) return { action: 'none' };
+  if (beforeLatest && beforeLatest !== publishedVersion) {
+    return { action: 'restore', version: beforeLatest };
+  }
+  return { action: 'remove' };
+}
+
+/**
  * @param {Array<{ name: string, status: string, detail?: string }>} rows
  */
 export function formatSummaryTable(rows) {

@@ -17,6 +17,7 @@ import { checkPublishPacks } from './checkPublishPacks.mjs';
 import {
   formatSummaryTable,
   githubActionsProvenance,
+  latestTagRepair,
   parsePublishArgs,
   resolveAuth,
   selectPackages,
@@ -63,6 +64,40 @@ function versionOnRegistry(name, version, userconfig) {
     return seen === version;
   } catch {
     return false;
+  }
+}
+
+/** @param {string} name @param {string | null} userconfig @returns {string} */
+function latestDistTag(name, userconfig) {
+  try {
+    const out = npm(['view', name, 'dist-tags', '--json'], repoRoot, userconfig);
+    const start = out.indexOf('{');
+    const end = out.lastIndexOf('}');
+    if (start < 0 || end < start) return '';
+    const parsed = JSON.parse(out.slice(start, end + 1));
+    return parsed && typeof parsed.latest === 'string' ? parsed.latest : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * @param {string} name
+ * @param {string} version
+ * @param {string} tag
+ * @param {string} beforeLatest
+ * @param {string | null} userconfig
+ */
+function repairLatestTag(name, version, tag, beforeLatest, userconfig) {
+  const repair = latestTagRepair(beforeLatest, latestDistTag(name, userconfig), version, tag);
+  if (repair.action === 'restore') {
+    process.stdout.write(`restore latest ${name}@${repair.version}\n`);
+    npm(['dist-tag', 'add', `${name}@${repair.version}`, 'latest'], repoRoot, userconfig);
+    return;
+  }
+  if (repair.action === 'remove') {
+    process.stdout.write(`remove latest from ${name}@${version} (published on ${tag})\n`);
+    npm(['dist-tag', 'rm', name, 'latest'], repoRoot, userconfig);
   }
 }
 
@@ -149,21 +184,24 @@ function main() {
 
     for (const pkg of packages) {
       const label = `${pkg.name}@${pkg.version}`;
+      const guardLatest = !options.dryRun && options.tag !== 'latest';
+      const beforeLatest = guardLatest ? latestDistTag(pkg.name, userconfig) : '';
       try {
         if (versionOnRegistry(pkg.name, pkg.version, userconfig)) {
           process.stdout.write(`skip ${label} (already on npm)\n`);
           summary.push({ name: pkg.name, status: 'skipped', detail: pkg.version });
-          continue;
-        }
-        packCheck(pkg.dir, options.dryRun, userconfig);
-        process.stdout.write(`${options.dryRun ? 'dry-run publish' : 'publish'} ${label}\n`);
-        publishOne(pkg, options, userconfig, useProvenance);
-        if (options.dryRun) {
-          summary.push({ name: pkg.name, status: 'dry-run', detail: pkg.version });
         } else {
-          assertPublished(pkg.name, pkg.version, userconfig);
-          summary.push({ name: pkg.name, status: 'published', detail: pkg.version });
+          packCheck(pkg.dir, options.dryRun, userconfig);
+          process.stdout.write(`${options.dryRun ? 'dry-run publish' : 'publish'} ${label}\n`);
+          publishOne(pkg, options, userconfig, useProvenance);
+          if (options.dryRun) {
+            summary.push({ name: pkg.name, status: 'dry-run', detail: pkg.version });
+          } else {
+            assertPublished(pkg.name, pkg.version, userconfig);
+            summary.push({ name: pkg.name, status: 'published', detail: pkg.version });
+          }
         }
+        if (guardLatest) repairLatestTag(pkg.name, pkg.version, options.tag, beforeLatest, userconfig);
       } catch (error) {
         failures += 1;
         const message = error instanceof Error ? error.message : 'publish failed';
