@@ -54,10 +54,22 @@ export function kitGroupVersion(metaUrl = import.meta.url) {
 }
 
 /**
+ * A caret range on a prerelease also matches the later stable release.
+ * `^0.2.0-next-<sha>` installs `0.2.0` when that release exists, so a next
+ * snapshot is pinned exactly.
+ * @param {string} version
+ * @returns {boolean}
+ */
+export function isPrereleaseVersion(version) {
+  return version.includes('-');
+}
+
+/**
  * @param {string} [version]
  * @returns {string}
  */
 export function kitDependencyRange(version = kitGroupVersion()) {
+  if (isPrereleaseVersion(version)) return version;
   return `^${version}`;
 }
 
@@ -80,6 +92,10 @@ export function pinKitDependencies(packageJsonText, version = kitGroupVersion())
       if (!name.startsWith('@kassis/')) continue;
       const current = block[name];
       if (typeof current !== 'string' || current.startsWith('file:')) continue;
+      if (isPrereleaseVersion(version)) {
+        block[name] = version;
+        continue;
+      }
       block[name] = current.includes(KIT_VERSION_TOKEN)
         ? current.split(KIT_VERSION_TOKEN).join(version)
         : range;

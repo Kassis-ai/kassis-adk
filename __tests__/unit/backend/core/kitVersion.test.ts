@@ -35,6 +35,16 @@ describe('kit version pin', () => {
     expect(pinned.dependencies.leftpad).toBe('1.0.0');
   });
 
+  it('pins a next snapshot as an exact version', () => {
+    const snapshot = '0.2.0-next-abcdef123456';
+    expect(kitDependencyRange(snapshot)).toBe(snapshot);
+    const source = JSON.stringify({
+      dependencies: { '@kassis/addon-api': `^${KIT_VERSION_TOKEN}` },
+    });
+    const pinned = JSON.parse(pinKitDependencies(source, snapshot));
+    expect(pinned.dependencies['@kassis/addon-api']).toBe(snapshot);
+  });
+
   it('reads the version from a packed CLI package, not a parent folder', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-version-'));
     const lib = path.join(root, 'node_modules', '@kassis', 'addon-cli', 'lib');
