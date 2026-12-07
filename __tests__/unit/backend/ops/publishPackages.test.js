@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import { snapshotVersion } from '../../../../tools/release/snapshotNext.mjs';
 import {
   FALLBACK_PUBLISH_ORDER,
   NPM_TOKEN_HELP,
@@ -31,6 +33,8 @@ describe('publish-packages helpers', () => {
     const names = selectPackages(repoRoot, null).map((pkg) => pkg.name);
     expect(names).toEqual(FALLBACK_PUBLISH_ORDER);
     const at = (name) => names.indexOf(name);
+    expect(at('@kassis/addon-api')).toBeLessThan(at('@kassis/adk-protocol'));
+    expect(at('@kassis/addon-api')).toBeLessThan(at('@kassis/mcp-contract'));
     expect(at('@kassis/addon-sdk')).toBeLessThan(at('@kassis/addon-testkit'));
     expect(at('@kassis/adk-protocol')).toBeLessThan(at('@kassis/adk-core'));
   });
@@ -78,6 +82,23 @@ describe('publish-packages helpers', () => {
       process.env.GITHUB_ACTIONS = prev.GITHUB_ACTIONS;
       process.env.ACTIONS_ID_TOKEN_REQUEST_URL = prev.ACTIONS_ID_TOKEN_REQUEST_URL;
     }
+  });
+
+  it('builds a next snapshot that cannot be the stable version', () => {
+    expect(snapshotVersion('0.2.0', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
+    expect(snapshotVersion('0.2.0-next-oldsha', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
+    expect(() => snapshotVersion('0.2.0', 'not-a-sha')).toThrow(/sha/);
+  });
+
+  it('publishes the next channel without moving latest', () => {
+    const text = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
+    const workflow = parse(text);
+    const runs = (workflow.jobs.next.steps ?? []).map((step) => step.run ?? '').join('\n');
+    expect(workflow.jobs.next.environment).toBeUndefined();
+    expect(runs).toContain('snapshotNext.mjs');
+    expect(runs).toContain('--tag=next');
+    expect(runs).not.toContain('--tag=latest');
+    expect(text).not.toContain('@kassis/');
   });
 
   it('documents the release workflow', () => {

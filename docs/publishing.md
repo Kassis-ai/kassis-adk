@@ -73,6 +73,8 @@ Publish uses npm Trusted Publishing. The workflow does not read an npm token. On
 
 Provenance is added only when the repository is public and the runner is GitHub-hosted.
 
+Every push to `main` also publishes a snapshot of the fixed group on the npm dist-tag `next`. That job does not move `latest` and does not wait for the `npm-publish` reviewer. The snapshot version looks like `0.2.0-next-<commit>`.
+
 ## 6. Local publish
 
 `npm run publish:packages` is the workstation path. It still needs the granular token from section 1, or `--otp`. It is not the release path. Do not commit the token.

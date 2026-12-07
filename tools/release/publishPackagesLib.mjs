@@ -7,6 +7,7 @@ import { kitFixedGroup, resolveKitPackages } from './adkKitReleaseLib.mjs';
 
 /** Publish order when dependency metadata is missing (should match maintainer practice). */
 export const FALLBACK_PUBLISH_ORDER = [
+  '@kassis/addon-api',
   '@kassis/adk-protocol',
   '@kassis/mcp-contract',
   '@kassis/addon-sdk',

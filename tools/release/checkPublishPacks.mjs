@@ -38,7 +38,10 @@ export function checkPublishPacks(root = repoRoot) {
     run(publint, ['run', '--pack', 'npm', '--level', 'warning'], pkg.dir);
     process.stdout.write(`attw ${pkg.name}\n`);
     // The kit packages are ESM-only. The esm-only profile still fails real type-resolution problems.
-    run(attw, ['--pack', '.', '--format', 'ascii', '--profile', 'esm-only'], pkg.dir);
+    // A raw verification key is an export, not a typed entry.
+    const exclude =
+      pkg.name === '@kassis/addon-api' ? ['--exclude-entrypoints', './keys/addon_verification_public.key'] : [];
+    run(attw, ['--pack', '.', '--format', 'ascii', '--profile', 'esm-only', ...exclude], pkg.dir);
   }
 }
 
