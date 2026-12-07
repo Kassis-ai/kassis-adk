@@ -47,6 +47,7 @@ describe('kassis-addon init', () => {
       expect(manifest.signing).toBeUndefined();
       expect(fs.existsSync(path.join(dir, 'src/server/index.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'src/ui/index.ts'))).toBe(false);
+      expect(fs.existsSync(path.join(dir, 'src/ui/host-modules.d.ts'))).toBe(false);
       expect(fs.existsSync(path.join(dir, 'migrations'))).toBe(false);
       expect(fs.existsSync(path.join(dir, 'test/server.test.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, '.gitignore'))).toBe(true);
@@ -81,6 +82,7 @@ describe('kassis-addon init', () => {
       expect(manifest.permissions[0].name).toBe('acme-widget.view');
       expect(manifest.ui.entryFile).toBe('index.js');
       expect(fs.existsSync(path.join(dir, 'src/ui/index.ts'))).toBe(true);
+      expect(fs.existsSync(path.join(dir, 'src/ui/host-modules.d.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'vite.config.mjs'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'migrations'))).toBe(false);
     } finally {
