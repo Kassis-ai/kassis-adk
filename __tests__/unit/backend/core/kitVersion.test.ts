@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   KIT_VERSION_TOKEN,
@@ -29,5 +33,19 @@ describe('kit version pin', () => {
     expect(pinned.dependencies['@kassis/addon-api']).toBe('^0.2.0');
     expect(pinned.dependencies['@kassis/addon-sdk']).toBe('file:../addon-sdk');
     expect(pinned.dependencies.leftpad).toBe('1.0.0');
+  });
+
+  it('reads the version from a packed CLI package, not a parent folder', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-version-'));
+    const lib = path.join(root, 'node_modules', '@kassis', 'addon-cli', 'lib');
+    fs.mkdirSync(lib, { recursive: true });
+    fs.writeFileSync(path.join(lib, 'kassis-addon.mjs'), '');
+    fs.writeFileSync(
+      path.join(root, 'node_modules', '@kassis', 'addon-cli', 'package.json'),
+      JSON.stringify({ name: '@kassis/addon-cli', version: '9.9.9' })
+    );
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'client', version: '1.0.0' }));
+    const version = kitGroupVersion(pathToFileURL(path.join(lib, 'kassis-addon.mjs')).href);
+    expect(version).toBe('9.9.9');
   });
 });
