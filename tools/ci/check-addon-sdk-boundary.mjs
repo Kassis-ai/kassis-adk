@@ -18,17 +18,11 @@ export { stripLiteralBodiesForImportScan };
 
 const ROOT = process.cwd();
 
-/** Public verification key copies. Bytes must match. The kit copy is the one prepack and the air-gap bundle read. */
-export const PUBLIC_KEY_COPIES = [
-  'packages/addon-api/keys/addon_verification_public.key',
-  'server/keys/addon_verification_public.key',
-];
+/** No second public-key copy. The kit package owns the key it ships. */
+export const PUBLIC_KEY_COPIES = [];
 
-/** Kit-owned copy first, host copy second. Each pair must stay byte-identical. */
-export const SYNCED_COPIES = [
-  ['packages/addon-api/trust/publisher-trust.json', 'server/core/addon-platform/trust/publisher-trust.json'],
-  ['tools/adk/pack-publish-fields.mjs', 'scripts/pack-publish-fields.mjs'],
-];
+/** No hand-copied pair. Trust is read from the installed kit. One pack script remains. */
+export const SYNCED_COPIES = [];
 
 /**
  * @param {readonly string[]} copies
@@ -251,10 +245,8 @@ export function findPackageBoundaryViolations(packageRoot, options = {}) {
 }
 
 function main() {
-  // Copies are compared against the host only in a Kassis checkout. kassis-adk can have a stray
-  // server/ folder (an npm install --prefix server in the wrong window), so look for the key.
-  const hostCheckout = fs.existsSync(path.join(ROOT, 'server', 'keys', 'addon_verification_public.key'));
-  const drift = hostCheckout ? publicKeyCopyDrift() || syncedCopyDrift() : '';
+  // No second copy. Drift stays empty while both lists are empty.
+  const drift = publicKeyCopyDrift() || syncedCopyDrift();
   if (drift) {
     console.error(`ci:packages:addon-sdk-boundary failed — ${drift}`);
     process.exit(1);
