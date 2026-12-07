@@ -33,6 +33,29 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const fixtureDir = path.join(repoRoot, '__tests__', 'fixtures', 'acme-swift-approval');
 const trustPath = path.join(repoRoot, PRODUCTION_TRUST);
 
+function stageStamp(dir) {
+  if (!fs.existsSync(dir)) return 'absent';
+  return fs
+    .readdirSync(dir)
+    .sort()
+    .map((name) => {
+      const stat = fs.statSync(path.join(dir, name));
+      return `${name}:${stat.size}:${stat.mtimeMs}`;
+    })
+    .join('\n');
+}
+
+function envWithoutLabSecrets() {
+  const env = {
+    ...process.env,
+    [LAB_FIXTURE_SECRET]: 'present-in-the-parent-and-must-be-removed',
+    KIT_PUBLISHER_PRIVATE_KEY: 'present-in-the-parent-and-must-be-removed',
+  };
+  delete env[LAB_FIXTURE_SECRET];
+  delete env.KIT_PUBLISHER_PRIVATE_KEY;
+  return env;
+}
+
 function throwawayKey() {
   const { privateKey } = crypto.generateKeyPairSync('ed25519');
   const privateKeyHex = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('hex');
@@ -61,15 +84,25 @@ function verifyManifest(archive, publicKeyDerHex) {
 }
 
 describe('lab reference addon', () => {
-  it('prints blocked and signs nothing when the lab secret is missing', () => {
-    const notice = blockedLabFixture({});
+  it('prints blocked and signs nothing when the lab secret is missing', async () => {
+    const env = envWithoutLabSecrets();
+    expect(env[LAB_FIXTURE_SECRET]).toBeUndefined();
+    expect(env.KIT_PUBLISHER_PRIVATE_KEY).toBeUndefined();
+    const notice = blockedLabFixture(env);
     expect(notice?.blocked).toBe(true);
     expect(notice?.notice).toBe(BLOCKED_NOTICE);
     expect(notice?.notice).toContain('blocked');
     expect(notice?.notice).not.toContain('KIT_PUBLISHER_PRIVATE_KEY is unset');
-    const env = { ...process.env };
-    delete env[LAB_FIXTURE_SECRET];
-    delete env.KIT_PUBLISHER_PRIVATE_KEY;
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-blocked-'));
+    try {
+      const released = await signLabFixtureRelease({ repoRoot: root, env });
+      expect(released.blocked).toBe(true);
+      expect(fs.existsSync(path.join(root, LAB_STAGE_REL))).toBe(false);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+    const stage = path.join(repoRoot, LAB_STAGE_REL);
+    const before = stageStamp(stage);
     const ran = spawnSync(process.execPath, ['tools/release/signLabFixture.mjs'], {
       cwd: repoRoot,
       env,
@@ -77,7 +110,8 @@ describe('lab reference addon', () => {
     });
     expect(ran.status).toBe(0);
     expect(ran.stdout).toContain('blocked');
-    expect(fs.existsSync(path.join(repoRoot, LAB_STAGE_REL))).toBe(false);
+    expect(ran.stdout).not.toContain('Signed ');
+    expect(stageStamp(stage)).toBe(before);
   });
 
   it('signs a throwaway copy and leaves the production trust file unchanged', async () => {

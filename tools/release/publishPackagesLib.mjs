@@ -197,6 +197,15 @@ export function latestTagRepair(beforeLatest, afterLatest, publishedVersion, tag
 /** Registry replication after a successful npm publish has taken about three minutes. */
 export const REGISTRY_VISIBILITY_BUDGET_MS = 210_000;
 
+/** Next-channel lag past the budget is a warning. Other tags still fail. */
+export function registryLagLine(tag, label) {
+  const message = `npm registry does not show ${label} after publish`;
+  if (tag === 'next') {
+    return { warning: true, text: `::warning::${message}. npm publish exited 0.` };
+  }
+  return { warning: false, text: message };
+}
+
 /**
  * @param {number} attempt 1-based retry number
  * @returns {number}

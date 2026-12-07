@@ -14,6 +14,7 @@ import {
   npmPublishFailure,
   parsePublishArgs,
   REGISTRY_VISIBILITY_BUDGET_MS,
+  registryLagLine,
   resolveAuth,
   selectPackages,
   waitForRegistryVersion,
@@ -156,6 +157,18 @@ describe('publish-packages helpers', () => {
       write: () => {},
     });
     expect(missed).toBe(false);
+  });
+
+  it('warns when a next publish is still invisible and fails other tags', () => {
+    const next = registryLagLine('next', '@kassis/addon-testkit@0.3.0-next-abc');
+    expect(next.warning).toBe(true);
+    expect(next.text).toContain('::warning::');
+    expect(next.text).toContain('addon-testkit');
+    expect(next.text).toContain('npm publish exited 0');
+    const latest = registryLagLine('latest', '@kassis/addon-testkit@0.3.0');
+    expect(latest.warning).toBe(false);
+    expect(latest.text).not.toContain('::warning::');
+    expect(latest.text).toContain('@kassis/addon-testkit@0.3.0');
   });
 
   it('publishes the next channel without moving latest', () => {

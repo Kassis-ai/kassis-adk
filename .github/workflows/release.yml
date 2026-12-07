@@ -26,6 +26,11 @@
 # workflow_dispatch runs only the publish job, for the version already in the
 # fixed group. Versions already on npm are skipped. Next and version do not run.
 # The publish job still waits for the npm-publish environment.
+# Kit unit tests run after a build of the unpinned tree and before pin and sign.
+# Package entry points live in dist, so that build has to come first. It does
+# not pin or sign. Pin and sign run next, then the job builds again for publish.
+# The next job does not run those tests. Its registry view can lag; that lag
+# is a warning after npm publish exits 0.
 #
 # See docs/developer/technical/adk/maintainers.md and docs/publishing.md.
 
@@ -161,6 +166,12 @@ jobs:
       - name: npm 11 for Trusted Publishing and provenance
         run: npm install -g npm@^11.15.0
 
+      - name: Build the unpinned tree
+        run: node tools/release/adk-kit-release.mjs build
+
+      - name: Kit unit tests
+        run: node tools/release/adk-kit-release.mjs test
+
       - name: Fixed group shares one version
         id: kit
         run: |
@@ -186,9 +197,6 @@ jobs:
 
       - name: publint and are-the-types-wrong
         run: node tools/release/checkPublishPacks.mjs
-
-      - name: Kit unit tests
-        run: node tools/release/adk-kit-release.mjs test
 
       - name: Pack tarballs and SBOM
         run: node tools/release/adk-kit-release.mjs pack --out=dist/adk-airgap --source-sha "${GITHUB_SHA}"
