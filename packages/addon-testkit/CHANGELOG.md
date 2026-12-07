@@ -1,0 +1,24 @@
+# @kassis/addon-testkit
+
+## 0.3.0
+
+### Minor Changes
+
+- 8e72bcc: Publish a JavaScript build so an addon test can import the testkit from GitHub Packages.
+- 58c638c: Add the Tier 1 host contract on @kassis/addon-sdk (principal, serve, risk and LLM parity, jobs.host, and the rest of the CD4–CD6 surface). The fixed group publishes together as 0.2.0. Versions in package.json are already 0.2.0; do not run changeset version again before that publish.
+- 455dfba: Add `runHostConformance({ baseUrl, token })` and the `kassis-host-conformance` CLI. The Kassis live lab calls that CLI with `--base-url` and `--token`. The published package also includes the `acme-swift-approval` fixture.
+
+### Patch Changes
+
+- 0d87070: Host conformance follows `export*from` shims with the spaces removed, which is how a minifier writes the import-map entry. The export names are still read from the chunk that shim points at.
+- 83f01f1: Host conformance checks runtime names against the import-map module's export list. Production serves `/host-sdk/*.js` as `export *` onto a minified chunk, so a text search of that file does not see the export names.
+- 9f0172a: Commit an API Extractor report for each kit package. A report diff without a changeset fails the kit gate, and a breaking signature change needs a minor bump while the package is 0.x plus the api-review label.
+- e4cb317: Ship a proprietary licence in every package. A Kassis customer may use the kit to build, test, and deploy addons for their own Kassis deployment.
+- caf62f2: The kit release can ship a lab-signed `acme-swift-approval.addon` and `lab-publisher.pub` in the testkit package. The lab key is separate from the production publisher trust seed.
+- 7650782: Scaffold and the addon template depend on the four kit packages. The template version is the fixed-group version, and an MCP tool imports @kassis/addon-api/mcp. The air-gap bundle packs those four packages.
+- Updated dependencies [8e72bcc]
+- Updated dependencies [58c638c]
+- Updated dependencies [09fa733]
+- Updated dependencies [e4cb317]
+- Updated dependencies [7650782]
+  - @kassis/addon-sdk@0.3.0
