@@ -1,6 +1,6 @@
 /**
  * One row per Appendix A contract or UI name that P06 declares.
- * runtime names must appear in the host module. Type names are carried by that module.
+ * runtime names must be in the import-map module's export list. Type names are carried by that module.
  * @typedef {[string, string, boolean, string]} ContractSymbolRow
  */
 

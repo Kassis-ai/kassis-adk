@@ -1,6 +1,7 @@
 import { browserExternals } from './browserExternals.mjs';
 import { hostFetch } from './hostFetch.mjs';
 import { readImportMap } from './importMap.mjs';
+import { moduleExportNames } from './moduleExports.mjs';
 
 export const REFERENCE_ADDON_ID = 'acme-swift-approval';
 export const REFERENCE_MCP_TOOL = 'acme-swift-approval.list_pending';
@@ -19,14 +20,19 @@ export async function loadHostSnapshot(baseUrl, token) {
   const anonymousMcp = await hostFetch(baseUrl, toolPath, { method: 'POST', body: {} });
   const externals = browserExternals();
   const importMap = page.status === 200 ? readImportMap(page.text) : null;
-  /** @type {Record<string, { status: number, text: string }>} */
+  /** @type {Record<string, { status: number, text: string, exports: string[] }>} */
   const modules = {};
   if (importMap) {
     for (const name of Object.keys(externals)) {
       const target = importMap[name];
       if (typeof target !== 'string') continue;
       const loaded = await hostFetch(baseUrl, target);
-      modules[name] = { status: loaded.status, text: loaded.text };
+      const served = loaded.status >= 200 && loaded.status < 300;
+      modules[name] = {
+        status: loaded.status,
+        text: loaded.text,
+        exports: served ? await moduleExportNames(baseUrl, target, loaded.text) : [],
+      };
     }
   }
   return {

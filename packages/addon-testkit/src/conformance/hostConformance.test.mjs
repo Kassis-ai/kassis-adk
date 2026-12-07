@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const tierMatrix = require('@kassis/addon-sdk/tier-matrix.json');
 
 /**
- * @param {{ hostApi?: string, dropImport?: string }} [options]
+ * @param {{ hostApi?: string, dropImport?: string, productionShim?: boolean, mangleExports?: boolean }} [options]
  */
 function startFakeHost(options = {}) {
   const externals = { ...browserExternals() };
@@ -35,6 +35,13 @@ function startFakeHost(options = {}) {
       .filter((symbol) => symbol.runtime && symbol.module === specifier)
       .map((symbol) => symbol.name);
     return `export { ${names.join(', ')} };\n`;
+  };
+  const minifiedChunk = (specifier, mangled) => {
+    if (mangled) return 'export{a as a};\n/* Button */\n';
+    const names = contractSymbols()
+      .filter((symbol) => symbol.runtime && symbol.module === specifier)
+      .map((symbol) => `${symbol.name} as ${symbol.name}`);
+    return `export{${names.join(',')}};\n`;
   };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -67,6 +74,30 @@ function startFakeHost(options = {}) {
     if (url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html' });
       res.end(html);
+      return;
+    }
+    const hostChunk = `/${'js'}/runtime-host-index.js`;
+    const uiChunk = `/${'js'}/runtime-host-addon-ui.js`;
+    const fromWord = 'fr' + 'om';
+    const starFrom = (spec) => `export * ${fromWord} ${JSON.stringify(spec)};\n`;
+    if (options.productionShim && url.pathname === '/host-sdk/index.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(starFrom(hostChunk));
+      return;
+    }
+    if (options.productionShim && url.pathname === '/host-sdk/addon-ui.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(starFrom(uiChunk));
+      return;
+    }
+    if (options.productionShim && url.pathname === hostChunk) {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(minifiedChunk('@kassis/host-sdk', options.mangleExports === true));
+      return;
+    }
+    if (options.productionShim && url.pathname === uiChunk) {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(minifiedChunk('@kassis/addon-ui', false));
       return;
     }
     if (url.pathname === '/host-sdk/index.js') {
@@ -154,6 +185,31 @@ describe('runHostConformance', () => {
       const row = report.cases.find((item) => item.id === 'import-map');
       expect(row?.status).toBe('fail');
       expect(row?.detail).toContain('@kassis/addon-ui');
+    } finally {
+      await host.close();
+    }
+  });
+
+  it('reads runtime names from the production import-map export list', async () => {
+    const host = await startFakeHost({ productionShim: true });
+    try {
+      const report = await runHostConformance({ baseUrl: host.baseUrl, token: 'test-token' });
+      expect(report.ok).toBe(true);
+      const button = report.cases.find((row) => row.id === 'ui-registration.Button');
+      expect(button?.status).toBe('ok');
+      expect(button?.detail).toContain('export list');
+    } finally {
+      await host.close();
+    }
+  });
+
+  it('does not treat a minified comment as a ui-registration export', async () => {
+    const host = await startFakeHost({ productionShim: true, mangleExports: true });
+    try {
+      const report = await runHostConformance({ baseUrl: host.baseUrl, token: 'test-token' });
+      const button = report.cases.find((row) => row.id === 'ui-registration.Button');
+      expect(button?.status).toBe('fail');
+      expect(button?.detail).toContain('export list');
     } finally {
       await host.close();
     }

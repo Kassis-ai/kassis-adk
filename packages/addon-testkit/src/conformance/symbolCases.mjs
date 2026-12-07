@@ -2,7 +2,13 @@ import { contractSymbols } from './contractSymbols.mjs';
 import { conformanceCase } from './result.mjs';
 
 /**
- * @param {{ modules: Record<string, { status: number, text: string }> }} snapshot
+ * Runtime names come from the import-map module's export list, not a text search.
+ * Kassis production (vite `minify: 'terser'`) writes `/host-sdk/<file>.js` as
+ * `export * from "/js/runtime-host-<name>-<hash>.js"`. The shim has no names.
+ * The hashed chunk is minified; `preserveEntrySignatures: 'exports-only'` and
+ * terser module mode keep the export clause and shorten the bodies. Searching
+ * the shim misses every name. Searching the chunk can match a string or comment.
+ * @param {{ modules: Record<string, { status: number, text: string, exports?: string[] }> }} snapshot
  * @param {string} area
  */
 export function symbolCases(snapshot, area) {
@@ -15,14 +21,19 @@ export function symbolCases(snapshot, area) {
         return conformanceCase(
           `${area}.${symbol.name}`,
           served,
-          served ? `${symbol.module} serves the module for ${symbol.name}` : `${symbol.module} status=${loaded ? loaded.status : 'missing'}`
+          served
+            ? `${symbol.module} serves the module for ${symbol.name}`
+            : `${symbol.module} status=${loaded ? loaded.status : 'missing'}`
         );
       }
-      const present = served && new RegExp(`\\b${symbol.name}\\b`).test(loaded.text);
+      const exported = new Set(Array.isArray(loaded?.exports) ? loaded.exports : []);
+      const present = served && exported.has(symbol.name);
       return conformanceCase(
         `${area}.${symbol.name}`,
         present,
-        present ? `${symbol.name} is exported by ${symbol.module}` : `${symbol.module} does not export ${symbol.name}`
+        present
+          ? `${symbol.name} is in the ${symbol.module} export list`
+          : `${symbol.module} export list does not include ${symbol.name}`
       );
     });
 }
