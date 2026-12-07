@@ -12,6 +12,7 @@
  * and fills npm-cache so a later offline install can refuse the registry.
  * Passing tarballs to writeAirgapBundle skips that build.
  */
+import { DEFAULT_DEVHOST_IMAGE } from '../../packages/addon-cli/src/kit/engine/devHostImage.mjs';
 import { hostPackageSpec } from './hostPackages.mjs';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -436,7 +437,7 @@ export function writeAirgapBundle(outDir, root = repoRoot, options = {}) {
 }
 
 function saveDevHostImage(outDir) {
-  const image = process.env.KASSIS_DEVHOST_IMAGE || 'ghcr.io/kassis-ai/kassis-devhost:latest';
+  const image = process.env.KASSIS_DEVHOST_IMAGE || DEFAULT_DEVHOST_IMAGE;
   const inspect = spawnSync('docker', ['image', 'inspect', image], {
     encoding: 'utf8',
     windowsHide: true,

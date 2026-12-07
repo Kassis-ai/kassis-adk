@@ -12,10 +12,10 @@ import {
   startDevHostTier2Runner,
 } from './devHostTier2.ts';
 import { runProcess } from './processRun.ts';
+import { DEFAULT_DEVHOST_IMAGE } from './engine/devHostImage.mjs';
 
 const PROBE_MS = 8000;
 const PULL_MS = 120_000;
-const DEFAULT_DEVHOST_IMAGE = 'ghcr.io/kassis-ai/kassis-devhost:latest';
 const LABEL = 'com.kassis.devhost';
 const STATE_NAME = 'devhost-state.json';
 const CONFIG_NAME = 'devhost.json';

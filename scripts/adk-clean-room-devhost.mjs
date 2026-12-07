@@ -1,7 +1,7 @@
 /**
  * Dev host image for the clean-room journey and the nightly conformance job.
  *
- * The pin is the Kassis release tag P22 publishes. Nothing is on GHCR until
+ * The image is the same default as `kassis-addon dev`. Nothing is on GHCR until
  * that image exists and the package is public (P22/P29). Both callers print
  * `blocked` and continue when the manifest is missing. They do not pull.
  *
@@ -12,11 +12,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_DEVHOST_IMAGE } from '../packages/addon-cli/src/kit/engine/devHostImage.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Release tag from Kassis `package.json` version 1.0.0. Override with KASSIS_DEVHOST_IMAGE. */
-export const PINNED_DEVHOST_IMAGE = 'ghcr.io/kassis-ai/kassis-devhost:v1.0.0';
+/** Same default as `kassis-addon dev`. Override with KASSIS_DEVHOST_IMAGE. */
+export const PINNED_DEVHOST_IMAGE = DEFAULT_DEVHOST_IMAGE;
 
 const MANIFEST_ACCEPT = [
   'application/vnd.oci.image.index.v1+json',

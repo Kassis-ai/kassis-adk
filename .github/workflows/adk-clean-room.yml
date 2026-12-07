@@ -1,8 +1,9 @@
 # ADK clean room. Packs the four public packages and runs the installed CLI
 # outside this checkout. It signs with a generated key and does not deploy.
 # The dev step and the nightly conformance job use
-# ghcr.io/kassis-ai/kassis-devhost:<pinned>. Both print `blocked` and succeed
-# when that image is not published yet (P22/P29). They do not pull it then.
+# ghcr.io/kassis-ai/kassis-devhost:latest, the same default as kassis-addon dev.
+# Both print `blocked` and succeed when that image is not published yet
+# (P22/P29). They do not pull it then.
 
 name: ADK clean room
 
