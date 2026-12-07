@@ -1,35 +1,34 @@
-export {
-  buildCanonicalManifestString,
-  canonicalJsonStringify,
-} from './canonicalJson.mjs';
-export {
-  computeAddonContentHash,
-  computeUiContentHash,
-  hashAddonContentFiles,
-  isContentHash,
-  listAddonContentFiles,
-  listUiContentFiles,
-} from './addonContentHash.mjs';
-export { sha256DigestHex, verifyEd25519SpkiHex } from './signatureVerify.mjs';
-export {
-  diffManifestSurface,
-  manifestSurface,
-  summarizeDeploymentEvidence,
-} from './evidenceSummary.mjs';
+/**
+ * @deprecated Import from `@kassis/addon-api` instead.
+ * This package re-exports that protocol for one minor release.
+ */
 export {
   PublisherTrustError,
   assertPublisherTrusted,
   bindPublisherTrustInvalidation,
+  buildCanonicalManifestString,
+  canonicalJsonStringify,
+  computeAddonContentHash,
+  computeUiContentHash,
   configurePublisherTrustDb,
   configurePublisherTrustSeed,
+  diffManifestSurface,
   fingerprintPublicKey,
+  hashAddonContentFiles,
   invalidatePublisherTrustCache,
+  isContentHash,
   isFirstPartyPublisher,
   isPublisherTrustError,
   keyIsTrusted,
+  listAddonContentFiles,
+  listUiContentFiles,
   loadMergedPublisherTrust,
   loadPublisherTrustPolicy,
+  manifestSurface,
   mergePublisherTrust,
   normalizePublisherTrust,
   resolveManifestTrust,
-} from './publisherTrust.mjs';
+  sha256DigestHex,
+  summarizeDeploymentEvidence,
+  verifyEd25519SpkiHex,
+} from '@kassis/addon-api';

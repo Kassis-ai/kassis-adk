@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/registryRun.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/registryRun.mjs';

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { scaffoldProject } from '../../../../packages/adk-core/src/scaffoldFeature.ts';
+import { scaffoldProject } from '../../../../packages/addon-cli/src/kit/scaffoldFeature.ts';
 import { initAddon } from '../../../../tools/adk/scaffold.mjs';
 
 function scaffoldMcpOnFreshAddon(name: string): string {
@@ -33,7 +33,7 @@ describe('scaffold mcp-tool', () => {
 
       const toolPath = path.join(dir, 'src/mcp/tools/ping.ts');
       const toolSource = fs.readFileSync(toolPath, 'utf8');
-      expect(toolSource).toContain("import { defineMcpTool } from '@kassis/mcp-contract'");
+      expect(toolSource).toContain("import { defineMcpTool } from '@kassis/addon-api/mcp'");
       expect(toolSource).toContain("name: 'acme-widget.ping'");
 
       const contributionSource = fs.readFileSync(
@@ -48,7 +48,8 @@ describe('scaffold mcp-tool', () => {
       expect(fs.existsSync(testPath)).toBe(true);
 
       const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-      expect(pkg.dependencies['@kassis/mcp-contract']).toBeTruthy();
+      expect(pkg.dependencies['@kassis/addon-api']).toBeTruthy();
+      expect(pkg.dependencies['@kassis/mcp-contract']).toBeUndefined();
       expect(pkg.scripts.test).toContain('test/**/*.test.ts');
 
       const testSource = fs.readFileSync(testPath, 'utf8');

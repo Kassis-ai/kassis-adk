@@ -7,12 +7,13 @@ import { kitFixedGroup, resolveKitPackages } from './adkKitReleaseLib.mjs';
 
 /** Publish order when dependency metadata is missing (should match maintainer practice). */
 export const FALLBACK_PUBLISH_ORDER = [
+  '@kassis/addon-api',
   '@kassis/adk-protocol',
   '@kassis/mcp-contract',
   '@kassis/addon-sdk',
   '@kassis/addon-testkit',
-  '@kassis/adk-core',
   '@kassis/addon-cli',
+  '@kassis/adk-core',
 ];
 
 /** @typedef {{ dryRun: boolean, only: string[] | null, tag: string, otp: string | null, skipPreflight: boolean }} PublishOptions */
@@ -171,6 +172,25 @@ export function githubActionsProvenance() {
     typeof process.env.ACTIONS_ID_TOKEN_REQUEST_URL === 'string' &&
     process.env.ACTIONS_ID_TOKEN_REQUEST_URL.length > 0
   );
+}
+
+/**
+ * The registry sets `latest` on the first publish of a package even when
+ * the publish used another dist-tag. A next snapshot must not stay on latest.
+ * @param {string} beforeLatest
+ * @param {string} afterLatest
+ * @param {string} publishedVersion
+ * @param {string} tag
+ * @returns {{ action: 'none' } | { action: 'remove' } | { action: 'restore', version: string }}
+ */
+export function latestTagRepair(beforeLatest, afterLatest, publishedVersion, tag) {
+  if (tag === 'latest') return { action: 'none' };
+  if (!publishedVersion.includes('-')) return { action: 'none' };
+  if (!afterLatest || afterLatest !== publishedVersion) return { action: 'none' };
+  if (beforeLatest && beforeLatest !== publishedVersion) {
+    return { action: 'restore', version: beforeLatest };
+  }
+  return { action: 'remove' };
 }
 
 /**

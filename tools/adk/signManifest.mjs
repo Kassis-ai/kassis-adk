@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/signManifest.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/signManifest.mjs';

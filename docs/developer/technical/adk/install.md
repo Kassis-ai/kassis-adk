@@ -12,14 +12,22 @@
 
 ## Packages
 
-The packages an addon installs are `@kassis/addon-sdk`, `@kassis/addon-testkit`, `@kassis/addon-ui`, `@kassis/host-sdk`, `@kassis/agent-kit`, and `@kassis/addon-cli`. They are public on npmjs.com under the `@kassis` scope, so `npm install` needs no token. A project `.npmrc` with `@kassis:registry=https://registry.npmjs.org/` keeps the scope on npmjs.com when a global `.npmrc` maps `@kassis` somewhere else.
+An addon installs four packages, all public on npmjs.com under the `@kassis` scope, so `npm install` needs no token. A project `.npmrc` with `@kassis:registry=https://registry.npmjs.org/` keeps the scope on npmjs.com when a global `.npmrc` maps `@kassis` somewhere else.
 
-Depend on `@kassis/addon-sdk` at `^0.2.0`. That is the kit npm line. It is not the host API. `manifest.hostApi` stays `^1.0.0`. The version rules are in the [semver policy](../addons/semver-policy.md). `@kassis/adk-core` and `@kassis/mcp-contract` share that kit line. Install the CLI for commands. An addon that scaffolds an MCP tool depends on `@kassis/mcp-contract`.
+| Package | What the addon imports |
+| --- | --- |
+| `@kassis/addon-api` | Protocol, MCP tools (`@kassis/addon-api/mcp`), the mandatory contract, coding profiles, the verification public key, and the publisher trust seed |
+| `@kassis/addon-sdk` | `defineAddon`, manifest types, KADK codes |
+| `@kassis/addon-cli` | `kassis-addon` commands. Install it as a dev dependency |
+| `@kassis/addon-testkit` | `createTestContext` and the import check |
 
-The packages in the install command below build to `dist` in the published tarball. `@kassis/addon-sdk`, `@kassis/addon-testkit`, `@kassis/agent-kit`, and `@kassis/addon-cli` ship JavaScript. `@kassis/host-sdk` and `@kassis/addon-ui` ship type declarations plus a small JavaScript shim so plain Node can import the package. The shim does not contain the host UI. The running host serves `@kassis/host-sdk` at `/host-sdk/index.js` and `@kassis/addon-ui` at `/host-sdk/addon-ui.js`. An addon frontend build leaves those imports external.
+They share one kit version. That version is not the host API. `manifest.hostApi` stays `^1.0.0`. The version rules are in the [semver policy](../addons/semver-policy.md). `@kassis/adk-core`, `@kassis/adk-protocol`, and `@kassis/mcp-contract` re-export the new packages for one minor and are deprecated. A new addon does not depend on them.
+
+`@kassis/host-sdk` and `@kassis/addon-ui` are not kit packages. The running host serves them at `/host-sdk/index.js` and `/host-sdk/addon-ui.js`. An addon frontend build leaves those imports external. Do not add them to `package.json`.
 
 ```bash
-npm install @kassis/addon-sdk @kassis/addon-testkit @kassis/addon-ui @kassis/host-sdk @kassis/agent-kit @kassis/addon-cli
+npm install @kassis/addon-api @kassis/addon-sdk @kassis/addon-testkit
+npm install --save-dev @kassis/addon-cli
 ```
 
 Published tarballs request [provenance](./publishing.md) when installed from the registry.
@@ -38,7 +46,7 @@ Every kit release attaches a signed bundle to its GitHub release: https://github
 | `kassis-adk-X.Y.Z-airgap.zip.sha256` | SHA-256 of the zip |
 | `kassis-adk-X.Y.Z-airgap.zip.sig` | cosign signature of the zip |
 
-Verify before you install. You need [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and the Kassis release public key. The key's SHA-256 is `2b65f3b60e9cebbf81da5419286dd105c79801d29e33aff47cd252285f34aad5`; check it against the copy Kassis gives you on a separate channel (email or your support contract), not only the copy inside the zip.
+Verify before you install. You need [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and the Kassis release public key. The key's SHA-256 is `8e7c8a025ff0b1ab4f31c89196539e2b0a21e82684a6baf4da95b2cc3cc08ee1`; check it against the copy Kassis gives you on a separate channel (email or your support contract), not only the copy inside the zip.
 
 ```bash
 sha256sum -c kassis-adk-X.Y.Z-airgap.zip.sha256
@@ -58,6 +66,7 @@ Kit maintainers who build the bundle from the kassis repository use [Maintainers
 
 | Date       | Change                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | An addon installs `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`. The three older names are deprecated re-exports. |
 | 2026-11-23 | Addon installs use `@kassis/addon-sdk` `^0.2.0` for the Tier 1 context types. `hostApi` stays `^1.0.0`. |
 | 2026-11-19 | Air-gapped bundle: download from the kassis-adk GitHub release and verify with cosign; release key fingerprint published. |
 | 2026-11-19 | The kit packages publish publicly to npmjs.com under `@kassis`. Installs need no token.                                                                         |

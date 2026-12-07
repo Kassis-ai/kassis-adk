@@ -12,9 +12,15 @@ function workspaceManifest(name) {
   return `${segment}/${name}/package.json`;
 }
 
-const PACKAGES = [workspaceManifest('addon-sdk'), workspaceManifest('addon-testkit')];
+const PACKAGES = [
+  workspaceManifest('addon-api'),
+  workspaceManifest('addon-sdk'),
+  workspaceManifest('addon-cli'),
+  workspaceManifest('addon-testkit'),
+];
 
 export function buildSbom(root = repoRoot) {
+  const sdk = JSON.parse(fs.readFileSync(path.join(root, workspaceManifest('addon-sdk')), 'utf8'));
   const components = PACKAGES.map((relative) => {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'));
     const dependencies = Object.keys(manifest.dependencies ?? {}).sort();
@@ -31,7 +37,7 @@ export function buildSbom(root = repoRoot) {
     specVersion: '1.5',
     version: 1,
     metadata: {
-      component: { type: 'application', name: 'kassis-adk', version: '0.1.0' },
+      component: { type: 'application', name: 'kassis-adk', version: sdk.version },
     },
     components,
   };

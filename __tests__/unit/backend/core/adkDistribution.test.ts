@@ -32,7 +32,7 @@ describe('ADK package distribution', () => {
       expect(fs.existsSync(path.join(dir, 'sbom.json'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'keys/addon_verification_public.key'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'templates/kassis-addon/manifest.json'))).toBe(true);
-      expect(fs.existsSync(path.join(dir, 'packages/adk-core/src/index.ts'))).toBe(true);
+      expect(fs.existsSync(path.join(dir, 'packages/addon-cli/src/kit/index.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'tools/adk/kassis-addon.mjs'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'checksums.txt'))).toBe(true);
       expect(fs.readFileSync(path.join(dir, 'checksums.txt'), 'utf8')).toContain(

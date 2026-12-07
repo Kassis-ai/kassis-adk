@@ -8,5 +8,5 @@ const packed = path.join(here, '../lib/kassis-adk-mcp.mjs');
 if (fs.existsSync(packed)) {
   await import(pathToFileURL(packed).href);
 } else {
-  await import('@kassis/adk-core/cli/kassis-adk-mcp');
+  await import(pathToFileURL(path.join(here, '../src/kit/cli/kassis-adk-mcp.mjs')).href);
 }

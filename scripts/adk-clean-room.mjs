@@ -5,23 +5,26 @@
  *   node scripts/adk-clean-room.mjs --write-bundle=<dir>
  *   node scripts/adk-clean-room.mjs --airgap --bundle=<dir>
  *
- * The default run uses this repository checkout. It does not deploy, approve,
- * or call a live Kassis instance. adk-core is versioned with the kit and is not packed.
- * --airgap runs only when the bundle directory is already populated. It installs
- * file: tarballs from that bundle and refuses the npm registry.
+ * The default run uses this repository checkout. It packs the four public packages
+ * (@kassis/addon-api, addon-sdk, addon-cli, addon-testkit). It does not pack
+ * @kassis/mcp-contract. It does not deploy or approve. After package, `dev` runs
+ * against the pinned devhost image, or prints `blocked` when that image is not
+ * published yet (P22/P29). --airgap installs file: tarballs and refuses the registry.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { computeAddonContentHash, computeUiContentHash } from '@kassis/adk-protocol';
-import { resolveManifestTrust } from '@kassis/adk-protocol';
+import {
+  computeAddonContentHash,
+  computeUiContentHash,
+  resolveManifestTrust,
+} from '@kassis/addon-api';
 import {
   AIRGAP_TOOLCHAIN,
   PUBLIC_PACKAGE_NAMES,
   assertPopulatedAirgapBundle,
-  packMcpContractTarball,
   packPublicPackages,
   runNpm,
   writeAirgapBundle,
@@ -30,26 +33,22 @@ import {
   CLEAN_ROOM_SCAFFOLD_REFUSALS,
   CLEAN_ROOM_SCAFFOLD_SUCCESS,
 } from './adk-clean-room-scaffold.mjs';
+import { fillOwnedTableContract } from './adk-clean-room-contract.mjs';
+import { runPackagedDevhost } from './adk-clean-room-journey.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const USAGE = `Usage: node scripts/adk-clean-room.mjs [--write-bundle=<dir>]
        node scripts/adk-clean-room.mjs --airgap --bundle=<dir>`;
 
-const IMPORTER = `import { validateManifestV2 } from '@kassis/addon-sdk';
+const IMPORTER = `import { computeAddonContentHash } from '@kassis/addon-api';
+import { defineMcpTool } from '@kassis/addon-api/mcp';
+import { validateManifestV2 } from '@kassis/addon-sdk';
 import codes from '@kassis/addon-sdk/codes/kadk-codes.json' with { type: 'json' };
 import { assertNoHostImports } from '@kassis/addon-testkit';
 import { ADDON_CLI_BIN } from '@kassis/addon-cli';
-import { decideAgentAction, withinBudget } from '@kassis/agent-kit';
-import { HOST_SDK_VERSION } from '@kassis/host-sdk';
-import * as registries from '@kassis/host-sdk/registries';
-import * as routes from '@kassis/host-sdk/routes';
-import * as entities from '@kassis/host-sdk/entities';
-import * as caseWorkspace from '@kassis/host-sdk/caseWorkspace';
-import * as i18n from '@kassis/host-sdk/i18n';
-import * as risk from '@kassis/host-sdk/risk';
-import * as riskLevel from '@kassis/host-sdk/risk-level';
-import * as addonUi from '@kassis/addon-ui';
 
+if (typeof computeAddonContentHash !== 'function') throw new Error('addon-api export missing');
+if (typeof defineMcpTool !== 'function') throw new Error('addon-api mcp export missing');
 if (typeof validateManifestV2 !== 'function') throw new Error('addon-sdk export missing');
 if (validateManifestV2(null).ok !== false) throw new Error('addon-sdk validator accepted null');
 if (codes == null || typeof codes !== 'object') throw new Error('kadk codes missing');
@@ -62,19 +61,6 @@ try {
 }
 if (!rejected) throw new Error('addon-testkit accepted a host import');
 if (ADDON_CLI_BIN !== 'kassis-addon') throw new Error('addon-cli bin export missing');
-if (decideAgentAction({
-  hasRun: true,
-  runStatus: 'attested',
-  finalDecision: true,
-  attestationFailures: 0,
-  failureThreshold: 1,
-  autonomy: 'suggest',
-}) !== 'suggest') throw new Error('agent-kit decision mismatch');
-if (!withinBudget(1, 1, 3)) throw new Error('agent-kit budget mismatch');
-if (HOST_SDK_VERSION !== '0.1.0') throw new Error('host-sdk shim missing HOST_SDK_VERSION');
-for (const loaded of [registries, routes, entities, caseWorkspace, i18n, risk, riskLevel, addonUi]) {
-  if (loaded == null) throw new Error('shim import failed');
-}
 process.stdout.write('plain node imports succeeded\\n');
 `;
 
@@ -419,6 +405,7 @@ function usePackedDependencies(addonDir, specs) {
   const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
   parsed.dependencies = {
     ...(parsed.dependencies ?? {}),
+    '@kassis/addon-api': specs['@kassis/addon-api'],
     '@kassis/addon-sdk': specs['@kassis/addon-sdk'],
     '@kassis/addon-testkit': specs['@kassis/addon-testkit'],
   };
@@ -506,6 +493,7 @@ async function exerciseClient(bin, parent, specs, options = {}) {
   exerciseScaffoldKinds(bin, parent, addonDir);
   alignPackedKassisDeps(addonDir, specs);
   runNpm(installArgs, addonDir, 'pipe', env);
+  fillOwnedTableContract(addonDir);
   kassis(bin, ['build'], addonDir);
   if (!fs.existsSync(path.join(addonDir, 'dist', 'server', 'index.js'))) {
     throw new Error('build did not write dist/server/index.js');
@@ -527,6 +515,7 @@ async function exerciseClient(bin, parent, specs, options = {}) {
   const archive = packaged.stdout.split(/\r?\n/).find((line) => line.endsWith('.addon'));
   if (!archive || !fs.existsSync(archive)) throw new Error(`package did not write an archive\n${packaged.stdout}`);
   await verifyClientPackage(addonDir, archive, generated.publicKey, generated.fingerprint);
+  await runPackagedDevhost(addonDir, (args) => kassis(bin, args, addonDir));
 }
 
 /**
@@ -556,15 +545,16 @@ async function runOnline(writeBundle) {
       const pkgDir = path.join(repoRoot, 'packages', item.name.replace('@kassis/', ''));
       runNpm(['publish', '--dry-run'], pkgDir);
     }
-    const mcpTarball = packMcpContractTarball(repoRoot, path.join(work, 'packs'));
     const specs = Object.fromEntries(tarballs.map((item) => [item.name, fileSpec(item.file)]));
-    specs['@kassis/mcp-contract'] = fileSpec(mcpTarball.file);
+    for (const name of PUBLIC_PACKAGE_NAMES) {
+      if (!specs[name]) throw new Error(`missing packed tarball for ${name}`);
+    }
     process.stdout.write('client flow\n');
     await exerciseClient(installedCli(installDir), work, specs);
     if (writeBundle) {
       process.stdout.write(`write air-gap bundle ${writeBundle}\n`);
       writeAirgapBundle(path.resolve(writeBundle), repoRoot, {
-        tarballs: [...tarballs, mcpTarball],
+        tarballs,
         primeCache: true,
       });
     }
@@ -608,6 +598,7 @@ function useBundlePackages(addonDir, bundleDir, index) {
     return bundleFileSpecifier(addonDir, bundleDir, rel);
   };
   parsed.dependencies = {
+    '@kassis/addon-api': spec('@kassis/addon-api'),
     '@kassis/addon-sdk': spec('@kassis/addon-sdk'),
     '@kassis/addon-testkit': spec('@kassis/addon-testkit'),
   };
@@ -632,22 +623,11 @@ async function runAirgap(bundleDir) {
     const cacheDir = path.join(resolved, 'npm-cache');
     const installDir = path.join(work, 'install');
     process.stdout.write('air-gap install\n');
-    const names = [
-      '@kassis/addon-sdk',
-      '@kassis/addon-testkit',
-      '@kassis/addon-cli',
-      '@kassis/mcp-contract',
-      ...AIRGAP_TOOLCHAIN,
-    ];
+    const names = [...PUBLIC_PACKAGE_NAMES, ...AIRGAP_TOOLCHAIN];
     const dependencies = {};
     for (const name of names) {
       const rel = index[name];
-      if (typeof rel !== 'string') {
-        if (name === '@kassis/mcp-contract') {
-          throw new Error('air-gap bundle has no tarball for @kassis/mcp-contract (rebuild bundle after S1.20)');
-        }
-        throw new Error(`air-gap bundle has no tarball for ${name}`);
-      }
+      if (typeof rel !== 'string') throw new Error(`air-gap bundle has no tarball for ${name}`);
       dependencies[name] = fileSpec(path.join(resolved, rel));
     }
     fs.mkdirSync(installDir, { recursive: true });

@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import { snapshotVersion } from '../../../../tools/release/snapshotNext.mjs';
 import {
   FALLBACK_PUBLISH_ORDER,
   NPM_TOKEN_HELP,
   formatSummaryTable,
   githubActionsProvenance,
+  latestTagRepair,
   parsePublishArgs,
   resolveAuth,
   selectPackages,
@@ -31,6 +34,8 @@ describe('publish-packages helpers', () => {
     const names = selectPackages(repoRoot, null).map((pkg) => pkg.name);
     expect(names).toEqual(FALLBACK_PUBLISH_ORDER);
     const at = (name) => names.indexOf(name);
+    expect(at('@kassis/addon-api')).toBeLessThan(at('@kassis/adk-protocol'));
+    expect(at('@kassis/addon-api')).toBeLessThan(at('@kassis/mcp-contract'));
     expect(at('@kassis/addon-sdk')).toBeLessThan(at('@kassis/addon-testkit'));
     expect(at('@kassis/adk-protocol')).toBeLessThan(at('@kassis/adk-core'));
   });
@@ -80,12 +85,44 @@ describe('publish-packages helpers', () => {
     }
   });
 
-  it('documents the manual publish workflow', () => {
+  it('builds a next snapshot that cannot be the stable version', () => {
+    expect(snapshotVersion('0.2.0', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
+    expect(snapshotVersion('0.2.0-next-oldsha', 'abcdef1234567890')).toBe('0.2.0-next-abcdef123456');
+    expect(() => snapshotVersion('0.2.0', 'not-a-sha')).toThrow(/sha/);
+  });
+
+  it('puts latest back when a next publish took it', () => {
+    expect(latestTagRepair('0.2.0', '0.2.0-next-abc', '0.2.0-next-abc', 'next')).toEqual({
+      action: 'restore',
+      version: '0.2.0',
+    });
+    expect(latestTagRepair('', '0.2.0-next-abc', '0.2.0-next-abc', 'next')).toEqual({
+      action: 'remove',
+    });
+    expect(latestTagRepair('0.2.0', '0.2.0', '0.2.0-next-abc', 'next')).toEqual({ action: 'none' });
+    expect(latestTagRepair('0.2.0', '0.2.0', '0.2.0', 'next')).toEqual({ action: 'none' });
+    expect(latestTagRepair('', '0.2.0', '0.2.0', 'latest')).toEqual({ action: 'none' });
+  });
+
+  it('publishes the next channel without moving latest', () => {
+    const text = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
+    const workflow = parse(text);
+    const runs = (workflow.jobs.next.steps ?? []).map((step) => step.run ?? '').join('\n');
+    expect(workflow.jobs.next.environment).toBeUndefined();
+    expect(runs).toContain('snapshotNext.mjs');
+    expect(runs).toContain('--tag=next');
+    expect(runs).not.toContain('--tag=latest');
+    expect(text).not.toContain('@kassis/');
+  });
+
+  it('documents the release workflow', () => {
     const doc = fs.readFileSync(path.join(repoRoot, 'docs/publishing.md'), 'utf8');
-    const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/publish.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
     expect(doc).toContain('Bypass two-factor authentication');
     expect(doc).toContain('publish:packages:dry');
-    expect(workflow).toContain('workflow_dispatch');
-    expect(workflow).not.toMatch(/push:/);
+    expect(doc).toContain('release.yml');
+    expect(doc).toContain('npm-publish');
+    expect(workflow).toContain('environment: npm-publish');
+    expect(workflow).not.toContain('workflow_dispatch');
   });
 });

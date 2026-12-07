@@ -2,7 +2,7 @@
  * Client ADK docs must not name kassis repository paths (kit ships via npm / air-gap).
  *
  * Scans docs/developer/technical/adk/*.md except maintainers.md, and the
- * matching excerpts in packages/adk-core/src/discovery/docs-index.json, for:
+ * matching excerpts in packages/addon-cli/src/kit/discovery/docs-index.json, for:
  *   tools/adk
  *   node scripts/
  *   packages/
@@ -15,7 +15,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const ADK_DOCS_DIR = path.join(ROOT, 'docs', 'developer', 'technical', 'adk');
-const DOCS_INDEX = path.join(ROOT, 'packages', 'adk-core', 'src', 'discovery', 'docs-index.json');
+const DOCS_INDEX = path.join(ROOT, 'packages', 'addon-cli', 'src', 'kit', 'discovery', 'docs-index.json');
 const MAINTAINERS_BASENAME = 'maintainers.md';
 
 /** @type {readonly { label: string; test: (line: string) => boolean }[]} */

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { validateManifestV2 } from '@kassis/addon-sdk';
 import { describe, expect, it } from 'vitest';
-import { checkManifestDirectory } from '../../../../packages/adk-core/src/manifestCheck.ts';
+import { checkManifestDirectory } from '../../../../packages/addon-cli/src/kit/manifestCheck.ts';
 import { validManifest } from '../contracts/addonSdk/fixtures/manifestV2.fixture.js';
 
 function codesIn(dir: string): string[] {

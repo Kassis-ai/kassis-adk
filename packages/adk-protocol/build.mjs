@@ -1,6 +1,6 @@
 /**
- * tsc keeps the .mjs extension. The published entry is dist/index.js and dist/index.d.ts.
- * The content-hash scope file is read by path, so the build copies it beside the module.
+ * The published entry re-exports @kassis/addon-api. tsc keeps the .mjs extension;
+ * the published files are dist/index.js and dist/index.d.ts.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,13 +19,6 @@ const compiled = spawnSync(
 );
 if (compiled.status !== 0) process.exit(compiled.status ?? 1);
 
-const emittedIndex = path.join(dist, 'index.mjs');
-const publishedIndex = path.join(dist, 'index.js');
-fs.rmSync(publishedIndex, { force: true });
-fs.renameSync(emittedIndex, publishedIndex);
+fs.renameSync(path.join(dist, 'index.mjs'), path.join(dist, 'index.js'));
 fs.copyFileSync(path.join(pkgRoot, 'src/index.d.ts'), path.join(dist, 'index.d.ts'));
 fs.rmSync(path.join(dist, 'index.d.mts'), { force: true });
-fs.copyFileSync(
-  path.join(pkgRoot, 'src/addonContentHash.config.json'),
-  path.join(dist, 'addonContentHash.config.json')
-);

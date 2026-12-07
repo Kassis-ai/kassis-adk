@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "description": "Kassis addon development kit. Published as @kassis/* on npmjs.com.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=20"
   },
   "workspaces": [
+    "packages/addon-api",
     "packages/addon-sdk",
     "packages/adk-protocol",
     "packages/mcp-contract",
@@ -16,7 +17,7 @@
     "packages/addon-cli"
   ],
   "scripts": {
-    "build": "npm run build -w packages/addon-sdk -w packages/adk-protocol -w packages/mcp-contract -w packages/addon-testkit -w packages/adk-core -w packages/addon-cli",
+    "build": "npm run build -w packages/addon-api -w packages/addon-sdk -w packages/adk-protocol -w packages/mcp-contract -w packages/addon-testkit -w packages/adk-core -w packages/addon-cli",
     "test": "vitest run",
     "gate": "node tools/ci/run-kit-gate.mjs",
     "adk:api-extract": "node tools/adk/api-surface.mjs",
@@ -29,13 +30,16 @@
     "ci:adk:cli-client-docs": "node tools/ci/check-adk-cli-client-docs.mjs",
     "ci:deps:lockfile-platforms": "node tools/ci/check-lockfile-platforms.mjs package-lock.json",
     "publish:packages": "node tools/release/publish-packages.mjs",
-    "publish:packages:dry": "node tools/release/publish-packages.mjs --dry-run"
+    "publish:packages:dry": "node tools/release/publish-packages.mjs --dry-run",
+    "version-packages": "changeset version"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^3.0.3",
     "@microsoft/api-extractor": "^7.60.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
+    "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

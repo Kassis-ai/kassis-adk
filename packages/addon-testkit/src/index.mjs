@@ -28,3 +28,4 @@ export function assertEvidencePack(dir) {
 }
 
 export { createTestContext } from './createTestContext.mjs';
+export { runHostConformance } from './conformance/runHostConformance.mjs';

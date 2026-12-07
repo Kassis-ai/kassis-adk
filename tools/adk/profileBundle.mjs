@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/profileBundle.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/profileBundle.mjs';

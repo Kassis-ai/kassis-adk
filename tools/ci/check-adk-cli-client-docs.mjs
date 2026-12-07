@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const syncScript = path.join(repoRoot, 'tools/adk/sync-client-docs.mjs');
 const cliRoot = path.join(repoRoot, 'packages/addon-cli');
-const indexPath = path.join(repoRoot, 'packages/adk-core/src/discovery/docs-index.json');
+const indexPath = path.join(repoRoot, 'packages/addon-cli/src/kit/discovery/docs-index.json');
 
 function runNode(script, args = []) {
   const result = spawnSync(process.execPath, [script, ...args], {

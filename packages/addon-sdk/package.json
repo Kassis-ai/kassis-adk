@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Public addon contract: AddonContext types, manifest v2 schema and validator, KADK error codes.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -27,6 +27,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "LICENSE",
     "dist",
     "schema",
     "codes",

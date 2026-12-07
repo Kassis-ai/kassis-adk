@@ -3,41 +3,32 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-07
 
-This page is for people who build, verify, and ship the Addon Development Kit from the **kassis** repository. Addon developers who install `@kassis/addon-cli` from the registry should use the other ADK pages and [Install](./install.md).
+This page is for people who build, verify, and ship the Addon Development Kit from the **kassis-adk** repository. Addon developers who install `@kassis/addon-cli` from the registry should use the other ADK pages and [Install](./install.md).
 
 ## Workspace packages and CLI entry
 
-Inside the kassis checkout, `kassis-addon` is `tools/adk/kassis-addon.mjs`. `npm run create-addon` forwards to `init`. The MCP server entry is `tools/adk/kassis-adk-mcp.mjs`. Those two files are wrappers. `@kassis/addon-cli` bin and prepack load `@kassis/adk-core/cli/kassis-addon` and `@kassis/adk-core/cli/kassis-adk-mcp`. They do not resolve `tools/adk`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack also copies `server/core/addon-platform/trust/publisher-trust.json` and `templates/kassis-addon` from the checkout, and the public key from `packages/adk-core/keys/addon_verification_public.key`. That file must stay byte-identical to `server/keys/addon_verification_public.key` (`npm run ci:packages:addon-sdk-boundary`). `npm run ci:adk:extraction-manifest` lists every relative import into a moving path and every checkout file the kit still opens (`docs/plans/remediation/adk-extraction-manifest.json`). It does not scan `packages/addon-cli/lib`. That folder is gitignored prepack output, and the same reads are already recorded from the source files.
+Inside this checkout, `tools/adk/kassis-addon.mjs` and `tools/adk/kassis-adk-mcp.mjs` are wrappers. They load `packages/addon-cli/src/kit/cli/`. The published bins are `packages/addon-cli/bin/kassis-addon.mjs` and `packages/addon-cli/bin/kassis-adk-mcp.mjs`. After prepack they load `lib/`; before that they load the same `src/kit/cli` files. They do not load `@kassis/adk-core`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack copies `templates/kassis-addon`, `packages/addon-api/trust/publisher-trust.json`, and `packages/addon-api/keys/addon_verification_public.key`. Those two files ship in `@kassis/addon-api`. The host reads the trust seed from the installed package. There is no host copy, and `npm run ci:packages:addon-sdk-boundary` keeps the sync lists empty. `packages/addon-cli/lib` is gitignored prepack output.
 
 Public workspaces live under `packages/`. Offline maintainer pack:
 
 ```bash
+npm pack --pack-destination ./packs ./packages/addon-api
 npm pack --pack-destination ./packs ./packages/addon-sdk
-npm pack --pack-destination ./packs ./packages/addon-testkit
-npm pack --pack-destination ./packs ./packages/addon-ui
-npm pack --pack-destination ./packs ./packages/host-sdk
-npm pack --pack-destination ./packs ./packages/agent-kit
 npm pack --pack-destination ./packs ./packages/addon-cli
-npm pack --pack-destination ./packs ./packages/mcp-contract
-npm pack --pack-destination ./packs ./packages/adk-protocol
+npm pack --pack-destination ./packs ./packages/addon-testkit
 ```
 
-`@kassis/addon-sdk`, `@kassis/adk-core`, `@kassis/adk-protocol`, `@kassis/mcp-contract`, `@kassis/addon-cli`, and `@kassis/addon-testkit` are one changesets `fixed` group at `0.1.0`. `npm pack` of `@kassis/mcp-contract`, `@kassis/adk-protocol`, and `@kassis/adk-core` runs prepack and ships `dist`. Inside this checkout the package entry stays `src/` so Node can run the TypeScript. The maintainer air-gap bundle below copies adk-core sources and does not add an adk-core tarball. The tag release bundle is separate: it packs every package in the fixed group. `HOST_API_VERSION` stays `1.0.0`. See the [semver policy](../addons/semver-policy.md).
+An addon installs those four. `@kassis/adk-core`, `@kassis/adk-protocol`, and `@kassis/mcp-contract` re-export them for one minor and are deprecated. All seven names are one changesets `fixed` group in `.changeset/config.json`. They share the `version` in each `package.json`. Do not write that number anywhere else. `npm pack` runs prepack and ships `dist`. Inside this checkout the package entry stays `src/` so Node can run the TypeScript. `HOST_API_VERSION` stays `1.0.0`. See the [semver policy](../addons/semver-policy.md).
 
-Canonical JSON, content hash (`contentHash` and `uiContentHash`), Ed25519 verify, publisher trust evaluation, and the deployment evidence summary are `@kassis/adk-protocol` (`packages/adk-protocol/src`). The content-hash scope file is `packages/adk-protocol/src/addonContentHash.config.json`. The seeded publisher file stays at `server/core/addon-platform/trust/publisher-trust.json`. The server trust barrel and the `tools/adk` barrel point the package at that file. Do not edit it when moving code. `server/core/addon-deployment/addonContentHash.mjs` and `server/core/addon-platform/trust/publisherTrust.mjs` re-export the package. The host imports `@kassis/adk-protocol` by name. Enable imports the mandatory contract from `@kassis/adk-core/mandatory-contract`.
+Canonical JSON, content hash (`contentHash` and `uiContentHash`), Ed25519 verify, publisher trust evaluation, and the deployment evidence summary are `@kassis/addon-api` (`packages/addon-api/src/protocol`). `@kassis/adk-protocol` re-exports that entry. The content-hash scope file is `packages/addon-api/src/protocol/addonContentHash.config.json`. The publisher trust seed is `packages/addon-api/trust/publisher-trust.json`, exported as `@kassis/addon-api/trust/publisher-trust.json`. The host loads it from the installed package. Do not edit the seed or the verification public key. Enable imports the mandatory contract from `@kassis/addon-api/mandatory-contract`. `@kassis/adk-core/mandatory-contract` re-exports it for one minor.
 
-`node scripts/pack-public-packages.mjs` builds the six dist packages, packs them, installs those tarballs in an empty folder, imports each entry with plain Node, and type-checks the public subpaths.
+`node scripts/adk-clean-room.mjs` packs the four public packages, installs those tarballs in an empty folder, and imports each entry with plain Node.
 
-## API Extractor reports
+## API report gate
 
-```bash
-node tools/adk/api-surface.mjs
-node tools/adk/api-surface.mjs --write
-```
-
-The first command fails when `packages/addon-sdk/etc/addon-sdk.api.md` or `packages/host-sdk/etc/host-sdk.api.md` would change. `--write` updates those files.
+Every package with `api-extractor.json` commits `etc/<name>.api.md`. `node tools/ci/check-kit-api-reports.mjs` regenerates the report and fails when it differs. A diff from the base branch needs a changeset. A removed or changed signature needs a breaking bump (a minor while the package is 0.x) and, on a pull request, the `api-review` label. The kit gate and `ci.yml` run this check. `--write` updates the committed reports.
 
 ## Signed npm tarballs
 
@@ -53,7 +44,7 @@ node tools/adk/package-sbom.mjs
 node tools/adk/airgap-bundle.mjs --out=./airgap
 ```
 
-The bundle contains the SDK, the testkit, the template, the public verification key, `sbom.json`, the six public package tarballs, `packages/adk-core` sources, the CLI entry `tools/adk/kassis-addon.mjs`, and `checksums.txt`. It refuses to include the private signing key. `tools/adk/kassis-addon.mjs` is a wrapper. The command script and the engine modules live in `packages/adk-core`. `tools/adk` keeps that wrapper, the MCP wrapper, API surface, the air-gap bundle, package SBOM, client-doc sync, and tarball signing. Coding profiles live only in `packages/adk-core/profiles`.
+The bundle contains the template, the public verification key, `sbom.json`, tarballs for `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, `packages/adk-core` sources, the CLI entry `tools/adk/kassis-addon.mjs`, and `checksums.txt`. It refuses to include the private signing key. `tools/adk/kassis-addon.mjs` is a wrapper. The command script and the engine modules live in `packages/addon-cli`. `tools/adk` keeps that wrapper, the MCP wrapper, API surface, the air-gap bundle, package SBOM, client-doc sync, and tarball signing. Coding profiles live only in `packages/addon-api/profiles`.
 
 ## Clean-room verification
 
@@ -62,58 +53,76 @@ node scripts/adk-clean-room.mjs
 node scripts/adk-clean-room.mjs --airgap --bundle=./airgap
 ```
 
-The script builds the six dist packages, packs them, and installs those tarballs in an empty folder with `npm install --no-package-lock`. It then runs `kassis-addon init`, scaffolds every scaffold kind including tier 2 `capability`, reinstalls dependencies (including a packed `@kassis/mcp-contract` tarball), then `build`, `test`, `check`, `conformance`, and `package` on a tier 2 rung 3 addon with `signature` and `contentHash`. `@kassis/adk-core` is versioned with the kit and is not packed. The script does not deploy to an instance and does not approve a request.
+The script packs `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`. It does not pack `@kassis/mcp-contract` or the other deprecated re-exports. It installs those four tarballs in an empty folder with `npm install --no-package-lock`. It then runs `kassis-addon init`, scaffolds every scaffold kind including tier 2 `capability`, reinstalls dependencies, then `build`, `test`, `check`, `conformance`, and `package` on a tier 2 rung 3 addon with `signature` and `contentHash`. A new scaffold depends on `@kassis/addon-api`, which is one of the four. The script does not deploy to an instance and does not approve a request. When `ghcr.io/kassis-ai/kassis-devhost:latest` is published it starts `kassis-addon dev` and checks addon health, the UI module in the import map, and that the scaffolded MCP tool is forwarded. Until that image exists it prints `blocked` and exits 0. `.github/workflows/adk-clean-room.yml` runs this on every push to `main`, on pull requests that touch the kit, and weekly.
 
 `--airgap` runs only when the bundle directory is already populated. It checks `checksums.txt`, installs with `file:` tarballs from the bundle, and refuses the npm registry.
 
 ## Kit release
 
-A tag `adk/vX.Y.Z` runs `.github/workflows/adk-release.yml`. The version after `adk/v` must match every package in the single changesets `fixed` group. The workflow reads that group from `.changeset/config.json`. It does not keep a second package list, so a package added to the group is built, tested, and published with the rest.
+`.github/workflows/release.yml` is the only kit release. A push to `main` opens a **Version Packages** pull request when changesets are waiting. Merging that pull request publishes. The job reads the single changesets `fixed` group from `.changeset/config.json`. It does not keep a second package list, so a package added to the group is built, tested, and published with the rest. Every package in the group must share one version.
 
-The workflow builds those packages, runs the kit unit tests (not the full monorepo suite), packs each one, writes a CycloneDX SBOM (`sbom.cdx.json`), and signs the tarballs and `checksums.txt` with the Stage A cosign key. It then stages those exact tarballs on npmjs.com under the `@kassis` org (`npm stage publish --access public`). Nothing is live until a maintainer approves each staged version with 2FA on npmjs.com (Staged Packages) or with `npm stage approve`. It adds `--provenance` only when the repository is public and the runner is GitHub-hosted, because npm refuses provenance from a private repository. It then attaches `kassis-adk-X.Y.Z-airgap.zip`, its `.sha256`, and its `.sig` to the GitHub release for the tag. `verify.sh` inside the zip checks `checksums.txt` with the bundled `cosign.pub`. Compare that public key with the copy distributed on a separate channel before trusting the bundle. The workflow does not create or push the tag.
+Every push to `main` also runs the `next` job. `node tools/release/snapshotNext.mjs` sets the fixed group to `<version>-next-<sha>` and does not commit. The job then publishes with `--tag=next`. The scaffold dependencies for that snapshot are exact versions, because a caret range on a prerelease also matches the stable release. If the registry puts that prerelease on `latest` (it does that on the first publish of a package), the job puts the previous `latest` back, or removes `latest` when there was none. The job does not wait on the `npm-publish` environment. It signs coding profiles first and fails closed when `KIT_PUBLISHER_PRIVATE_KEY` is unset, so no snapshot is published until that secret exists. It then signs the lab reference addon. That step prints `blocked` and the job continues when `KIT_LAB_FIXTURE_PRIVATE_KEY` is unset.
+
+The publish job waits for the GitHub environment `npm-publish`. It runs publint and are-the-types-wrong, builds the group, runs the kit unit tests (not the full monorepo suite), packs each package, and writes a CycloneDX SBOM (`sbom.cdx.json`). It signs the tarballs, `checksums.txt`, and the air-gap zip with cosign, reading `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`. It publishes those exact tarballs with npm Trusted Publishing (`npm publish --access public`), then runs `npm view` and fails if the registry does not show that version. A version already on npm is skipped. It adds `--provenance` only when the repository is public and the runner is GitHub-hosted, because npm refuses provenance from a private repository. It then attaches `kassis-adk-X.Y.Z-airgap.zip`, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z`. `verify.sh` inside the zip checks `checksums.txt` with the bundled `cosign.pub`. Compare that public key with the copy distributed on a separate channel before trusting the bundle.
 
 Repository secrets, set in GitHub and not committed:
 
 | Secret | Role |
 | --- | --- |
-| `NPM_TOKEN` | npmjs.com granular access token, **Read and write (stage only)**, on the `@kassis` packages. The workflow passes it as `NODE_AUTH_TOKEN` for `https://registry.npmjs.org`. After the first release, add a stage-only trusted publisher (this repository, `adk-release.yml`) to each package and delete the token. |
-| `COSIGN_PRIVATE_KEY` | Same key as the [client release pipeline](../deployment/release-pipeline.md). |
+| `COSIGN_PRIVATE_KEY` | Same key as the [client release pipeline](../deployment/release-pipeline.md). The workflow reads it only as an environment variable for `cosign sign-blob`. |
 | `COSIGN_PASSWORD` | Password for that key. |
+| `KIT_PUBLISHER_PRIVATE_KEY` | PKCS8 DER hex of the kit publisher key (P28). Not the cosign key. The release signs coding profiles with it and stops when it is unset. |
+| `KIT_LAB_FIXTURE_PRIVATE_KEY` | PKCS8 DER hex of a lab-only Ed25519 publisher key. The release signs `acme-swift-approval` with it. Not the kit publisher key and not the cosign key. When it is unset the step prints `blocked` and the rest of the release continues. |
 
-`deploy/release/cosign.pub` is the matching public key. The first publish is a person pushing the tag. Do not publish from a workstation with a copied token in the repo.
+`deploy/release/cosign.pub` is the matching public key. This release does not replace that file. On npmjs.com, link Trusted Publishing for each package in the fixed group to this repository and the workflow file `release.yml`. Create the `npm-publish` environment with a required reviewer before merging the first Version Packages pull request. A local dry run is `npm run publish:packages:dry`. Do not publish from a workstation with a copied token in the repo.
 
 ## Reference addon (repository CI)
 
-`__tests__/fixtures/acme-swift-approval` is the BRD-ADK-001 Mode A addon (`acme-swift-approval`, publisher `acme`, tier 2). `node scripts/adk-reference-build.mjs` packs the public `@kassis` tarballs, copies the fixture outside the checkout, and certifies it twice. The second pass signs with `kassis-addon keys generate --publisher=acme` and packages. The private key stays in `~/.kassis/keys`. The script does not deploy and does not register the key.
+`__tests__/fixtures/acme-swift-approval` is the BRD-ADK-001 Mode A addon (`acme-swift-approval`, publisher `acme`, tier 2). `node scripts/adk-reference-build.mjs` packs the kit tarballs. `@kassis/host-sdk`, `@kassis/addon-ui`, and `@kassis/agent-kit` are not in this repo and are not on npm, so the script packs a resolve stub for each. It copies the fixture outside the checkout and certifies it twice. The second pass signs with `kassis-addon keys generate --publisher=acme` and packages. The private key stays in `~/.kassis/keys`. The script does not deploy and does not register the key.
 
 `node scripts/adk-reference-build.mjs --check-fixture` only checks the fixture id, publisher, tier and that `GAPS.md` names FR-57 and FR-60.
 
-## ADK live lab
+The kit release signs a separate copy of that fixture for the live lab. `node tools/release/signLabFixture.mjs` reads `KIT_LAB_FIXTURE_PRIVATE_KEY` and writes `dist/lab-fixture/acme-swift-approval.addon` plus `dist/lab-fixture/lab-publisher.pub`. The testkit build copies those files to `dist/fixtures/` so the published package ships them. The public key is the SPKI DER hex derived from the secret. When Joe commits `packages/addon-testkit/fixtures/lab-publisher.pub`, the release checks that file against the secret and still writes the dist copy from that match. Until that file exists, the dist copy is the secret-derived public key. `packages/addon-api/trust/publisher-trust.json` must not list this key. The lab host trusts it only through its own publisher trust file.
 
-The ADK live lab workflow (`.github/workflows/adk-live-lab.yml`) runs every day at 05:30 UTC and when someone starts it by hand. It does not expect a stack that is already up, and it does not deploy to the cloud demo.
+The script does not create a key and does not sign with `KIT_PUBLISHER_PRIVATE_KEY`. It reads that variable only to refuse a lab secret that is the same key. A missing lab secret prints `blocked` and exits 0. A secret that is not an Ed25519 key, that matches the production publisher key, or that does not match the committed public key fails this step. **Needs Joe:** generate the lab key pair, set the secret, and commit the public key. On a machine outside this repository:
 
-`node scripts/adk-live-lab-stack.mjs` builds `kassis-backend:prod`, the `devhost` image from this commit (`KASSIS_DEVHOST_IMAGE`, default `kassis-devhost:commit`), the nginx image and the MCP image. It starts postgres, redis, backend, nginx and mcp-http from `docker-compose.yml` plus `deploy/docker/adk-live-lab.compose.yml`. Postgres loads the day-0 schema and `database/seeds/core`. `npm run release:apply` then applies the release ledger. Optional demo seeds stay skipped. The live checks run after that, with `KASSIS_DEVHOST_IMAGE` set to the image just built and `KASSIS_LAB_URL` set to `http://localhost`.
+```bash
+node --input-type=module -e "
+import crypto from 'node:crypto';
+const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+const pub = publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
+const priv = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('hex');
+process.stderr.write('Write this public hex to packages/addon-testkit/fixtures/lab-publisher.pub\n');
+process.stdout.write(pub + '\n');
+process.stderr.write('Set KIT_LAB_FIXTURE_PRIVATE_KEY to the next line. Do not commit it.\n');
+process.stderr.write(priv + '\n');
+"
+```
 
-`node scripts/adk-live-lab.mjs --only=H` then deploys the reference addon `acme-swift-approval` and disables and enables it while `GET /api/v1/adk/version` is in a loop. The signing key for that run is generated in the lab and written only to `KASSIS_PUBLISHER_TRUST_FILE` (`/addons-installed/lab-hot-toggle-trust.json`). The step removes that file and recreates the backend without it when it finishes. The workflow runs this after the L1–L22 checks. Packing `@kassis/host-sdk` falls back to a resolve stub when prepack stops because `packages/host-sdk/etc/host-sdk.api.md` is stale, and does not rewrite that report. Packing `@kassis/addon-cli` uses `--ignore-scripts` when prepack stops because the staged bundle still points at the repository.
+Commit only the public hex and a trailing newline. Put the private hex in the GitHub secret. Do not add the public key to `publisher-trust.json`.
 
-The override lowers Postgres memory, gives schema init a longer health start period, and turns `TF_SERVICE_ENABLED` off. Backend, nginx and mcp-http start with `--no-deps`, so the runner does not start GPU Ollama, TensorFlow or the frontend image. Compose marks `kassis-network` external, so the starter creates that bridge network when it is missing and does not delete it on `--down`. Strict and non-strict mode, and the trust-file check, recreate only the backend with the same two compose files, `--no-build` and `--no-deps`. `METRICS_KEY` and `SYSTEM_API_TOKEN` come from the environment or from `secrets/metrics_key.txt` and `secrets/system_api_token.txt`. `node scripts/adk-live-lab-stack.mjs --down` stops the project and does not delete volumes. The release seed imports `pg` from `server/node_modules`, so the workflow runs `npm ci` in `server/` first.
+## Host live lab and dev host image
 
-## Host image troubleshooting
+The host live lab, the server Dockerfiles, and the dev host image build live in the Kassis repository. This repository does not start Postgres and does not build a host image.
 
-| What you see                                                         | What to do                                                                                                                                                                      |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend crash: `Cannot find module '@kassis/adk-protocol'` | The host imports that package for canonical JSON, content hash, trust, and evidence. `Dockerfile.server` copies and links `packages/adk-protocol` in every stage that copies `packages/addon-sdk`; production runs `node build.mjs` because `.dockerignore` drops `dist`. Rebuild the backend image when an old layer predates that change. |
-| MCP crash: `Cannot find module '@kassis/adk-protocol'` | The MCP image loads the same signature and trust modules. `Dockerfile.mcp` copies `packages/adk-protocol`, runs `node build.mjs`, and links `node_modules/@kassis/adk-protocol`. Rebuild the MCP image when an old layer predates that change. |
-| Enable crash: `Cannot find module '@kassis/adk-core/mandatory-contract'` | `Dockerfile.server` production and development copy `packages/adk-core` and link `@kassis/adk-core`. The workspace export points at `src/engine`, which is plain ESM, so the image does not compile `adk-core` dist. The dev entrypoint links the package when a node_modules volume is stale. |
+`kassis-addon dev` uses `ghcr.io/kassis-ai/kassis-devhost:latest` unless `--image`, `KASSIS_DEVHOST_IMAGE`, or `~/.kassis/devhost.json` names another image. That tag is not on GHCR until a Kassis release publishes it and the package is public. The clean-room job and the nightly conformance job (`30 5 * * *` in `.github/workflows/adk-clean-room.yml`) print `blocked` until the manifest exists. Nightly conformance then needs the `KASSIS_LAB_TOKEN` secret. A live run of `kassis-host-conformance` against a host Joe starts himself is still required before calling the suite green.
 
 ## Coding-agent profile sources
 
-The signed profile is `packages/adk-core/profiles/addon-coding-agent.json` (version 2). Version 1 stays at `packages/adk-core/profiles/addon-coding-agent.v1.json`. The unsigned version 3 draft is `packages/adk-core/profiles/addon-coding-agent.v3.draft.json` (awaiting sign/publish, decision D7). That directory is the only copy. `packages/adk-core/build.mjs` copies it into `dist/engine/profiles`, and the CLI pack copies the same files beside `lib/`. Do not add a second copy under `tools/adk`. Signing replaces these bytes; do not hand-edit the JSON.
+The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (version 2). Version 1 stays at `packages/addon-api/profiles/addon-coding-agent.v1.json`. The version 3 draft is `packages/addon-api/profiles/addon-coding-agent.v3.draft.json`. `packages/adk-core/profiles` is a link to that directory. The CLI build copies the files into `dist`, and prepack copies them beside `lib/`. Do not add a second copy under `tools/adk`. Do not hand-edit a signed JSON file.
+
+`node tools/release/signCodingProfiles.mjs` reads `KIT_PUBLISHER_PRIVATE_KEY`, signs the version 3 draft, and writes `addon-coding-agent.v3.json` and the default `addon-coding-agent.json` only after the signature verifies against `packages/addon-api/keys/addon_verification_public.key`. The draft file stays unsigned. The release workflow runs this before the CLI build and before the `next` publish, so the packed tarball carries the signed profile. It does not create a key. **Needs Joe: P28** — mint the kit publisher key, set that secret, and confirm the committed public key is its pair. Until then the step fails and writes nothing. Kassis `tools/signing/sign-coding-profile.mjs` must stop signing into a sibling kit checkout.
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The release signs `acme-swift-approval` with `KIT_LAB_FIXTURE_PRIVATE_KEY` and ships `dist/fixtures/acme-swift-approval.addon` plus `dist/fixtures/lab-publisher.pub` in `@kassis/addon-testkit`. A missing secret prints `blocked` and does not stop the release. The production trust file does not list that key. |
+| 2026-12-07 | `deploy/release/cosign.pub` matches the Kassis release key. Its SHA-256 is in [Install](./install.md). |
+| 2026-12-07 | The clean room packs the four public packages and does not pack `@kassis/mcp-contract`. The host live lab and the server Dockerfiles are documented in the Kassis repository. |
+| 2026-12-07 | Publisher trust ships in `@kassis/addon-api`. The API report gate is `tools/ci/check-kit-api-reports.mjs`. `release.yml` publishes `latest` from a Version Packages merge and a `next` snapshot on every main push. |
+| 2026-12-07 | The release signs coding profiles with `KIT_PUBLISHER_PRIVATE_KEY` before pack. Needs Joe: P28 for that key. `deploy/release/cosign.pub` is unchanged. |
+| 2026-12-07 | `.github/workflows/release.yml` publishes the fixed group after a Version Packages merge. Trusted Publishing replaces the staged token. Cosign still reads `COSIGN_PRIVATE_KEY`. `deploy/release/cosign.pub` is unchanged. The addon verification public key is read from `packages/addon-api/keys`. |
 | 2026-11-19 | The extraction manifest check skips `packages/addon-cli/lib`. A local `npm pack` of the CLI no longer fails the gate on reads the source files already list. |
 | 2026-11-19 | Prepack and the air-gap bundle read the public key from `packages/adk-core/keys`. CI fails if those bytes differ from `server/keys`. The extraction manifest lists the checkout files the kit still opens, including `publisher-trust.json` and `templates/kassis-addon`. |
 | 2026-11-19 | Coding profiles live only in `packages/adk-core/profiles`. The package build copies that directory into dist. Packed `init` writes the `kassis-addon` command. |

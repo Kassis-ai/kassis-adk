@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/agentRules.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/agentRules.mjs';

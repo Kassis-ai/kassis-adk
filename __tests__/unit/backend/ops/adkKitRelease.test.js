@@ -108,6 +108,13 @@ describe('ADK kit release tag and bundle', () => {
     expect(filename).toBe('kassis-addon-sdk-0.1.0.tgz');
     expect(() => assertPublishAllowed({})).toThrow(/ADK_KIT_PUBLISH/);
     expect(() => assertPublishAllowed({ ADK_KIT_PUBLISH: '1' })).toThrow(/NODE_AUTH_TOKEN/);
+    expect(() =>
+      assertPublishAllowed({
+        ADK_KIT_PUBLISH: '1',
+        GITHUB_ACTIONS: 'true',
+        ACTIONS_ID_TOKEN_REQUEST_URL: 'https://example.test',
+      })
+    ).not.toThrow();
   });
 
   it('limits the release test run to kit unit tests', () => {
@@ -121,29 +128,65 @@ describe('ADK kit release tag and bundle', () => {
 });
 
 describe('ADK kit release workflow', () => {
-  const workflowPath = path.join(repoRoot, '.github/workflows/adk-release.yml');
+  const workflowPath = path.join(repoRoot, '.github/workflows/release.yml');
   const text = fs.readFileSync(workflowPath, 'utf8');
   const workflow = parse(text);
   const steps = Object.values(workflow.jobs).flatMap((job) => job.steps ?? []);
 
   it('pins every third-party action and publishes the fixed group with provenance', () => {
-    expect(workflow.on.push.tags).toEqual(['adk/v*']);
+    expect(workflow.on.push.branches).toEqual(['main']);
+    expect(workflow.on.push.tags).toBeUndefined();
+    expect(fs.existsSync(path.join(repoRoot, '.github/workflows/publish.yml'))).toBe(false);
+    expect(fs.existsSync(path.join(repoRoot, '.github/workflows/adk-release.yml'))).toBe(false);
     for (const step of steps.filter((step) => step.uses && !step.uses.startsWith('./'))) {
-      expect(step.uses, step.name ?? step.uses).toMatch(/@[0-9a-f]{40}$/);
+      expect(step.uses, step.name ?? step.uses).toMatch(/@[0-9a-f]{40}( # .+)?$/);
     }
-    expect(text).toContain('secrets.NPM_TOKEN');
+    expect(workflow.jobs.publish.environment).toBe('npm-publish');
+    expect(text).toContain('secrets.COSIGN_PRIVATE_KEY');
+    expect(text).toContain('secrets.COSIGN_PASSWORD');
+    expect(text).toContain('deploy/release/cosign.pub');
+    expect(text).toContain('checkPublishPacks.mjs');
     expect(text).toContain('adk-kit-release.mjs publish');
+    expect(text).not.toContain('secrets.NPM_TOKEN');
     const publisher = fs.readFileSync(path.join(repoRoot, 'tools/release/adk-kit-release.mjs'), 'utf8');
     expect(publisher).toContain("'--provenance'");
-    expect(publisher).toContain("['stage', 'publish', tarball");
+    expect(publisher).toContain("['publish', tarball");
+    expect(publisher).toContain("['view',");
+    expect(publisher).not.toContain("['stage', 'publish'");
     expect(text).toContain('npm install -g npm@^11.15.0');
     expect(text).not.toContain('@kassis/');
     expect(text).not.toContain('git push');
     expect(text).not.toContain('git tag');
     expect(text).not.toMatch(/npm_[A-Za-z0-9]{20,}/);
     expect(text).not.toMatch(/COSIGN_PRIVATE_KEY == ''|COSIGN_PRIVATE_KEY != ''/);
-    expect(workflow.jobs.release.permissions['id-token']).toBe('write');
-    expect(workflow.jobs.release.permissions.contents).toBe('write');
-    expect(workflow.jobs.release.permissions.actions).toBeUndefined();
+    expect(workflow.jobs.publish.permissions['id-token']).toBe('write');
+    expect(workflow.jobs.publish.permissions.contents).toBe('write');
+    expect(workflow.jobs.publish.permissions.actions).toBeUndefined();
+  });
+
+  it('pins the addon template after the snapshot and before publish or build', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('snapshotNext.mjs')).toBeLessThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+  });
+
+  it('signs coding profiles with the kit publisher secret before pack', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeGreaterThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('signCodingProfiles.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+    expect(text).toContain('secrets.KIT_PUBLISHER_PRIVATE_KEY');
+    expect(text).not.toMatch(/BEGIN (PRIVATE|OPENSSH)/);
   });
 });

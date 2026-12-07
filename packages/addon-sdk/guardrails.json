@@ -158,7 +158,7 @@
       "level": "L3",
       "check": "adk.ui-i18n",
       "kadkCode": "KADK-726",
-      "fixHint": "Put UI chrome in host-sdk translation keys; do not import i18next from addon UI.",
+      "fixHint": "Put UI chrome in the addon locale files (en.json and fr.json); do not import i18next from addon UI.",
       "inProfile": false
     },
     {

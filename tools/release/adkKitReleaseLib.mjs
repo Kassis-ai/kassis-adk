@@ -288,7 +288,10 @@ export function assertPublishAllowed(env) {
   if (env.ADK_KIT_PUBLISH !== '1') {
     throw new Error('Refusing to publish. The release workflow sets ADK_KIT_PUBLISH=1.');
   }
-  if (!env.NODE_AUTH_TOKEN) {
-    throw new Error('NODE_AUTH_TOKEN is empty. Set the NPM_TOKEN repository secret.');
+  const oidc = env.GITHUB_ACTIONS === 'true' && Boolean(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  if (!env.NODE_AUTH_TOKEN && !oidc) {
+    throw new Error(
+      'NODE_AUTH_TOKEN is empty. Trusted Publishing uses GitHub OIDC; a local publish still needs NPM_TOKEN.'
+    );
   }
 }

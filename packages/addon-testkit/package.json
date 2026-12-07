@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Assertions a coding agent uses to prove an addon pack and that source stays off the host.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -16,6 +16,9 @@
   },
   "main": "./src/index.mjs",
   "types": "./index.d.ts",
+  "bin": {
+    "kassis-host-conformance": "./src/conformance/cli.mjs"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -23,6 +26,7 @@
     }
   },
   "files": [
+    "LICENSE",
     "dist"
   ],
   "scripts": {
@@ -35,6 +39,9 @@
     "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
+    "bin": {
+      "kassis-host-conformance": "./dist/conformance/cli.mjs"
+    },
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

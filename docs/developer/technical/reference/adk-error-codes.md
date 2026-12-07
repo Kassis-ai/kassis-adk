@@ -1116,7 +1116,7 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 - Severity: error
 - Message: `UI file '{path}' has chrome outside translation keys or imports i18next`
-- Fix: Move user-visible chrome in '{path}' to host-sdk translation keys (en/fr). Do not import i18next from addon UI. Then run kassis-addon engineering.
+- Fix: Move user-visible chrome in '{path}' to the addon locale files (en/fr). Do not import i18next from addon UI. Then run kassis-addon engineering.
 - Reported by: `kassis-addon engineering`; `kassis-addon certify`
 
 <a id="kadk-727"></a>

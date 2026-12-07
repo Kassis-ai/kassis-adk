@@ -12,11 +12,12 @@
     "certify": "kassis-addon certify"
   },
   "dependencies": {
-    "@kassis/addon-sdk": "^0.1.0",
-    "@kassis/addon-testkit": "^0.1.0"
+    "@kassis/addon-api": "^__KIT_VERSION__",
+    "@kassis/addon-sdk": "^__KIT_VERSION__",
+    "@kassis/addon-testkit": "^__KIT_VERSION__"
   },
   "devDependencies": {
-    "@kassis/addon-cli": "^0.1.0",
+    "@kassis/addon-cli": "^__KIT_VERSION__",
     "esbuild": "^0.27.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.7"

@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/guardrailCatalog.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/guardrailCatalog.mjs';

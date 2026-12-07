@@ -1,11 +1,15 @@
-# ADK clean room. Packs the public packages and runs the installed CLI
+# ADK clean room. Packs the four public packages and runs the installed CLI
 # outside this checkout. It signs with a generated key and does not deploy.
-# The air-gap step installs file: tarballs and refuses the npm registry.
-# Docker is not used.
+# The dev step and the nightly conformance job use
+# ghcr.io/kassis-ai/kassis-devhost:latest, the same default as kassis-addon dev.
+# Both print `blocked` and succeed when that image is not published yet
+# (P22/P29). They do not pull it then.
 
 name: ADK clean room
 
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'tools/adk/**'
@@ -13,13 +17,19 @@ on:
       - 'packages/addon-cli/**'
       - 'packages/addon-sdk/**'
       - 'packages/addon-testkit/**'
+      - 'packages/addon-api/**'
       - 'packages/adk-core/**'
       - 'docs/developer/technical/adk/**'
       - 'scripts/adk-clean-room.mjs'
+      - 'scripts/adk-clean-room-contract.mjs'
+      - 'scripts/adk-clean-room-devhost.mjs'
+      - 'scripts/adk-clean-room-journey.mjs'
+      - 'scripts/adk-clean-room-scaffold.mjs'
       - '.github/workflows/adk-clean-room.yml'
-  # Weekly catches registry drift; pull requests that touch the ADK run it as well.
   schedule:
+    # Weekly client journey. Nightly host conformance is the second cron.
     - cron: '0 5 * * 1'
+    - cron: '30 5 * * *'
 
 permissions:
   contents: read
@@ -31,11 +41,12 @@ concurrency:
 jobs:
   adk-clean-room:
     name: ADK clean room
+    if: github.event_name != 'schedule' || github.event.schedule == '0 5 * * 1'
     runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && !startsWith(github.head_ref, 'dependabot/') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Kassis Node
         uses: ./.github/actions/setup-kassis-node
@@ -45,3 +56,20 @@ jobs:
 
       - name: Install and build from the air-gap bundle
         run: node scripts/adk-clean-room.mjs --airgap --bundle=airgap-bundle
+
+  host-conformance:
+    name: Nightly host conformance
+    if: github.event_name == 'schedule' && github.event.schedule == '30 5 * * *'
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Kassis Node
+        uses: ./.github/actions/setup-kassis-node
+
+      - name: Conformance CLI against the devhost image
+        env:
+          KASSIS_LAB_TOKEN: ${{ secrets.KASSIS_LAB_TOKEN }}
+        run: node scripts/adk-clean-room-devhost.mjs --conformance

@@ -117,7 +117,16 @@ function failures() {
       fs.mkdirSync(staging);
       extractTarball(tarball, staging);
       const packedManifest = JSON.parse(fs.readFileSync(path.join(staging, 'package', 'package.json'), 'utf8'));
+      if (!fs.existsSync(path.join(staging, 'package', 'LICENSE'))) {
+        found.push(`${manifest.name} tarball does not contain LICENSE`);
+      }
+      if (packedManifest.license !== 'SEE LICENSE IN LICENSE') {
+        found.push(`${manifest.name} packed license is ${packedManifest.license ?? 'missing'} (expected SEE LICENSE IN LICENSE)`);
+      }
       const files = Array.isArray(packedManifest.files) ? packedManifest.files.filter((item) => typeof item === 'string') : [];
+      if (!files.includes('LICENSE')) {
+        found.push(`${manifest.name} files does not include LICENSE`);
+      }
       const entries = [];
       collectEntries(packedManifest.main, entries);
       collectEntries(packedManifest.types, entries);

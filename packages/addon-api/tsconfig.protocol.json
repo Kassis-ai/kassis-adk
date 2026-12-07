@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": true,
+    "outDir": "dist/protocol",
+    "rootDir": "src/protocol",
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/protocol/**/*.mjs"]
+}

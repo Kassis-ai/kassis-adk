@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 /**
- * Repo entry for kassis-adk-mcp. The server script lives in @kassis/adk-core.
+ * Repo entry for kassis-adk-mcp. The server script lives in @kassis/addon-cli.
  */
-import '../../packages/adk-core/src/cli/kassis-adk-mcp.mjs';
+import '../../packages/addon-cli/src/kit/cli/kassis-adk-mcp.mjs';

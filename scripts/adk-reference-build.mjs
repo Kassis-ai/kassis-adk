@@ -209,10 +209,10 @@ function packPackage(root, dirName, destination) {
   }
 }
 
-function packHostSdkStub(destination) {
-  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'host-sdk-stub-'));
+function packResolveStub(destination, name) {
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'host-resolve-stub-'));
   const manifest = {
-    name: '@kassis/host-sdk',
+    name,
     version: '0.1.0',
     type: 'module',
     main: './index.js',
@@ -241,9 +241,11 @@ function packReferencePackages(root, destination) {
   for (const [name, dirName] of PACKAGE_DIRS) {
     const hostSpec = hostPackageSpec(dirName);
     if (hostSpec && !fs.existsSync(path.join(root, 'packages', dirName))) {
-      process.stdout.write(`pack ${hostSpec}\n`);
-      const stdout = runNpm(['pack', hostSpec, '--json', '--pack-destination', destination], destination, 'pipe');
-      packed.push({ name, file: packedFile(destination, stdout) });
+      notes.push(
+        `${name} is not in this repository and is not published. The reference install uses a resolve stub. The host serves the real module.`
+      );
+      process.stderr.write(`${notes[notes.length - 1]}\n`);
+      packed.push({ name, file: packResolveStub(destination, name) });
       continue;
     }
     if (dirName === 'host-sdk') {
@@ -259,7 +261,7 @@ function packReferencePackages(root, destination) {
         'host-sdk npm run build exits non-zero because packages/host-sdk/etc/host-sdk.api.md is stale (OwnerCommunicationTab). This row does not change that API, so the reference install uses a resolve stub. Vite marks @kassis/host-sdk external.'
       );
       process.stderr.write(`${notes[notes.length - 1]}\n`);
-      packed.push({ name, file: packHostSdkStub(destination) });
+      packed.push({ name, file: packResolveStub(destination, name) });
       continue;
     }
     packed.push({ name, file: packPackage(root, dirName, destination) });
