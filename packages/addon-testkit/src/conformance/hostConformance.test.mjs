@@ -1,9 +1,13 @@
 import http from 'node:http';
-
-import { describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
 
 import { browserExternals } from './browserExternals.mjs';
+import { contractSymbols } from './contractSymbols.mjs';
 import { runHostConformance } from './runHostConformance.mjs';
+import { hostSlotIds } from './ui-registration/hostSlots.mjs';
+
+const require = createRequire(import.meta.url);
+const tierMatrix = require('@kassis/addon-sdk/tier-matrix.json');
 
 /**
  * @param {{ hostApi?: string, dropImport?: string }} [options]
@@ -13,13 +17,24 @@ function startFakeHost(options = {}) {
   if (options.dropImport) delete externals[options.dropImport];
   const html = `<!doctype html><script type="importmap">${JSON.stringify({ imports: externals })}</script>`;
   const catalog = {
-    facades: [{ method: 'ctx.routes.mount', permission: 'route.permission', tier1: true, tier2: true }],
+    facades: tierMatrix.methods.map((row) => ({
+      method: row.method,
+      permission: row.permission,
+      tier1: row.tier1,
+      tier2: row.tier2,
+    })),
     capabilities: [],
     events: [{ name: 'case.updated', schema: { type: 'object' } }],
-    slots: ['case.info-sections'],
+    slots: hostSlotIds,
     deepLinks: [],
     sources: [],
     reservedPermissionNamespaces: ['system'],
+  };
+  const moduleText = (specifier) => {
+    const names = contractSymbols()
+      .filter((symbol) => symbol.runtime && symbol.module === specifier)
+      .map((symbol) => symbol.name);
+    return `export { ${names.join(', ')} };\n`;
   };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -54,6 +69,16 @@ function startFakeHost(options = {}) {
       res.end(html);
       return;
     }
+    if (url.pathname === '/host-sdk/index.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(moduleText('@kassis/host-sdk'));
+      return;
+    }
+    if (url.pathname === '/host-sdk/addon-ui.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript' });
+      res.end(moduleText('@kassis/addon-ui'));
+      return;
+    }
     const known = Object.values(browserExternals()).includes(url.pathname);
     res.writeHead(known ? 200 : 404, { 'content-type': 'text/javascript' });
     res.end(known ? 'export {}\n' : 'missing');
@@ -79,7 +104,8 @@ describe('runHostConformance', () => {
     try {
       const report = await runHostConformance({ baseUrl: host.baseUrl, token: 'test-token' });
       expect(report.ok).toBe(true);
-      expect(report.cases.map((row) => row.id)).toEqual([
+      const ids = report.cases.map((row) => row.id);
+      for (const id of [
         'host-api.accept',
         'host-api.refuse',
         'import-map',
@@ -87,7 +113,21 @@ describe('runHostConformance', () => {
         'events.one',
         'mcp.tool',
         'permissions.deny',
-      ]);
+        'routes.methods',
+        'jobs.methods',
+        'tables.methods',
+        'events.schemas',
+        'permissions.facades',
+        'permissions.namespaces',
+        'mcp.anonymous',
+        'mcp.answered',
+        'ui-registration.slots',
+      ]) {
+        expect(ids).toContain(id);
+      }
+      for (const symbol of contractSymbols()) {
+        expect(ids).toContain(`${symbol.area}.${symbol.name}`);
+      }
     } finally {
       await host.close();
     }

@@ -1,7 +1,14 @@
 import { hostApiCases } from './cases/hostApi.mjs';
 import { importMapCases } from './cases/importMap.mjs';
 import { platformCases } from './cases/platform.mjs';
+import { eventAreaCases } from './events/cases.mjs';
+import { jobAreaCases } from './jobs/cases.mjs';
+import { mcpAreaCases } from './mcp/cases.mjs';
+import { permissionAreaCases } from './permissions/cases.mjs';
+import { routeAreaCases } from './routes/cases.mjs';
 import { loadHostSnapshot } from './snapshot.mjs';
+import { tableAreaCases } from './tables/cases.mjs';
+import { uiRegistrationCases } from './ui-registration/cases.mjs';
 
 /**
  * @typedef {object} HostConformanceOptions
@@ -43,6 +50,17 @@ export async function runHostConformance(options) {
     };
   }
   const snapshot = await loadHostSnapshot(baseUrl, token);
-  const cases = [...hostApiCases(snapshot), ...importMapCases(snapshot), ...platformCases(snapshot)];
+  const cases = [
+    ...hostApiCases(snapshot),
+    ...importMapCases(snapshot),
+    ...platformCases(snapshot),
+    ...routeAreaCases(snapshot),
+    ...mcpAreaCases(snapshot),
+    ...eventAreaCases(snapshot),
+    ...permissionAreaCases(snapshot),
+    ...jobAreaCases(snapshot),
+    ...tableAreaCases(snapshot),
+    ...uiRegistrationCases(snapshot),
+  ];
   return { ok: cases.every((row) => row.status === 'ok'), cases };
 }

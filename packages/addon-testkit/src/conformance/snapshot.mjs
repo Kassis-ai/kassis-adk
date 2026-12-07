@@ -16,6 +16,7 @@ export async function loadHostSnapshot(baseUrl, token) {
   const anonymousCatalog = await hostFetch(baseUrl, '/api/v1/adk/catalog');
   const toolPath = `/api/v1/addons/${REFERENCE_ADDON_ID}/_mcp/${REFERENCE_MCP_TOOL}`;
   const mcpTool = await hostFetch(baseUrl, toolPath, { token, method: 'POST', body: {} });
+  const anonymousMcp = await hostFetch(baseUrl, toolPath, { method: 'POST', body: {} });
   const externals = browserExternals();
   const importMap = page.status === 200 ? readImportMap(page.text) : null;
   /** @type {Record<string, { status: number, text: string }>} */
@@ -36,6 +37,7 @@ export async function loadHostSnapshot(baseUrl, token) {
     catalog,
     anonymousCatalog,
     mcpTool,
+    anonymousMcp,
     externals,
     importMap,
     modules,
