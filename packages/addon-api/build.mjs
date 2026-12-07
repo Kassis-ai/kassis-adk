@@ -32,3 +32,7 @@ fs.copyFileSync(
 );
 
 compile('tsconfig.mcp.json');
+fs.writeFileSync(
+  path.join(pkgRoot, 'dist/public-api.d.ts'),
+  "export * from './protocol/index.js';\nexport * from './mcp/index.js';\n"
+);
