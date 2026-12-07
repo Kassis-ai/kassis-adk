@@ -127,7 +127,7 @@ describe('lab reference addon', () => {
     expect(fs.readFileSync(path.join(fixtureDir, 'manifest.json')).equals(beforeManifest)).toBe(true);
   });
 
-  it('refuses the production publisher key and a mismatched committed public key', () => {
+  it('refuses the production publisher key and a mismatched committed public key', async () => {
     const key = throwawayKey();
     const trust = JSON.parse(fs.readFileSync(trustPath, 'utf8'));
     const productionPublicHex = fs.readFileSync(path.join(repoRoot, PRODUCTION_PUBLIC_KEY), 'utf8');
@@ -157,7 +157,24 @@ describe('lab reference addon', () => {
     expect(resolveCommittedPublicKey(key.publicKeyDerHex, `${key.publicKeyDerHex}\n`)).toBe(
       key.publicKeyDerHex
     );
-    expect(fs.existsSync(path.join(repoRoot, COMMITTED_LAB_PUBLIC_KEY))).toBe(false);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-committed-'));
+    try {
+      fs.mkdirSync(path.dirname(path.join(root, PRODUCTION_TRUST)), { recursive: true });
+      fs.mkdirSync(path.dirname(path.join(root, PRODUCTION_PUBLIC_KEY)), { recursive: true });
+      fs.mkdirSync(path.dirname(path.join(root, COMMITTED_LAB_PUBLIC_KEY)), { recursive: true });
+      fs.copyFileSync(trustPath, path.join(root, PRODUCTION_TRUST));
+      fs.copyFileSync(path.join(repoRoot, PRODUCTION_PUBLIC_KEY), path.join(root, PRODUCTION_PUBLIC_KEY));
+      fs.writeFileSync(path.join(root, COMMITTED_LAB_PUBLIC_KEY), `${'ab'.repeat(44)}\n`);
+      await expect(
+        signLabFixtureRelease({
+          repoRoot: root,
+          fixtureDir,
+          env: { [LAB_FIXTURE_SECRET]: key.privateKeyHex },
+        })
+      ).rejects.toThrow(new RegExp(COMMITTED_LAB_PUBLIC_KEY.replaceAll('/', '\\/')));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('matches the kassis-addon package zip once certify evidence is present', async () => {

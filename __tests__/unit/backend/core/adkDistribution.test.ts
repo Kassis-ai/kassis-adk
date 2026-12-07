@@ -68,6 +68,19 @@ describe('ADK package distribution', () => {
     }
   });
 
+  it('primes the air-gap cache with the ranges the scaffold installs', () => {
+    const bundle = fs.readFileSync('tools/adk/airgap-bundle.mjs', 'utf8');
+    const scaffold = fs.readFileSync('packages/addon-cli/src/kit/scaffoldFeature.ts', 'utf8');
+    for (const spec of ['react@^19.3.1', 'react-dom@^19.3.1', '@types/react@^19.2.0', 'express@^5.3.0']) {
+      expect(bundle).toContain(`'${spec}'`);
+    }
+    expect(bundle).not.toContain("'@types/react@19.3.0'");
+    expect(scaffold).toContain("react: '^19.3.1'");
+    expect(scaffold).toContain("'react-dom': '^19.3.1'");
+    expect(scaffold).toContain("devDeps['@types/react'] = '^19.2.0'");
+    expect(scaffold).toContain("deps.express = '^5.3.0'");
+  });
+
   it('signs a packed tarball with an Ed25519 publisher key', () => {
     const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
     const privateKeyHex = privateKey.export({ format: 'der', type: 'pkcs8' }).toString('hex');

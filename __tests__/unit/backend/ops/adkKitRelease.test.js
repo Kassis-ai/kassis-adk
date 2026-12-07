@@ -162,6 +162,15 @@ describe('ADK kit release workflow', () => {
     expect(workflow.jobs.publish.permissions['id-token']).toBe('write');
     expect(workflow.jobs.publish.permissions.contents).toBe('write');
     expect(workflow.jobs.publish.permissions.actions).toBeUndefined();
+    const versionStep = (workflow.jobs.version.steps ?? []).find((step) =>
+      String(step.uses ?? '').startsWith('changesets/action@')
+    );
+    expect(versionStep.with['version-script']).toBe('npm run version-packages');
+    expect(versionStep.with['pr-title']).toBe('Version Packages');
+    expect(versionStep.with['commit-message']).toBe('Version Packages');
+    expect(versionStep.with.version).toBeUndefined();
+    expect(versionStep.with.title).toBeUndefined();
+    expect(versionStep.with.commit).toBeUndefined();
   });
 
   it('pins the addon template after the snapshot and before publish or build', () => {
@@ -182,11 +191,24 @@ describe('ADK kit release workflow', () => {
     const next = runs('next').join('\n');
     const publish = runs('publish').join('\n');
     expect(next.indexOf('signCodingProfiles.mjs')).toBeGreaterThan(next.indexOf('pinTemplateKitVersion.mjs'));
-    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('adk-kit-release.mjs build'));
+    expect(next.indexOf('signLabFixture.mjs')).toBeLessThan(next.indexOf('adk-kit-release.mjs build'));
+    expect(next.indexOf('adk-kit-release.mjs build')).toBeLessThan(next.indexOf('publish-packages.mjs'));
     expect(publish.indexOf('signCodingProfiles.mjs')).toBeLessThan(
       publish.indexOf('adk-kit-release.mjs build')
     );
+    expect(publish.indexOf('signLabFixture.mjs')).toBeLessThan(publish.indexOf('adk-kit-release.mjs build'));
+    expect(publish.indexOf('adk-kit-release.mjs build')).toBeLessThan(
+      publish.indexOf('checkPublishPacks.mjs')
+    );
     expect(text).toContain('secrets.KIT_PUBLISHER_PRIVATE_KEY');
     expect(text).not.toMatch(/BEGIN (PRIVATE|OPENSSH)/);
+  });
+
+  it('materializes the CLI bundle before publint ignores npm scripts', () => {
+    const source = fs.readFileSync(path.join(repoRoot, 'tools/release/checkPublishPacks.mjs'), 'utf8');
+    expect(source).toContain('prepack.mjs');
+    expect(source.indexOf('materializePackLayout')).toBeLessThan(source.indexOf("publint, ['run'"));
+    expect(source).toContain('removePackLayout');
   });
 });

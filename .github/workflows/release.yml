@@ -15,8 +15,13 @@
 # prints blocked and continues when the secret is unset. Profile signing does not.
 # The GitHub release is created by the gh command below.
 #
-# Every push also publishes a next-channel snapshot. That job passes --tag=next
-# and does not publish the latest dist-tag. It does not wait on npm-publish.
+# Every push also publishes a next-channel snapshot. That job builds the fixed
+# group, then passes --tag=next. It does not publish the latest dist-tag.
+# It does not wait on npm-publish and it sets no GitHub environment, so its
+# npm trusted publisher must leave the environment name blank.
+# The publish job sets environment npm-publish. That OIDC token only matches a
+# trusted publisher whose environment name is npm-publish. One publisher entry
+# cannot serve both jobs.
 #
 # See docs/developer/technical/adk/maintainers.md and docs/publishing.md.
 
@@ -57,11 +62,9 @@ jobs:
       - name: Open the Version Packages pull request
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: npm run version-packages
-          title: Version Packages
-          commit: Version Packages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          version-script: npm run version-packages
+          pr-title: Version Packages
+          commit-message: Version Packages
 
   next:
     name: Publish next channel
@@ -104,6 +107,9 @@ jobs:
         env:
           KIT_LAB_FIXTURE_PRIVATE_KEY: ${{ secrets.KIT_LAB_FIXTURE_PRIVATE_KEY }}
         run: node tools/release/signLabFixture.mjs
+
+      - name: Build the fixed group
+        run: node tools/release/adk-kit-release.mjs build
 
       - name: Publish the snapshot on the next dist-tag
         env:
@@ -149,9 +155,6 @@ jobs:
       - name: npm 11 for Trusted Publishing and provenance
         run: npm install -g npm@^11.15.0
 
-      - name: publint and are-the-types-wrong
-        run: node tools/release/checkPublishPacks.mjs
-
       - name: Fixed group shares one version
         id: kit
         run: |
@@ -174,6 +177,9 @@ jobs:
 
       - name: Build kit packages
         run: node tools/release/adk-kit-release.mjs build
+
+      - name: publint and are-the-types-wrong
+        run: node tools/release/checkPublishPacks.mjs
 
       - name: Kit unit tests
         run: node tools/release/adk-kit-release.mjs test

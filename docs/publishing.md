@@ -63,17 +63,17 @@ node tools/release/publish-packages.mjs --otp=123456
 
 1. A push to `main` that is not a Version Packages commit opens a **Version Packages** pull request when changesets are waiting.
 2. Merging that pull request runs the publish job. The job waits for the GitHub environment **`npm-publish`**.
-3. The job runs publint and are-the-types-wrong, packs the fixed group, signs the tarballs, `checksums.txt`, and the air-gap zip with `COSIGN_PRIVATE_KEY`, then publishes those exact tarballs.
+3. The job builds the fixed group, runs publint and are-the-types-wrong, packs the fixed group, signs the tarballs, `checksums.txt`, and the air-gap zip with `COSIGN_PRIVATE_KEY`, then publishes those exact tarballs.
 4. After each publish it runs `npm view` and fails if the registry does not show that version. A version already on npm is skipped.
 5. It attaches the zip, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z`.
 
-Publish uses npm Trusted Publishing. The workflow does not read an npm token. On npmjs.com, link each package in the fixed group to this repository and the workflow file `release.yml`. The environment `npm-publish` must require a reviewer before the first merge of a Version Packages pull request.
+Publish uses npm Trusted Publishing. The workflow does not read an npm token. On npmjs.com, link each package in the fixed group to this repository and the workflow file `release.yml`. The `next` job sets no GitHub environment, so its trusted publisher must leave the environment name blank and allow `npm publish` and `npm dist-tag`. The publish job sets environment `npm-publish`, so that job needs a second trusted publisher whose environment name is `npm-publish`. The environment `npm-publish` must require a reviewer before the first merge of a Version Packages pull request.
 
 `deploy/release/cosign.pub` is the public key for those release signatures. This workflow does not replace that file.
 
 Provenance is added only when the repository is public and the runner is GitHub-hosted.
 
-Every push to `main` also publishes a snapshot of the fixed group on the npm dist-tag `next`. That job does not move `latest` and does not wait for the `npm-publish` reviewer. The snapshot version looks like `0.2.0-next-<commit>`.
+Every push to `main` also builds the fixed group and publishes a snapshot on the npm dist-tag `next`. That job does not move `latest`, does not set a GitHub environment, and does not wait for the `npm-publish` reviewer. The snapshot version looks like `0.2.0-next-<commit>`.
 
 ## 6. Local publish
 
