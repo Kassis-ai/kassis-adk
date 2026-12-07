@@ -4,8 +4,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { validateManifestV2 } from '@kassis/addon-sdk';
-import { scaffoldProject } from '../../../../packages/adk-core/src/scaffoldFeature.ts';
-import { recordTypeQualifier } from '../../../../packages/adk-core/src/scaffoldRecordType.ts';
+import { scaffoldProject } from '../../../../packages/addon-cli/src/kit/scaffoldFeature.ts';
+import { recordTypeQualifier } from '../../../../packages/addon-cli/src/kit/scaffoldRecordType.ts';
 import { initAddon } from '../../../../tools/adk/scaffold.mjs';
 
 function scaffoldRecordOnFreshAddon(name: string): { dir: string; result: ReturnType<typeof scaffoldProject> } {

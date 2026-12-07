@@ -24,6 +24,11 @@ fingerprint: string,
 policy: PublisherTrustPolicy
 ): void;
 
+// Warning: (ae-missing-release-tag) "auditMandatoryContract" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function auditMandatoryContract(addonDir: string): MandatoryContractAudit;
+
 // Warning: (ae-missing-release-tag) "bindPublisherTrustInvalidation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -208,6 +213,71 @@ export function loadMergedPublisherTrust(): Promise<PublisherTrustSnapshot>;
 //
 // @public (undocumented)
 export function loadPublisherTrustPolicy(): PublisherTrustPolicy;
+
+// Warning: (ae-missing-release-tag) "MandatoryContractAudit" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface MandatoryContractAudit {
+    // (undocumented)
+    readonly evidence: MandatoryContractEvidence;
+    // (undocumented)
+    readonly issues: readonly MandatoryContractIssue[];
+    // (undocumented)
+    readonly ok: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "MandatoryContractEvidence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface MandatoryContractEvidence {
+    // (undocumented)
+    readonly handlers: readonly MandatoryContractHandler[];
+    // (undocumented)
+    readonly manifestVersion: number | null;
+    // (undocumented)
+    readonly ownedTables: number;
+    // (undocumented)
+    readonly resourceTypes: number;
+    // (undocumented)
+    readonly skipped?: string;
+    // (undocumented)
+    readonly version: number;
+}
+
+// Warning: (ae-missing-release-tag) "MandatoryContractHandler" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface MandatoryContractHandler {
+    // (undocumented)
+    readonly file: string;
+    // (undocumented)
+    readonly line: number;
+    // (undocumented)
+    readonly name: string;
+    // (undocumented)
+    readonly stub: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "MandatoryContractIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface MandatoryContractIssue {
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly fix: string;
+    // (undocumented)
+    readonly message: string;
+    // (undocumented)
+    readonly severity: string;
+}
+
+// Warning: (ae-missing-release-tag) "mandatoryContractRefusal" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function mandatoryContractRefusal(
+audit: Pick<MandatoryContractAudit, 'ok' | 'issues'>
+): { readonly code: string; readonly message: string } | null;
 
 // Warning: (ae-missing-release-tag) "ManifestSnapshot" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -506,6 +576,14 @@ messageUtf8: string,
 signatureHex: string,
 publicKeyDerHex: string
 ): boolean;
+
+// Warning: (ae-missing-release-tag) "writeMandatoryContractEvidence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function writeMandatoryContractEvidence(
+addonDir: string,
+evidence: MandatoryContractEvidence
+): void;
 
 // (No @packageDocumentation comment for this package)
 

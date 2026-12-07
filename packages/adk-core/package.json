@@ -2,7 +2,7 @@
   "name": "@kassis/adk-core",
   "version": "0.2.0",
   "type": "module",
-  "description": "Command library for kassis-addon and kassis-adk-mcp. Returns results; callers handle printing and exit codes.",
+  "description": "Deprecated. Import the command library from @kassis/addon-cli, the mandatory contract and coding profiles from @kassis/addon-api, and host test helpers from @kassis/addon-cli/testing. This package re-exports those paths for one minor.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -17,8 +17,8 @@
       "default": "./src/index.ts"
     },
     "./mandatory-contract": {
-      "types": "./src/engine/mandatoryContract.d.mts",
-      "default": "./src/engine/mandatoryContract.mjs"
+      "types": "./src/mandatory-contract.d.mts",
+      "default": "./src/mandatory-contract.mjs"
     },
     "./testing": {
       "types": "./src/testing.ts",
@@ -32,8 +32,7 @@
   },
   "files": [
     "LICENSE",
-    "dist",
-    "profiles"
+    "dist"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -41,11 +40,8 @@
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
   },
   "dependencies": {
-    "@kassis/addon-sdk": "0.2.0",
-    "@kassis/addon-testkit": "0.2.0",
-    "@kassis/adk-protocol": "0.2.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "ajv": "^8.20.0"
+    "@kassis/addon-api": "0.2.0",
+    "@kassis/addon-cli": "0.2.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
@@ -59,18 +55,18 @@
         "default": "./dist/index.js"
       },
       "./mandatory-contract": {
-        "types": "./dist/engine/mandatoryContract.d.mts",
-        "import": "./dist/engine/mandatoryContract.mjs",
-        "default": "./dist/engine/mandatoryContract.mjs"
+        "types": "./dist/mandatory-contract.d.mts",
+        "import": "./dist/mandatory-contract.mjs",
+        "default": "./dist/mandatory-contract.mjs"
       },
       "./testing": {
         "types": "./dist/testing.d.ts",
         "import": "./dist/testing.js",
         "default": "./dist/testing.js"
       },
-      "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
-      "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
-      "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
+      "./profiles/addon-coding-agent.json": "./dist/profiles/addon-coding-agent.json",
+      "./profiles/addon-coding-agent.v1.json": "./dist/profiles/addon-coding-agent.v1.json",
+      "./profiles/addon-coding-agent.v3.draft.json": "./dist/profiles/addon-coding-agent.v3.draft.json"
     }
   }
 }

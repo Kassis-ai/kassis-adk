@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/mandatoryContract.mjs';
+export * from '../../packages/addon-api/src/mandatory-contract/mandatoryContract.mjs';

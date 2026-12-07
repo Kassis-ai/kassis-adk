@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { rollbackProject, statusProject } from '../../../../packages/adk-core/src/packageCommand.ts';
+import { rollbackProject, statusProject } from '../../../../packages/addon-cli/src/kit/packageCommand.ts';
 
 describe('rollbackProject', () => {
   const token = 'test-token';

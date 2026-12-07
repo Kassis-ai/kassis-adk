@@ -17,10 +17,13 @@ describe('@kassis/addon-cli package entries', () => {
     }
   });
 
-  it('keeps coding profiles only in @kassis/adk-core', () => {
+  it('keeps coding profiles in addon-api and links them from adk-core', () => {
     expect(fs.existsSync(path.join(repo, 'tools/adk/profiles'))).toBe(false);
+    const link = path.join(repo, 'packages/adk-core/profiles');
+    expect(fs.lstatSync(link).isSymbolicLink()).toBe(true);
+    expect(fs.readlinkSync(link)).toBe('../addon-api/profiles');
     const names = fs
-      .readdirSync(path.join(repo, 'packages/adk-core/profiles'))
+      .readdirSync(path.join(repo, 'packages/addon-api/profiles'))
       .filter((name) => name.endsWith('.json'))
       .sort();
     expect(names).toEqual([
@@ -33,12 +36,12 @@ describe('@kassis/addon-cli package entries', () => {
     expect(build).not.toContain('tools/adk');
     expect(build).toContain("path.join(pkgRoot, 'profiles')");
     const bundle = fs.readFileSync(
-      path.join(repo, 'packages/adk-core/src/engine/profileBundle.mjs'),
+      path.join(repo, 'packages/addon-cli/src/kit/engine/profileBundle.mjs'),
       'utf8'
     );
     expect(bundle).not.toContain('tools');
     const scaffold = fs.readFileSync(
-      path.join(repo, 'packages/adk-core/src/engine/scaffold.mjs'),
+      path.join(repo, 'packages/addon-cli/src/kit/engine/scaffold.mjs'),
       'utf8'
     );
     const packedReturn = scaffold.indexOf(

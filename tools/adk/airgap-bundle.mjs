@@ -24,7 +24,9 @@ import { buildSbom } from './package-sbom.mjs';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const COPY_ROOTS = [
+  'packages/addon-api',
   'packages/addon-sdk',
+  'packages/addon-cli',
   'packages/addon-testkit',
   'packages/adk-core',
   'tools/adk',
@@ -334,7 +336,8 @@ function copyTree(from, to) {
     if (entry.name === 'node_modules' || entry.name === 'dist') continue;
     const source = path.join(from, entry.name);
     const target = path.join(to, entry.name);
-    if (entry.isDirectory()) copyTree(source, target);
+    const followed = entry.isSymbolicLink() ? fs.statSync(source) : entry;
+    if (followed.isDirectory()) copyTree(source, target);
     else fs.copyFileSync(source, target);
   }
 }
@@ -513,7 +516,7 @@ export function assertPopulatedAirgapBundle(bundleDir) {
   verifyAirgapChecksums(bundleDir);
   for (const rel of [
     CLI_RELATIVE,
-    'packages/adk-core/src/index.ts',
+    'packages/addon-cli/src/kit/index.ts',
     'packs/index.json',
     'npm-cache',
   ]) {

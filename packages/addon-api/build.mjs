@@ -32,7 +32,21 @@ fs.copyFileSync(
 );
 
 compile('tsconfig.mcp.json');
+const contractDist = path.join(pkgRoot, 'dist/mandatory-contract');
+fs.mkdirSync(contractDist, { recursive: true });
+fs.copyFileSync(
+  path.join(pkgRoot, 'src/mandatory-contract/mandatoryContract.mjs'),
+  path.join(contractDist, 'mandatoryContract.mjs')
+);
+fs.copyFileSync(
+  path.join(pkgRoot, 'src/mandatory-contract/mandatoryContractParse.mjs'),
+  path.join(contractDist, 'mandatoryContractParse.mjs')
+);
+fs.copyFileSync(
+  path.join(pkgRoot, 'src/mandatory-contract/mandatoryContract.d.mts'),
+  path.join(contractDist, 'mandatoryContract.d.mts')
+);
 fs.writeFileSync(
   path.join(pkgRoot, 'dist/public-api.d.ts'),
-  "export * from './protocol/index.js';\nexport * from './mcp/index.js';\n"
+  "export * from './protocol/index.js';\nexport * from './mcp/index.js';\nexport * from './mandatory-contract/mandatoryContract.mjs';\n"
 );

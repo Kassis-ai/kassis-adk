@@ -2,7 +2,7 @@
   "name": "@kassis/addon-cli",
   "version": "0.2.0",
   "type": "module",
-  "description": "kassis-addon command line. The host supplies the runtime; this package supplies the commands.",
+  "description": "kassis-addon command line and the command library behind it. The host supplies the runtime.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -19,7 +19,13 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./testing": {
+      "types": "./src/kit/testing.ts",
+      "default": "./src/kit/testing.ts"
+    },
+    "./cli/kassis-addon": "./src/kit/cli/kassis-addon.mjs",
+    "./cli/kassis-adk-mcp": "./src/kit/cli/kassis-adk-mcp.mjs"
   },
   "files": [
     "LICENSE",
@@ -30,11 +36,14 @@
     "schema"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node build.mjs",
     "prepack": "node ../../tools/adk/pack-session.mjs begin \"node prepack.mjs && npm run build && node ../../tools/adk/pack-publish-fields.mjs apply\"",
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
   },
   "dependencies": {
+    "@kassis/addon-api": "0.2.0",
+    "@kassis/addon-sdk": "0.2.0",
+    "@kassis/adk-protocol": "0.2.0",
     "@kassis/addon-testkit": "0.2.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ajv": "^8.20.0",
@@ -53,7 +62,14 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js",
         "default": "./dist/index.js"
-      }
+      },
+      "./testing": {
+        "types": "./dist/kit/testing.d.ts",
+        "import": "./dist/kit/testing.js",
+        "default": "./dist/kit/testing.js"
+      },
+      "./cli/kassis-addon": "./lib/kassis-addon.mjs",
+      "./cli/kassis-adk-mcp": "./lib/kassis-adk-mcp.mjs"
     }
   }
 }

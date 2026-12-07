@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/thinAddonBudgets.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/thinAddonBudgets.mjs';

@@ -76,6 +76,7 @@ const SELF_CONTAINED_KASSIS_PACKAGES = new Set([
   '@kassis/adk-protocol',
   '@kassis/mcp-contract',
   '@kassis/addon-testkit',
+  '@kassis/addon-cli',
   '@kassis/adk-core',
 ]);
 const NODE_BUILTINS = new Set(builtinModules);
@@ -96,6 +97,12 @@ const KIT_PACKAGE_SCANS = [
   {
     dir: path.join(ROOT, 'packages', 'adk-protocol'),
     label: '@kassis/adk-protocol',
+    allowNodeBuiltins: true,
+  },
+  {
+    dir: path.join(ROOT, 'packages', 'addon-cli'),
+    sourceDir: path.join(ROOT, 'packages', 'addon-cli', 'src'),
+    label: '@kassis/addon-cli',
     allowNodeBuiltins: true,
   },
   {
@@ -227,9 +234,10 @@ function readDependencies(manifest) {
  */
 export function findPackageBoundaryViolations(packageRoot, options = {}) {
   const allowNodeBuiltins = options.allowNodeBuiltins === true;
+  const sourceDir = options.sourceDir ?? packageRoot;
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
   const { declared, violations } = readDependencies(manifest);
-  for (const file of walk(packageRoot)) {
+  for (const file of walk(sourceDir)) {
     const source = stripLiteralBodiesForImportScan(fs.readFileSync(file, 'utf8'));
     const rel = path.relative(packageRoot, file).replace(/\\/g, '/');
     for (const match of source.matchAll(IMPORT_RE)) {
@@ -252,8 +260,9 @@ function main() {
     process.exit(1);
   }
   let failed = false;
-  for (const { dir, label, allowNodeBuiltins } of KIT_PACKAGE_SCANS) {
-    const violations = findPackageBoundaryViolations(dir, { allowNodeBuiltins });
+  for (const { dir, sourceDir, label, allowNodeBuiltins } of KIT_PACKAGE_SCANS) {
+    const scanned = sourceDir ?? dir;
+    const violations = findPackageBoundaryViolations(dir, { allowNodeBuiltins, sourceDir: scanned });
     if (violations.length > 0) {
       failed = true;
       console.error(
@@ -261,7 +270,7 @@ function main() {
       );
       for (const v of violations) console.error(`  ${v.code} ${v.file}: '${v.spec}' (${v.reason})`);
     } else {
-      console.log(`ci:packages:addon-sdk-boundary OK (${walk(dir).length} files in ${path.relative(ROOT, dir)})`);
+      console.log(`ci:packages:addon-sdk-boundary OK (${walk(scanned).length} files in ${path.relative(ROOT, scanned)})`);
     }
   }
   if (failed) process.exit(1);

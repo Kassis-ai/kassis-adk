@@ -47,7 +47,7 @@ import { auditProcessPacks } from './engine/processPacks.mjs';
 import {
   auditMandatoryContract,
   writeMandatoryContractEvidence,
-} from './engine/mandatoryContract.mjs';
+} from '@kassis/addon-api/mandatory-contract';
 import type { AdkIssue, CommandResult, JsonObject, LogListener } from './types.ts';
 import { checkManifestDirectory } from './manifestCheck.ts';
 import {

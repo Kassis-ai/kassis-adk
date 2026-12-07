@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/requirementPlan.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/requirementPlan.mjs';

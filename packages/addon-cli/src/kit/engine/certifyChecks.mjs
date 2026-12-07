@@ -19,7 +19,7 @@ import {
 import {
   auditMandatoryContract,
   writeMandatoryContractEvidence,
-} from './mandatoryContract.mjs';
+} from '@kassis/addon-api/mandatory-contract';
 
 const here = moduleDir(import.meta.url);
 

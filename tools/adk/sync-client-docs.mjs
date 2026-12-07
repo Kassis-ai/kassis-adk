@@ -1,5 +1,5 @@
 /**
- * Mirror client ADK markdown into packages/adk-core/src/client-docs for offline
+ * Mirror client ADK markdown into packages/addon-cli/src/kit/client-docs for offline
  * search_docs and addon-cli prepack (lib/client-docs). maintainers.md is excluded.
  *
  *   node tools/adk/sync-client-docs.mjs          # write mirror
@@ -11,8 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const INDEX_PATH = path.join(repoRoot, 'packages/adk-core/src/discovery/docs-index.json');
-const MIRROR_DIR = path.join(repoRoot, 'packages/adk-core/src/client-docs');
+const INDEX_PATH = path.join(repoRoot, 'packages/addon-cli/src/kit/discovery/docs-index.json');
+const MIRROR_DIR = path.join(repoRoot, 'packages/addon-cli/src/kit/client-docs');
 const MAINTAINERS = 'maintainers.md';
 const checkOnly = process.argv.includes('--check');
 
@@ -106,7 +106,7 @@ function main() {
   console.log(
     checkOnly
       ? `sync-client-docs OK (${count} mirrored client pages)`
-      : `sync-client-docs wrote ${count} pages to packages/adk-core/src/client-docs`
+      : `sync-client-docs wrote ${count} pages to packages/addon-cli/src/kit/client-docs`
   );
 }
 

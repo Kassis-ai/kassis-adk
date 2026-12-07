@@ -26,7 +26,7 @@ export function packedCli(): boolean {
 function catalogPath(): string {
   const here = moduleDir();
   if (packedCli()) return path.join(here, 'kadk-codes.json');
-  return path.resolve(here, '../../addon-sdk/codes/kadk-codes.json');
+  return path.resolve(here, '../../../addon-sdk/codes/kadk-codes.json');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,7 +61,7 @@ const catalog = loadCatalog();
 export function repoRoot(): string {
   const here = moduleDir();
   if (packedCli()) return path.resolve(here, '..');
-  return path.resolve(here, '../../..');
+  return path.resolve(here, '../../../..');
 }
 
 function readCliPackageVersion(file: string): string {

@@ -7,12 +7,13 @@ Published packages (npmjs.com, public, scope `@kassis`):
 
 | Package | Role |
 | --- | --- |
+| `@kassis/addon-api` | Protocol, MCP contract, mandatory contract, coding profiles, verification key |
 | `@kassis/addon-sdk` | Addon contract: `AddonContext` types, manifest v2 schema, KADK codes |
-| `@kassis/addon-cli` | `kassis-addon` and `kassis-adk-mcp` commands |
-| `@kassis/adk-core` | Command library behind the CLI and the MCP server |
-| `@kassis/adk-protocol` | Canonical JSON, content hash, signature verify, publisher trust |
+| `@kassis/addon-cli` | `kassis-addon` and `kassis-adk-mcp` commands, and the command library |
 | `@kassis/addon-testkit` | Assertions for addon packs |
-| `@kassis/mcp-contract` | Typed MCP tool contract |
+| `@kassis/adk-core` | Deprecated re-export of the command library for one minor |
+| `@kassis/adk-protocol` | Deprecated re-export of the protocol for one minor |
+| `@kassis/mcp-contract` | Deprecated re-export of the MCP contract for one minor |
 
 `@kassis/host-sdk`, `@kassis/addon-ui` and `@kassis/agent-kit` belong to the Kassis app. They are published from the Kassis repository, and the kit installs them from npm.
 

@@ -47,6 +47,7 @@ describe('ci:packages:addon-sdk-boundary', () => {
     ['packages/addon-sdk', {}],
     ['packages/addon-testkit', { allowNodeBuiltins: true }],
     ['packages/adk-protocol', { allowNodeBuiltins: true }],
+    ['packages/addon-cli', { allowNodeBuiltins: true, sourceDir: path.resolve('packages/addon-cli/src') }],
     ['packages/adk-core', { allowNodeBuiltins: true }],
     ['packages/mcp-contract', { allowNodeBuiltins: true }],
   ] as const)('passes the real package at %s', (rel, options) => {

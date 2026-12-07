@@ -25,12 +25,20 @@
       "default": "./src/mcp/index.ts"
     },
     "./keys/addon_verification_public.key": "./keys/addon_verification_public.key",
-    "./trust/publisher-trust.json": "./trust/publisher-trust.json"
+    "./trust/publisher-trust.json": "./trust/publisher-trust.json",
+    "./mandatory-contract": {
+      "types": "./src/mandatory-contract/mandatoryContract.d.mts",
+      "default": "./src/mandatory-contract/mandatoryContract.mjs"
+    },
+    "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
+    "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
+    "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
   },
   "files": [
     "LICENSE",
     "dist",
     "keys",
+    "profiles",
     "trust"
   ],
   "scripts": {
@@ -60,7 +68,15 @@
         "default": "./dist/mcp/index.js"
       },
       "./keys/addon_verification_public.key": "./keys/addon_verification_public.key",
-      "./trust/publisher-trust.json": "./trust/publisher-trust.json"
+      "./trust/publisher-trust.json": "./trust/publisher-trust.json",
+      "./mandatory-contract": {
+        "types": "./dist/mandatory-contract/mandatoryContract.d.mts",
+        "import": "./dist/mandatory-contract/mandatoryContract.mjs",
+        "default": "./dist/mandatory-contract/mandatoryContract.mjs"
+      },
+      "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
+      "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
+      "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
     }
   }
 }

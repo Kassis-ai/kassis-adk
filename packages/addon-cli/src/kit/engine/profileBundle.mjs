@@ -12,7 +12,7 @@ const profilesDir = besideThenCheckout(
   import.meta.url,
   'profiles',
   'packages',
-  'adk-core',
+  'addon-api',
   'profiles'
 );
 const publicKeyPath = besideThenCheckout(

@@ -9,6 +9,334 @@
 // @public
 export const ADDON_CLI_BIN = "kassis-addon";
 
+// Warning: (ae-missing-release-tag) "AdkIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface AdkIssue {
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly file: string;
+    // (undocumented)
+    readonly fix: string;
+    // (undocumented)
+    readonly line: number | null;
+    // (undocumented)
+    readonly message: string;
+    // (undocumented)
+    readonly severity: IssueSeverity;
+}
+
+// Warning: (ae-missing-release-tag) "buildAddon" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function buildAddon(
+addonDir: string,
+options?: {
+    only?: string;
+    onLog?: (event: { readonly stream: 'stdout' | 'stderr'; readonly text: string }) => void;
+}
+): Promise<string[]>;
+
+// Warning: (ae-missing-release-tag) "checkProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function checkProject(dir: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "cliVersion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function cliVersion(): string;
+
+// Warning: (ae-missing-release-tag) "CommandFlags" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CommandFlags {
+    // (undocumented)
+    readonly dir: string;
+    // (undocumented)
+    readonly from: string;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly instance: string;
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly kind: string;
+    // (undocumented)
+    readonly name: string;
+    // (undocumented)
+    readonly only: string;
+    // (undocumented)
+    readonly out: string;
+    // (undocumented)
+    readonly profile: string;
+    // (undocumented)
+    readonly publisher: string;
+    // (undocumented)
+    readonly rung: string;
+    // (undocumented)
+    readonly target: string;
+    // (undocumented)
+    readonly tier: string;
+}
+
+// Warning: (ae-missing-release-tag) "CommandRequest" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CommandRequest {
+    // (undocumented)
+    readonly command: string;
+    // (undocumented)
+    readonly cwd: string;
+    // (undocumented)
+    readonly flags: CommandFlags;
+    // (undocumented)
+    readonly followLogs: boolean;
+    readonly imageFlag: string | undefined;
+    // (undocumented)
+    readonly onLog?: LogListener;
+    // (undocumented)
+    readonly positional: string;
+    // (undocumented)
+    readonly positional2: string;
+    // (undocumented)
+    readonly requirements: boolean;
+    // (undocumented)
+    readonly subcommand: string;
+}
+
+// Warning: (ae-missing-release-tag) "CommandResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CommandResult {
+    // (undocumented)
+    readonly data: JsonObject;
+    // (undocumented)
+    readonly issues: readonly AdkIssue[];
+    // (undocumented)
+    readonly ok: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "commandResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function commandResult(issues: readonly AdkIssue[], data?: JsonObject): CommandResult;
+
+// Warning: (ae-missing-release-tag) "configuredDevImage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function configuredDevImage(flag: string | undefined): string;
+
+// Warning: (ae-missing-release-tag) "conformanceIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function conformanceIssues(addonDir: string): string[];
+
+// Warning: (ae-missing-release-tag) "conformanceProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function conformanceProject(dir: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "deployProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function deployProject(dir: string, instance: string, positional: string, cwd: string): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "devDatabaseHost" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function devDatabaseHost(hostname: string): boolean;
+
+// Warning: (ae-missing-release-tag) "DevHostTier2Plan" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type DevHostTier2Plan = {
+    readonly network: string;
+    readonly runnerName: string;
+    readonly networkCreateArgs: readonly string[];
+    readonly runnerArgs: readonly string[];
+    readonly backendEnvArgs: readonly string[];
+};
+
+// Warning: (ae-missing-release-tag) "devHostTier2Plan" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function devHostTier2Plan(addonId: string, image: string, addonDir: string, mountPath: string): DevHostTier2Plan;
+
+// Warning: (ae-forgotten-export) The symbol "DoctorProjectOptions" needs to be exported by the entry point api-surface.d.ts
+// Warning: (ae-missing-release-tag) "doctorProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function doctorProject(dir: string, options?: DoctorProjectOptions): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "explainProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function explainProject(code: string): CommandResult;
+
+// Warning: (ae-forgotten-export) The symbol "SemVer" needs to be exported by the entry point api-surface.d.ts
+// Warning: (ae-missing-release-tag) "hostApiSatisfies" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function hostApiSatisfies(range: string, version: SemVer): boolean;
+
+// Warning: (ae-missing-release-tag) "initProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function initProject(id: string, dir: string, publisher: string, tier: string, rung: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "IssueSeverity" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type IssueSeverity = 'error' | 'warning';
+
+// Warning: (ae-missing-release-tag) "JsonObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface JsonObject {
+    // (undocumented)
+    readonly [key: string]: JsonValue;
+}
+
+// Warning: (ae-missing-release-tag) "JsonValue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
+
+// Warning: (ae-missing-release-tag) "kadkIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function kadkIssue(code: string, file: string, line: number | null, values?: Readonly<Record<string, string>>): AdkIssue;
+
+// Warning: (ae-missing-release-tag) "LogEvent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface LogEvent {
+    // (undocumented)
+    readonly stream: 'stdout' | 'stderr';
+    // (undocumented)
+    readonly text: string;
+}
+
+// Warning: (ae-missing-release-tag) "LogListener" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type LogListener = (event: LogEvent) => void;
+
+// Warning: (ae-missing-release-tag) "migrateProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function migrateProject(dir: string, action: string, target: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "migrateWithRunner" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function migrateWithRunner(dir: string, action: string, run: SqlRunner, data?: JsonObject): CommandResult;
+
+// Warning: (ae-missing-release-tag) "migrationChecksum" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function migrationChecksum(content: string): string;
+
+// Warning: (ae-missing-release-tag) "packageProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function packageProject(dir: string, out: string, cwd: string): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "parseSemVer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function parseSemVer(text: string): SemVer | null;
+
+// Warning: (ae-missing-release-tag) "planTransaction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function planTransaction(script: string): TransactionPlan;
+
+// Warning: (ae-missing-release-tag) "readBundledProfile" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function readBundledProfile(profileId: string): object;
+
+// Warning: (ae-missing-release-tag) "rollbackProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function rollbackProject(instance: string, addonId: string, targetVersion: string): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "runCommand" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function runCommand(request: CommandRequest): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "scaffoldProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function scaffoldProject(input: {
+    readonly dir: string;
+    readonly kind: string;
+    readonly id: string;
+    readonly name: string;
+    readonly publisher: string;
+    readonly tier: string;
+    readonly rung: string;
+}): CommandResult;
+
+// Warning: (ae-missing-release-tag) "signManifestFile" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function signManifestFile(manifestPath: string, keyPath: string): Promise<void>;
+
+// Warning: (ae-forgotten-export) The symbol "ScriptItem" needs to be exported by the entry point api-surface.d.ts
+// Warning: (ae-missing-release-tag) "splitPsqlScript" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function splitPsqlScript(script: string): ScriptItem[];
+
+// Warning: (ae-missing-release-tag) "SqlRunner" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type SqlRunner = (sql: string) => {
+    ok: boolean;
+    stdout: string;
+    stderr: string;
+};
+
+// Warning: (ae-missing-release-tag) "startAdkMcpServer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function startAdkMcpServer(): Promise<void>;
+
+// Warning: (ae-missing-release-tag) "startDevHost" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function startDevHost(dir: string, imageFlag: string | undefined, follow: boolean, onLog?: LogListener): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "statusProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function statusProject(instance: string): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "TransactionPlan" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface TransactionPlan {
+    // (undocumented)
+    readonly body: string;
+    // (undocumented)
+    readonly ownTransaction: boolean;
+    // (undocumented)
+    readonly reasons: readonly string[];
+    // (undocumented)
+    readonly wrappable: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "verifyProfileSignature" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function verifyProfileSignature(profile: object): boolean;
+
 // (No @packageDocumentation comment for this package)
 
 ```

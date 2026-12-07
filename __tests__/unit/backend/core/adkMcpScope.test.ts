@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   projectDirWithinRoot,
   runContainedTool,
-} from '../../../../packages/adk-core/src/mcpServer.ts';
+} from '../../../../packages/addon-cli/src/kit/mcpServer.ts';
 
 describe('MCP scaffold stays inside the project root', () => {
   it('rejects a parent directory and a symlink that leaves the root', () => {

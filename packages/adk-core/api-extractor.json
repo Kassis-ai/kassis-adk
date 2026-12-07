@@ -32,6 +32,9 @@
       "ae-missing-release-tag": {
         "logLevel": "none",
         "addToApiReportFile": true
+      },
+      "ae-wrong-input-file-type": {
+        "logLevel": "none"
       }
     }
   }

@@ -12,8 +12,8 @@ export const FALLBACK_PUBLISH_ORDER = [
   '@kassis/mcp-contract',
   '@kassis/addon-sdk',
   '@kassis/addon-testkit',
-  '@kassis/adk-core',
   '@kassis/addon-cli',
+  '@kassis/adk-core',
 ];
 
 /** @typedef {{ dryRun: boolean, only: string[] | null, tag: string, otp: string | null, skipPreflight: boolean }} PublishOptions */

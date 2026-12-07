@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/processPacks.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/processPacks.mjs';
