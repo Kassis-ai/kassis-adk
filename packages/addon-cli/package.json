@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "kassis-addon command line. The host supplies the runtime; this package supplies the commands.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -22,6 +22,7 @@
     }
   },
   "files": [
+    "LICENSE",
     "bin",
     "dist",
     "lib",

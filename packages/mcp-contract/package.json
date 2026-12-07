@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Deprecated. Import from @kassis/addon-api/mcp. This package re-exports that contract for one minor release.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -18,6 +18,7 @@
     }
   },
   "files": [
+    "LICENSE",
     "dist"
   ],
   "scripts": {

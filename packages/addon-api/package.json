@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Addon contract: protocol (canonical JSON, content hash, signatures, publisher trust) and the MCP tool contract. Ships the verification public key and the publisher trust seed.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -28,6 +28,7 @@
     "./trust/publisher-trust.json": "./trust/publisher-trust.json"
   },
   "files": [
+    "LICENSE",
     "dist",
     "keys",
     "trust"

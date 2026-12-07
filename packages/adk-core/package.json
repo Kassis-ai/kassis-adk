@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Command library for kassis-addon and kassis-adk-mcp. Returns results; callers handle printing and exit codes.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -31,6 +31,7 @@
     "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
   },
   "files": [
+    "LICENSE",
     "dist",
     "profiles"
   ],

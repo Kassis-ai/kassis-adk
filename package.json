@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Kassis addon development kit. Published as @kassis/* on npmjs.com.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=20"
   },
