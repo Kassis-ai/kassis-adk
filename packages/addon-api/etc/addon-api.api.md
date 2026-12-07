@@ -4,6 +4,21 @@
 
 ```ts
 
+import type { AnchorHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentType } from 'react';
+import type { Dispatch } from 'react';
+import type { HTMLAttributes } from 'react';
+import type { ImgHTMLAttributes } from 'react';
+import type { InputHTMLAttributes } from 'react';
+import type { LabelHTMLAttributes } from 'react';
+import type { ReactNode } from 'react';
+import type { SetStateAction } from 'react';
+import type { TableHTMLAttributes } from 'react';
+import type { TdHTMLAttributes } from 'react';
+import type { TextareaHTMLAttributes } from 'react';
+import type { ThHTMLAttributes } from 'react';
+
 // Warning: (ae-missing-release-tag) "AddonContentFile" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -14,6 +29,329 @@ export type AddonContentFile = {
     mtimeMs: number;
     ctimeMs: number;
 };
+
+// Warning: (ae-missing-release-tag) "AddonLocaleLoaders" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AddonLocaleLoaders = Record<string, () => Promise<{
+    default: TranslationTree;
+} | TranslationTree>>;
+
+// Warning: (ae-missing-release-tag) "AddonTranslationApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface AddonTranslationApi {
+    // (undocumented)
+    locale: string;
+    // (undocumented)
+    t: (key: string, options?: Record<string, string | number>) => string;
+}
+
+// Warning: (ae-missing-release-tag) "AddonWidgetCategory" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface AddonWidgetCategory {
+    // (undocumented)
+    addonId: string;
+    // (undocumented)
+    icon: unknown;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    priority?: number;
+}
+
+// Warning: (ae-missing-release-tag) "AddonWidgetDefinition" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface AddonWidgetDefinition {
+    // (undocumented)
+    addonId: string;
+    // (undocumented)
+    category: string;
+    // (undocumented)
+    defaultConfig?: Record<string, unknown>;
+    // (undocumented)
+    defaultSize?: {
+        width: number;
+        height: number;
+    };
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    icon: unknown;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    legacyIds?: readonly string[];
+    // (undocumented)
+    modes: readonly StudioMode[];
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    priority?: number;
+    // (undocumented)
+    status?: WidgetStatus;
+}
+
+// Warning: (ae-missing-release-tag) "AddonWidgetRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface AddonWidgetRegistry {
+    // (undocumented)
+    getAddonDisplayName(widgetId: string): string;
+    // (undocumented)
+    getCategories(): readonly ExtensionRegistration[] | undefined;
+    // (undocumented)
+    getWidgetComponent(widgetId: string): unknown;
+    // (undocumented)
+    getWidgetsForMode(mode: string): readonly ExtensionRegistration[] | undefined;
+    // (undocumented)
+    isAddonWidget(widgetId: string): boolean;
+    // (undocumented)
+    registerCategory(definition: AddonWidgetCategory): void;
+    // (undocumented)
+    registerShortId(shortId: string, displayName: string): void;
+    // (undocumented)
+    registerWidget(definition: AddonWidgetDefinition, lazyComponent: unknown): void;
+    // (undocumented)
+    unregisterByAddon(addonId: string): number;
+}
+
+// Warning: (ae-missing-release-tag) "addonWidgetRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const addonWidgetRegistry: AddonWidgetRegistry;
+
+// Warning: (ae-missing-release-tag) "Alert" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Alert: HostComponent<AlertProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDescription" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDescription: HostComponent<AlertDescriptionProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDescriptionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDescriptionProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialog: HostComponent<AlertDialogProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogAction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogAction: HostComponent<AlertDialogActionProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogActionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogActionProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogCancel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogCancel: HostComponent<AlertDialogCancelProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogCancelProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogCancelProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogContent: HostComponent<AlertDialogContentProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogDescription" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogDescription: HostComponent<AlertDialogDescriptionProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogDescriptionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogFooter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogFooter: HostComponent<AlertDialogFooterProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogFooterProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogFooterProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogHeader" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogHeader: HostComponent<AlertDialogHeaderProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogHeaderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogHeaderProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogProps = HostOpenProps;
+
+// Warning: (ae-missing-release-tag) "AlertDialogTitle" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogTitle: HostComponent<AlertDialogTitleProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogTitleProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogTitleProps = HTMLAttributes<HTMLHeadingElement>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertDialogTrigger: HostComponent<AlertDialogTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "AlertDialogTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertDialogTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "AlertProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertProps = HTMLAttributes<HTMLDivElement> & {
+    variant?: string;
+};
+
+// Warning: (ae-missing-release-tag) "AlertTitle" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AlertTitle: HostComponent<AlertTitleProps>;
+
+// Warning: (ae-missing-release-tag) "AlertTitleProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AlertTitleProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "apiClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const apiClient: EntityApiClient;
+
+// Warning: (ae-missing-release-tag) "ApiEnvelope" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApiEnvelope<T = unknown> = {
+    success?: boolean;
+    data?: T;
+    error?: string;
+    message?: string;
+    [key: string]: unknown;
+};
+
+// Warning: (ae-missing-release-tag) "ApiRequest" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApiRequest = {
+    <T = unknown>(path: string): Promise<ApiResult<T>>;
+    <T = unknown>(path: string, options: RequestOptions & {
+        raw?: false;
+    }): Promise<ApiResult<T>>;
+    (path: string, options: RequestOptions & {
+        raw: true;
+    }): Promise<Response>;
+};
+
+// Warning: (ae-missing-release-tag) "apiRequest" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const apiRequest: ApiRequest;
+
+// Warning: (ae-missing-release-tag) "ApiResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ApiResult<T = unknown> {
+    // (undocumented)
+    data: T;
+}
+
+// Warning: (ae-missing-release-tag) "ApiSuccessEnvelope" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApiSuccessEnvelope<T> = ApiEnvelope<T>;
+
+// Warning: (ae-missing-release-tag) "ApprovalInbox" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ApprovalInbox {
+    // (undocumented)
+    isLoading: boolean;
+    // (undocumented)
+    items: readonly ApprovalInboxItem[];
+    // (undocumented)
+    refetch?: () => Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalInboxItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ApprovalInboxItem {
+    // (undocumented)
+    action?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    status?: string;
+    // (undocumented)
+    subjectId?: string;
+    // (undocumented)
+    subjectType?: string;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalStatusForSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ApprovalStatusForSubject {
+    // (undocumented)
+    isLoading: boolean;
+    // (undocumented)
+    open: boolean;
+    // (undocumented)
+    status: string | null;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalStatusPanel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-missing-release-tag) "ApprovalStatusPanel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApprovalStatusPanel = (input: ApprovalStatusPanelProps) => ReactNode | null;
+
+// @public (undocumented)
+export const ApprovalStatusPanel: ApprovalStatusPanel;
+
+// Warning: (ae-missing-release-tag) "ApprovalStatusPanelProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ApprovalStatusPanelProps {
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+}
 
 // Warning: (ae-missing-release-tag) "assertPublisherTrusted" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -29,6 +367,48 @@ policy: PublisherTrustPolicy
 // @public (undocumented)
 export function auditMandatoryContract(addonDir: string): MandatoryContractAudit;
 
+// Warning: (ae-missing-release-tag) "Avatar" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Avatar: HostComponent<AvatarProps>;
+
+// Warning: (ae-missing-release-tag) "AvatarFallback" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AvatarFallback: HostComponent<AvatarFallbackProps>;
+
+// Warning: (ae-missing-release-tag) "AvatarFallbackProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AvatarFallbackProps = HTMLAttributes<HTMLSpanElement>;
+
+// Warning: (ae-missing-release-tag) "AvatarImage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const AvatarImage: HostComponent<AvatarImageProps>;
+
+// Warning: (ae-missing-release-tag) "AvatarImageProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AvatarImageProps = ImgHTMLAttributes<HTMLImageElement>;
+
+// Warning: (ae-missing-release-tag) "AvatarProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AvatarProps = HTMLAttributes<HTMLSpanElement>;
+
+// Warning: (ae-missing-release-tag) "Badge" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Badge: HostComponent<BadgeProps>;
+
+// Warning: (ae-missing-release-tag) "BadgeProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type BadgeProps = HTMLAttributes<HTMLDivElement> & {
+    variant?: string;
+};
+
 // Warning: (ae-missing-release-tag) "bindPublisherTrustInvalidation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -39,10 +419,646 @@ export function bindPublisherTrustInvalidation(subscribe: (invalidate: () => voi
 // @public (undocumented)
 export function buildCanonicalManifestString(manifest: Record<string, unknown>): string;
 
+// Warning: (ae-missing-release-tag) "BuildEchoTrackingResourceId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type BuildEchoTrackingResourceId = (contextId: string | number, subjectId: string | number) => string;
+
+// Warning: (ae-missing-release-tag) "buildEchoTrackingResourceId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const buildEchoTrackingResourceId: BuildEchoTrackingResourceId;
+
+// Warning: (ae-missing-release-tag) "BuildPlaybookStepCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type BuildPlaybookStepCardProps = (input: BuildPlaybookStepCardPropsInput) => PlaybookStepCardProps;
+
+// Warning: (ae-missing-release-tag) "buildPlaybookStepCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const buildPlaybookStepCardProps: BuildPlaybookStepCardProps;
+
+// Warning: (ae-missing-release-tag) "BuildPlaybookStepCardPropsInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BuildPlaybookStepCardPropsInput {
+    // (undocumented)
+    caseDocuments?: CaseDocumentRef[];
+    // (undocumented)
+    caseId?: string | number;
+    // (undocumented)
+    completeNote: StepTextState;
+    // (undocumented)
+    completeOpen: StepFlagState;
+    // (undocumented)
+    copiedStepId: string | null;
+    // (undocumented)
+    currentUserId?: string | number;
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    notesDraft: StepTextState;
+    // (undocumented)
+    notesOpen: StepFlagState;
+    // (undocumented)
+    notesSaving: StepFlagState;
+    // (undocumented)
+    onAttachEvidence: (stepId: string, itemId: string, evidenceRef: EvidenceRef) => void;
+    // (undocumented)
+    onCompleteStep: (stepId: string) => void;
+    // (undocumented)
+    onCopyNames: (step: PlaybookStep) => void;
+    // (undocumented)
+    onCreateGroup: (step: PlaybookStep) => void;
+    // (undocumented)
+    onDetachEvidence: (stepId: string, itemId: string, evidenceRef: EvidenceRef) => void;
+    // (undocumented)
+    onSaveNote: (stepId: string) => void;
+    // (undocumented)
+    onStartStep: (stepId: string) => void;
+    // (undocumented)
+    onToggleChecklistItem: (stepId: string, itemId: string, checked: boolean) => void;
+    // (undocumented)
+    onViewGroup: (groupId: string) => void;
+    // (undocumented)
+    readOnly?: boolean;
+    // (undocumented)
+    setCompleteNote: Dispatch<SetStateAction<StepTextState>>;
+    // (undocumented)
+    setCompleteOpen: Dispatch<SetStateAction<StepFlagState>>;
+    // (undocumented)
+    setNotesDraft: Dispatch<SetStateAction<StepTextState>>;
+    // (undocumented)
+    setNotesOpen: Dispatch<SetStateAction<StepFlagState>>;
+    // (undocumented)
+    simplifiedActions: boolean;
+    // (undocumented)
+    step: PlaybookStep;
+    // (undocumented)
+    variant?: 'full' | 'checklist';
+}
+
+// Warning: (ae-missing-release-tag) "BulkActionBar" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-missing-release-tag) "BulkActionBar" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type BulkActionBar = (input: BulkActionBarProps) => ReactNode | null;
+
+// @public (undocumented)
+export const BulkActionBar: BulkActionBar;
+
+// Warning: (ae-missing-release-tag) "BulkActionBarProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BulkActionBarProps {
+    // (undocumented)
+    children: ReactNode;
+    // (undocumented)
+    className: string;
+    // (undocumented)
+    selectedCount: number;
+}
+
+// Warning: (ae-missing-release-tag) "Button" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Button: HostComponent<ButtonProps>;
+
+// Warning: (ae-missing-release-tag) "ButtonProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    asChild?: boolean;
+    variant?: string;
+    size?: string;
+};
+
 // Warning: (ae-missing-release-tag) "canonicalJsonStringify" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function canonicalJsonStringify(value: unknown): string;
+
+// Warning: (ae-missing-release-tag) "Card" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Card: HostComponent<CardProps>;
+
+// Warning: (ae-missing-release-tag) "CardContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CardContent: HostComponent<CardContentProps>;
+
+// Warning: (ae-missing-release-tag) "CardContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CardContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "CardDescription" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CardDescription: HostComponent<CardDescriptionProps>;
+
+// Warning: (ae-missing-release-tag) "CardDescriptionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CardDescriptionProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "CardHeader" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CardHeader: HostComponent<CardHeaderProps>;
+
+// Warning: (ae-missing-release-tag) "CardHeaderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CardHeaderProps = HTMLAttributes<HTMLDivElement> & {
+    accent?: boolean;
+    accentClass?: string;
+};
+
+// Warning: (ae-missing-release-tag) "CardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CardProps = HTMLAttributes<HTMLDivElement> & {
+    variant?: string;
+};
+
+// Warning: (ae-missing-release-tag) "CardSelect" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CardSelect: (input: CardSelectProps) => ReactNode;
+
+// Warning: (ae-missing-release-tag) "CardSelectOption" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CardSelectOption {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: string;
+}
+
+// Warning: (ae-missing-release-tag) "CardSelectProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CardSelectProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    name?: string;
+    // (undocumented)
+    onChange: (value: string) => void;
+    // (undocumented)
+    options: readonly CardSelectOption[];
+    // (undocumented)
+    value?: string;
+}
+
+// Warning: (ae-missing-release-tag) "CardTitle" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CardTitle: HostComponent<CardTitleProps>;
+
+// Warning: (ae-missing-release-tag) "CardTitleProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CardTitleProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "Case" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Case: CaseApi;
+
+// Warning: (ae-missing-release-tag) "CaseActionRecord" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseActionRecord {
+    // (undocumented)
+    active_workflow_step_id?: string | number | null;
+    // (undocumented)
+    allowedNextStatuses?: string[];
+    // (undocumented)
+    assigned_department?: number | null;
+    // (undocumented)
+    assigned_to?: string | null;
+    // (undocumented)
+    audit_log?: CaseJsonValue[];
+    // (undocumented)
+    client_email?: string | null;
+    // (undocumented)
+    client_name?: string | null;
+    // (undocumented)
+    created_at?: string;
+    // (undocumented)
+    creator_department?: number | null;
+    // (undocumented)
+    custom_data?: {
+        [key: string]: CaseJsonValue;
+    };
+    // (undocumented)
+    description?: string | null;
+    // (undocumented)
+    discussion_messages?: CaseJsonValue[] | null;
+    // (undocumented)
+    due_date?: string | Date | null;
+    // (undocumented)
+    escalated?: boolean;
+    // (undocumented)
+    id?: number | string;
+    // (undocumented)
+    investigation_links?: CaseInvestigationLinkRef[];
+    // (undocumented)
+    lifecycleStatusLabels?: Record<string, string>;
+    // (undocumented)
+    metadata?: {
+        restoredAt?: string;
+        [key: string]: CaseJsonValue | undefined;
+    };
+    // (undocumented)
+    narrative?: string | null;
+    // (undocumented)
+    notes?: CaseJsonValue[];
+    // (undocumented)
+    priority?: string;
+    // (undocumented)
+    risk_score?: number | null;
+    // (undocumented)
+    status?: string;
+    // (undocumented)
+    template_id?: number | string | null;
+    // (undocumented)
+    title?: string;
+    // (undocumented)
+    version?: number;
+    // (undocumented)
+    workflow_step_history?: CaseWorkflowStepHistoryEntry[];
+}
+
+// Warning: (ae-missing-release-tag) "CaseApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseApi {
+    // (undocumented)
+    bulkArchive(caseIds: (string | number)[]): Promise<unknown>;
+    // (undocumented)
+    bulkDelete(caseIds: (string | number)[]): Promise<unknown>;
+    // (undocumented)
+    bulkTag(caseIds: (string | number)[], tag: string): Promise<unknown>;
+    // (undocumented)
+    bulkUpdate(caseIds: (string | number)[], updates: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    create(caseData: Record<string, unknown>): Promise<CaseActionRecord>;
+    // (undocumented)
+    delete(caseId: string | number): Promise<boolean>;
+    // (undocumented)
+    exportCsv(caseIds: (string | number)[]): Promise<string>;
+    // (undocumented)
+    filter(filterParams: Record<string, string | number | boolean | string[] | null | undefined>, sort: string, limit?: number): Promise<unknown>;
+    // (undocumented)
+    get(caseId: string | number): Promise<CaseActionRecord | null>;
+    // (undocumented)
+    getAll(options?: string | Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    getPaginated(filters?: Record<string, unknown>, page?: number, limit?: number): Promise<unknown>;
+    // (undocumented)
+    getStats(filters?: Record<string, string | number | boolean | null | undefined>): Promise<unknown>;
+    // (undocumented)
+    getStatusCounts(): Promise<Record<string, number>>;
+    // (undocumented)
+    list(sort?: string, limit?: number): Promise<CaseActionRecord[]>;
+    // (undocumented)
+    listAllForNavigation(sort?: string): Promise<unknown>;
+    // (undocumented)
+    listPage(sort?: string, limit?: number, page?: number): Promise<unknown>;
+    // (undocumented)
+    restore(caseId: string | number, reason?: string): Promise<CaseActionRecord | undefined>;
+    // (undocumented)
+    search(input: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    update(caseId: string | number, data: Record<string, unknown>): Promise<CaseActionRecord>;
+}
+
+// Warning: (ae-missing-release-tag) "CaseAuditTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseAuditTab(input: CaseAuditTabProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseAuditTabProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseAuditTabProps {
+    // (undocumented)
+    caseId?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "CaseChatWidget" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseChatWidget(input: CaseChatWidgetProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseChatWidgetProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseChatWidgetProps {
+    // (undocumented)
+    caseId?: string | number;
+    // (undocumented)
+    className?: string;
+}
+
+// Warning: (ae-missing-release-tag) "CaseCommunicationTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseCommunicationTab(input: CaseCommunicationTabProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseCommunicationTabProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseCommunicationTabProps {
+    // (undocumented)
+    caseData?: Record<string, unknown> | null;
+    // (undocumented)
+    caseId?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "CaseDocumentRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseDocumentRef {
+    // (undocumented)
+    id?: string | number;
+    // (undocumented)
+    name?: string;
+}
+
+// Warning: (ae-missing-release-tag) "CaseDocumentsTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseDocumentsTab(input: CaseDocumentsTabProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseDocumentsTabProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseDocumentsTabProps {
+    // (undocumented)
+    activeStepId?: string | number | null;
+    // (undocumented)
+    activeStepRequirements?: unknown[];
+    // (undocumented)
+    caseData?: {
+        id?: string | number;
+        custom_data?: {
+            doc_requirements?: unknown[];
+        };
+    };
+    // (undocumented)
+    onDocumentChange?: () => void;
+}
+
+// Warning: (ae-missing-release-tag) "CaseInfoFieldRow" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseInfoFieldRow(input: CaseInfoFieldRowProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseInfoFieldRowProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseInfoFieldRowProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value?: ReactNode;
+}
+
+// Warning: (ae-missing-release-tag) "CaseInvestigationLinkRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseInvestigationLinkRef {
+    // (undocumented)
+    id?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "CaseJsonValue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CaseJsonValue = string | number | boolean | null | CaseJsonValue[] | {
+    [key: string]: CaseJsonValue;
+};
+
+// Warning: (ae-missing-release-tag) "CaseNotesTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CaseNotesTab(input: CaseNotesTabProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CaseNotesTabProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseNotesTabProps {
+    // (undocumented)
+    caseData?: Record<string, unknown> | null;
+    // (undocumented)
+    caseId?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "CaseWorkflowStepHistoryEntry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseWorkflowStepHistoryEntry {
+    // (undocumented)
+    at?: string;
+    // (undocumented)
+    id?: string | number;
+    // (undocumented)
+    status?: string;
+}
+
+// Warning: (ae-missing-release-tag) "ChangesSinceStartEcho" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangesSinceStartEcho = (resourceType: string, resourceId: string | number, context?: Record<string, unknown>) => Promise<EchoStartComparison>;
+
+// Warning: (ae-missing-release-tag) "changesSinceStartEcho" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const changesSinceStartEcho: ChangesSinceStartEcho;
+
+// Warning: (ae-missing-release-tag) "Checkbox" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Checkbox: HostComponent<CheckboxProps>;
+
+// Warning: (ae-missing-release-tag) "CheckboxProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CheckboxProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    checked?: boolean | 'indeterminate';
+    indeterminate?: boolean;
+    onCheckedChange?: (value: boolean | 'indeterminate') => void;
+};
+
+// Warning: (ae-missing-release-tag) "CheckCard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function CheckCard(input: CheckCardProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "CheckCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CheckCardProps {
+    // (undocumented)
+    checked: boolean;
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    notRequiredLabel: string;
+    // (undocumented)
+    onChange: (next: boolean) => void;
+    // (undocumented)
+    requiredLabel: string;
+    // (undocumented)
+    title: string;
+}
+
+// Warning: (ae-missing-release-tag) "ChecklistItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ChecklistItem {
+    // (undocumented)
+    auto_detect_rule?: string;
+    // (undocumented)
+    auto_detected?: boolean;
+    // (undocumented)
+    checked?: boolean;
+    // (undocumented)
+    evidence_refs?: Array<string | {
+        id?: string | number;
+        label?: string;
+    }>;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    label?: string;
+    // (undocumented)
+    note?: string;
+    // (undocumented)
+    text?: string;
+}
+
+// Warning: (ae-missing-release-tag) "client" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const client: HttpClient;
+
+// Warning: (ae-missing-release-tag) "Collapsible" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Collapsible: HostComponent<CollapsibleProps>;
+
+// Warning: (ae-missing-release-tag) "CollapsibleContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CollapsibleContent: HostComponent<CollapsibleContentProps>;
+
+// Warning: (ae-missing-release-tag) "CollapsibleContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CollapsibleContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "CollapsibleProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CollapsibleProps = HTMLAttributes<HTMLDivElement> & {
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    disabled?: boolean;
+};
+
+// Warning: (ae-missing-release-tag) "CollapsibleTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CollapsibleTrigger: HostComponent<CollapsibleTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "CollapsibleTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CollapsibleTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "Command" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Command: HostComponent<CommandProps>;
+
+// Warning: (ae-missing-release-tag) "CommandEmpty" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CommandEmpty: HostComponent<CommandEmptyProps>;
+
+// Warning: (ae-missing-release-tag) "CommandEmptyProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandEmptyProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "CommandGroup" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CommandGroup: HostComponent<CommandGroupProps>;
+
+// Warning: (ae-missing-release-tag) "CommandGroupProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandGroupProps = HTMLAttributes<HTMLDivElement> & {
+    heading?: string;
+};
+
+// Warning: (ae-missing-release-tag) "CommandInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CommandInput: HostComponent<CommandInputProps>;
+
+// Warning: (ae-missing-release-tag) "CommandInputProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandInputProps = InputHTMLAttributes<HTMLInputElement>;
+
+// Warning: (ae-missing-release-tag) "CommandItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CommandItem: HostComponent<CommandItemProps>;
+
+// Warning: (ae-missing-release-tag) "CommandItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandItemProps = HTMLAttributes<HTMLDivElement> & {
+    disabled?: boolean;
+    onSelect?: (value: string) => void;
+};
+
+// Warning: (ae-missing-release-tag) "CommandList" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CommandList: HostComponent<CommandListProps>;
+
+// Warning: (ae-missing-release-tag) "CommandListProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandListProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "CommandProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CommandProps = HTMLAttributes<HTMLDivElement> & {
+    label?: string;
+};
 
 // Warning: (ae-missing-release-tag) "computeAddonContentHash" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -66,10 +1082,60 @@ port: (() => Promise<PublisherTrustPolicy | null>) | null
 // @public (undocumented)
 export function configurePublisherTrustSeed(filePath: string): void;
 
+// Warning: (ae-missing-release-tag) "Confirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type Confirm = ConfirmDialog;
+
+// Warning: (ae-missing-release-tag) "confirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+const confirm_2: Confirm;
+export { confirm_2 as confirm }
+
+// Warning: (ae-missing-release-tag) "ConfirmDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ConfirmDialog = (options?: ConfirmDialogOptions | string) => Promise<boolean>;
+
+// Warning: (ae-missing-release-tag) "confirmDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const confirmDialog: ConfirmDialog;
+
+// Warning: (ae-missing-release-tag) "ConfirmDialogOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ConfirmDialogOptions {
+    // (undocumented)
+    cancelLabel?: string;
+    // (undocumented)
+    confirmLabel?: string;
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    title?: string;
+}
+
+// Warning: (ae-missing-release-tag) "CopyToClipboard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CopyToClipboard = (text: string) => Promise<boolean>;
+
+// Warning: (ae-missing-release-tag) "copyToClipboard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const copyToClipboard: CopyToClipboard;
+
 // Warning: (ae-missing-release-tag) "defineMcpTool" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function defineMcpTool<TInput, TOutput>(definition: McpToolDefinition<TInput, TOutput>): McpToolDefinition<TInput, TOutput>;
+
+// Warning: (ae-missing-release-tag) "del" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const del: HttpDel;
 
 // Warning: (ae-missing-release-tag) "DeploymentEvidenceAnswer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -120,6 +1186,76 @@ export interface DeploymentEvidenceSummary {
     };
 }
 
+// Warning: (ae-missing-release-tag) "Dialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Dialog: HostComponent<DialogProps>;
+
+// Warning: (ae-missing-release-tag) "DialogContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogContent: HostComponent<DialogContentProps>;
+
+// Warning: (ae-missing-release-tag) "DialogContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "DialogDescription" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogDescription: HostComponent<DialogDescriptionProps>;
+
+// Warning: (ae-missing-release-tag) "DialogDescriptionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
+
+// Warning: (ae-missing-release-tag) "DialogFooter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogFooter: HostComponent<DialogFooterProps>;
+
+// Warning: (ae-missing-release-tag) "DialogFooterProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogFooterProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "DialogHeader" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogHeader: HostComponent<DialogHeaderProps>;
+
+// Warning: (ae-missing-release-tag) "DialogHeaderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogHeaderProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "DialogProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogProps = HostOpenProps;
+
+// Warning: (ae-missing-release-tag) "DialogTitle" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogTitle: HostComponent<DialogTitleProps>;
+
+// Warning: (ae-missing-release-tag) "DialogTitleProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogTitleProps = HTMLAttributes<HTMLHeadingElement>;
+
+// Warning: (ae-missing-release-tag) "DialogTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DialogTrigger: HostComponent<DialogTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "DialogTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DialogTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
 // Warning: (ae-missing-release-tag) "diffManifestSurface" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -127,6 +1263,513 @@ export function diffManifestSurface(
 previous: ManifestSnapshot | null,
 next: ManifestSnapshot | null
 ): ManifestSurfaceDiff;
+
+// Warning: (ae-missing-release-tag) "DiscussionApiClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DiscussionApiClient {
+    // (undocumented)
+    list?: (ownerId: string | number) => Promise<unknown>;
+    // (undocumented)
+    send?: (input: Record<string, unknown>) => Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "DispatchRiskSnapshotCurrent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DispatchRiskSnapshotCurrent = (detail: RiskSnapshotCurrentDetail) => void;
+
+// Warning: (ae-missing-release-tag) "dispatchRiskSnapshotCurrent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const dispatchRiskSnapshotCurrent: DispatchRiskSnapshotCurrent;
+
+// Warning: (ae-missing-release-tag) "Document" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+const Document_2: DocumentApi;
+export { Document_2 as Document }
+
+// Warning: (ae-missing-release-tag) "DocumentAnnotationAllowedKinds" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DocumentAnnotationAllowedKinds {
+    // (undocumented)
+    actions: string[];
+    // (undocumented)
+    entity_types: string[];
+    // (undocumented)
+    field_keys: string[];
+    // (undocumented)
+    kinds: string[];
+}
+
+// Warning: (ae-missing-release-tag) "DocumentAnnotationBbox" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DocumentAnnotationBbox {
+    // (undocumented)
+    height?: number;
+    // (undocumented)
+    width?: number;
+    // (undocumented)
+    x?: number;
+    // (undocumented)
+    y?: number;
+}
+
+// Warning: (ae-missing-release-tag) "DocumentAnnotationRow" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DocumentAnnotationRow {
+    // (undocumented)
+    action: string;
+    // (undocumented)
+    ai_original?: Record<string, unknown> | null;
+    // (undocumented)
+    ai_target_key?: string | null;
+    // (undocumented)
+    bbox_normalized?: DocumentAnnotationBbox | null;
+    // (undocumented)
+    context?: string | null;
+    // (undocumented)
+    created_at?: string;
+    // (undocumented)
+    created_by?: number;
+    // (undocumented)
+    document_id?: number;
+    // (undocumented)
+    entity_type?: string | null;
+    // (undocumented)
+    field_key?: string | null;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    kind: string;
+    // (undocumented)
+    label?: string | null;
+    // (undocumented)
+    page?: number | null;
+    // (undocumented)
+    reason?: string | null;
+    // (undocumented)
+    removed_at?: string | null;
+    // (undocumented)
+    removed_by?: number | null;
+    // (undocumented)
+    status: string;
+    // (undocumented)
+    supersedes_id?: string | null;
+    // (undocumented)
+    value: string;
+}
+
+// Warning: (ae-missing-release-tag) "DocumentApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DocumentApi {
+    // (undocumented)
+    addAnnotation(id: string | number, payload: Record<string, unknown>): Promise<{
+        annotation?: DocumentAnnotationRow;
+    } | undefined>;
+    // (undocumented)
+    addComment(id: string | number, commentData: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    addNote(id: string | number, content: string): Promise<unknown>;
+    // (undocumented)
+    bulkUpdate(documentIds: (string | number)[], updates: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    create(documentData: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    delete(id: string | number, userId?: string | number): Promise<unknown>;
+    // (undocumented)
+    extractTextFromFile(file: File): Promise<string | null>;
+    // (undocumented)
+    filter(filterParams?: DocumentFilterParams, sort?: string): Promise<unknown>;
+    // (undocumented)
+    getAnnotations(id: string | number, history?: boolean): Promise<unknown>;
+    // (undocumented)
+    getByCase(caseId: string | number, params?: DocumentFilterParams): Promise<unknown>;
+    // (undocumented)
+    getByCaseIncludingDeleted(caseId: string | number, params?: DocumentFilterParams): Promise<unknown>;
+    // (undocumented)
+    getById(id: string | number): Promise<unknown>;
+    // (undocumented)
+    getByOwner(ownerType: string, ownerId: string | number, params?: Record<string, string>): Promise<unknown>;
+    // (undocumented)
+    getComments(id: string | number, params?: DocumentFilterParams): Promise<unknown>;
+    // (undocumented)
+    getStats(): Promise<unknown>;
+    // (undocumented)
+    getTimeline(id: string | number, params?: DocumentFilterParams): Promise<unknown>;
+    // (undocumented)
+    getVerification(id: string | number): Promise<unknown>;
+    // (undocumented)
+    list(sort?: string, limit?: number): Promise<unknown>;
+    // (undocumented)
+    listFieldReviews(id: string | number): Promise<unknown>;
+    // (undocumented)
+    removeAnnotation(id: string | number, annotationId: string, reason?: string): Promise<{
+        annotation?: DocumentAnnotationRow;
+    } | undefined>;
+    // (undocumented)
+    reviewField(id: string | number, payload: {
+        annotation_id: string;
+        decision: 'accept' | 'correct' | 'reject';
+        value?: string;
+    }): Promise<unknown>;
+    // (undocumented)
+    reviseAnnotation(id: string | number, annotationId: string, payload: Partial<Record<string, unknown>>): Promise<{
+        annotation?: DocumentAnnotationRow;
+    } | undefined>;
+    // (undocumented)
+    update(id: string | number, documentData: Record<string, unknown>): Promise<unknown>;
+    // (undocumented)
+    updateWithHoldNotice: (id: string | number, updates: Record<string, unknown>) => Promise<unknown>;
+    // (undocumented)
+    upload: (input: Record<string, unknown> | FormData) => Promise<unknown>;
+    // (undocumented)
+    uploadBlob(formData: FormData): Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "DocumentFilterParams" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface DocumentFilterParams {
+    // (undocumented)
+    [key: string]: string | number | boolean | undefined;
+}
+
+// Warning: (ae-missing-release-tag) "DownloadBlob" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DownloadBlob = (blob: Blob, filename: string) => void;
+
+// Warning: (ae-missing-release-tag) "downloadBlob" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const downloadBlob: DownloadBlob;
+
+// Warning: (ae-missing-release-tag) "DropdownMenu" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenu: HostComponent<DropdownMenuProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuCheckboxItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenuCheckboxItem: HostComponent<DropdownMenuCheckboxItemProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuCheckboxItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuCheckboxItemProps = HTMLAttributes<HTMLDivElement> & {
+    checked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+};
+
+// Warning: (ae-missing-release-tag) "DropdownMenuContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenuContent: HostComponent<DropdownMenuContentProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenuItem: HostComponent<DropdownMenuItemProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuItemProps = HTMLAttributes<HTMLDivElement> & {
+    inset?: boolean;
+    disabled?: boolean;
+};
+
+// Warning: (ae-missing-release-tag) "DropdownMenuProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuProps = HostOpenProps;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuSeparator" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenuSeparator: HostComponent<DropdownMenuSeparatorProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuSeparatorProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuSeparatorProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const DropdownMenuTrigger: HostComponent<DropdownMenuTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "DropdownMenuTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type DropdownMenuTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "EchoDiffComparisonStatus" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type EchoDiffComparisonStatus = 'compared' | 'baseline_unavailable' | 'source_unavailable' | 'comparison_failed';
+
+// Warning: (ae-missing-release-tag) "EchoDiffPreview" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EchoDiffPreview {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    baseline?: {
+        version: number;
+        created_at: string | null;
+    } | null;
+    // (undocumented)
+    currentData?: Record<string, unknown> | null;
+    // (undocumented)
+    diff?: Record<string, unknown> | null;
+    // (undocumented)
+    status?: EchoDiffComparisonStatus;
+}
+
+// Warning: (ae-missing-release-tag) "EchoDiffRenderer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EchoDiffRenderer {
+    // (undocumented)
+    render: (props: EchoDiffRendererProps) => ReactNode;
+    // (undocumented)
+    statusDescription: (status: EchoDiffComparisonStatus) => string | null;
+}
+
+// Warning: (ae-missing-release-tag) "EchoDiffRendererProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EchoDiffRendererProps {
+    // (undocumented)
+    diffData: EchoDiffPreview | null;
+    // (undocumented)
+    loading: boolean;
+    // (undocumented)
+    template?: EchoDiffTemplate;
+}
+
+// Warning: (ae-missing-release-tag) "EchoDiffTemplate" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EchoDiffTemplate {
+    // (undocumented)
+    empty?: string;
+    // (undocumented)
+    title?: string;
+}
+
+// Warning: (ae-missing-release-tag) "EchoStartComparison" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EchoStartComparison {
+    // (undocumented)
+    baseline: {
+        version: number;
+        created_at: string | null;
+    } | null;
+    // (undocumented)
+    currentData: Record<string, unknown> | null;
+    // (undocumented)
+    diff: {
+        summary: Record<string, unknown>;
+        breakingChanges: string[];
+    } | null;
+    // (undocumented)
+    status: EchoDiffComparisonStatus;
+}
+
+// Warning: (ae-missing-release-tag) "EmailOwnerType" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type EmailOwnerType = string;
+
+// Warning: (ae-missing-release-tag) "EmailQueryOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EmailQueryOptions {
+    // (undocumented)
+    enabled?: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "Entity" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Entity: EntityApi;
+
+// Warning: (ae-missing-release-tag) "EntityApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityApi {
+    // (undocumented)
+    bulkDelete: (ids: EntityId[]) => Promise<unknown>;
+    // (undocumented)
+    bulkUpdateRisk: (ids: EntityId[], riskScore: number) => Promise<unknown>;
+    // (undocumented)
+    bulkUpdateStatus: (ids: EntityId[], status: string) => Promise<unknown>;
+    // (undocumented)
+    create: (data: Record<string, unknown>) => Promise<EntityRecord>;
+    // (undocumented)
+    delete: (id: EntityId) => Promise<unknown>;
+    // (undocumented)
+    filter: (filterParams?: Record<string, unknown> | string, sort?: string, limit?: number) => Promise<EntityRecord[]>;
+    // (undocumented)
+    get: (id: EntityId) => Promise<EntityRecord>;
+    // (undocumented)
+    list: (sort?: string, limit?: number, options?: Record<string, unknown>) => Promise<EntityRecord[]>;
+    // (undocumented)
+    search: (query: string, limit?: number, types?: string[]) => Promise<EntityRecord[]>;
+    // (undocumented)
+    update: (id: EntityId, data: Record<string, unknown>) => Promise<EntityRecord>;
+}
+
+// Warning: (ae-missing-release-tag) "EntityApiClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityApiClient {
+    // (undocumented)
+    delete<T = Record<string, unknown>>(url: string, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+    // (undocumented)
+    get<T = unknown>(url: string, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+    // (undocumented)
+    patch<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+    // (undocumented)
+    post<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+    // (undocumented)
+    postFormData<T = unknown>(url: string, formData: FormData, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+    // (undocumented)
+    put<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{
+        data: T;
+    }>;
+}
+
+// Warning: (ae-missing-release-tag) "EntityAuditTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function EntityAuditTab(input: EntityAuditTabProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "EntityAuditTabProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityAuditTabProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    entityId?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "EntityClientConfig" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityClientConfig {
+    // (undocumented)
+    data?: JsonRequestBody;
+    // (undocumented)
+    headers?: Record<string, string>;
+    // (undocumented)
+    params?: QueryParams;
+}
+
+// Warning: (ae-missing-release-tag) "EntityId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type EntityId = string | number;
+
+// Warning: (ae-missing-release-tag) "EntityRecord" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityRecord {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    id: EntityId;
+    // (undocumented)
+    name?: string;
+    // (undocumented)
+    type?: string;
+}
+
+// Warning: (ae-missing-release-tag) "EntityRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-missing-release-tag) "EntityRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityRegistry {
+    // (undocumented)
+    create(data: Record<string, unknown>): Promise<EntityRecord>;
+    // (undocumented)
+    delete(id: EntityId): Promise<EntityRecord>;
+    // (undocumented)
+    findDuplicates(params?: Record<string, unknown>): Promise<EntityRecord[]>;
+    // (undocumented)
+    get(id: EntityId): Promise<EntityRecord>;
+    // (undocumented)
+    list(params?: Record<string, unknown>): Promise<EntityRecord[]>;
+    // (undocumented)
+    update(id: EntityId, data: Record<string, unknown>): Promise<EntityRecord>;
+}
+
+// @public (undocumented)
+export const EntityRegistry: EntityRegistry;
+
+// Warning: (ae-missing-release-tag) "EntityRiskGauge" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function EntityRiskGauge(input: EntityRiskGaugeProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "EntityRiskGaugeProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityRiskGaugeProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    level?: RiskLevel | string | null;
+    // (undocumented)
+    score?: number | null;
+}
+
+// Warning: (ae-missing-release-tag) "EntityTypeOption" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityTypeOption {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: string;
+}
+
+// Warning: (ae-missing-release-tag) "EntityTypeOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EntityTypeOptions {
+    // (undocumented)
+    includeInactive?: boolean;
+    // (undocumented)
+    scope?: string;
+}
 
 // Warning: (ae-missing-release-tag) "EvidenceAnswerView" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -140,10 +1783,266 @@ export interface EvidenceAnswerView {
     readonly outcome: string | null;
 }
 
+// Warning: (ae-missing-release-tag) "EvidenceRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface EvidenceRef {
+    // (undocumented)
+    id: string | number;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    type: string;
+}
+
+// Warning: (ae-missing-release-tag) "ExtensionRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ExtensionRegistration {
+    // (undocumented)
+    addon?: string;
+    // (undocumented)
+    addonId?: string;
+    // (undocumented)
+    component?: unknown;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    label?: string;
+    // (undocumented)
+    permissions?: readonly string[];
+    // (undocumented)
+    priority?: number;
+}
+
+// Warning: (ae-missing-release-tag) "ExtensionRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ExtensionRegistry {
+    // (undocumented)
+    clear(): void;
+    // (undocumented)
+    getExtensions(pointName: string): readonly ExtensionRegistration[] | undefined;
+    // (undocumented)
+    getVersion(): number;
+    // (undocumented)
+    register(pointName: string, componentOrOptions: unknown, metadata?: Record<string, unknown>): void;
+    // (undocumented)
+    subscribe(listener: () => void): () => void;
+    // (undocumented)
+    unregisterByAddon(addonId: string): number;
+}
+
+// Warning: (ae-missing-release-tag) "extensionRegistry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const extensionRegistry: ExtensionRegistry;
+
+// Warning: (ae-missing-release-tag) "ExtractDataArray" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ExtractDataArray = (payload: unknown) => unknown[];
+
+// Warning: (ae-missing-release-tag) "extractDataArray" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const extractDataArray: ExtractDataArray;
+
+// Warning: (ae-missing-release-tag) "ExtractDataObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ExtractDataObject = (payload: unknown) => JsonObject;
+
+// Warning: (ae-missing-release-tag) "extractDataObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const extractDataObject: ExtractDataObject;
+
+// Warning: (ae-missing-release-tag) "ExtractEnvelopeData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ExtractEnvelopeData = <T>(response: {
+    data: ApiEnvelope<T> | T;
+} | ApiEnvelope<T> | T) => T | undefined;
+
+// Warning: (ae-missing-release-tag) "extractEnvelopeData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const extractEnvelopeData: ExtractEnvelopeData;
+
+// Warning: (ae-missing-release-tag) "FactorBreakdownItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface FactorBreakdownItem {
+    // (undocumented)
+    assessmentId: string;
+    // (undocumented)
+    category: string;
+    // (undocumented)
+    computationMode: string;
+    // (undocumented)
+    confidence: number;
+    // (undocumented)
+    factorCode: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    providerId: string;
+    // (undocumented)
+    rawValue?: unknown;
+    // (undocumented)
+    reason?: string | null;
+    // (undocumented)
+    score: number;
+    // (undocumented)
+    status: string;
+    // (undocumented)
+    weight: number;
+    // (undocumented)
+    weightedContribution: number;
+}
+
 // Warning: (ae-missing-release-tag) "fingerprintPublicKey" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function fingerprintPublicKey(derHex: string): string;
+
+// Warning: (ae-missing-release-tag) "FlagBadge" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const FlagBadge: (input: FlagBadgeProps) => ReactNode | null;
+
+// Warning: (ae-missing-release-tag) "FlagBadgeProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface FlagBadgeProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    flag?: FlagRecord | null;
+}
+
+// Warning: (ae-missing-release-tag) "FlagFilter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const FlagFilter: (input: FlagFilterProps) => ReactNode;
+
+// Warning: (ae-missing-release-tag) "FlagFilterProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface FlagFilterProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    flags?: readonly FlagRecord[];
+    // (undocumented)
+    onChange?: (ids: readonly string[]) => void;
+    // (undocumented)
+    selected?: readonly string[];
+}
+
+// Warning: (ae-missing-release-tag) "FlagManager" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const FlagManager: (input: FlagManagerProps) => ReactNode | null;
+
+// Warning: (ae-missing-release-tag) "FlagManagerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface FlagManagerProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    entityId?: string;
+    // (undocumented)
+    flags?: readonly FlagRecord[];
+    // (undocumented)
+    onChange?: () => void;
+}
+
+// Warning: (ae-missing-release-tag) "FlagRecord" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface FlagRecord {
+    // (undocumented)
+    color?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    name?: string;
+}
+
+// Warning: (ae-missing-release-tag) "get" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const get: HttpGet;
+
+// Warning: (ae-missing-release-tag) "GetAddonApiBase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type GetAddonApiBase = (addonId: string) => string;
+
+// Warning: (ae-missing-release-tag) "getAddonApiBase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const getAddonApiBase: GetAddonApiBase;
+
+// Warning: (ae-missing-release-tag) "GetApiBase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type GetApiBase = () => string;
+
+// Warning: (ae-missing-release-tag) "getApiBase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const getApiBase: GetApiBase;
+
+// Warning: (ae-missing-release-tag) "GetApiErrorMessage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type GetApiErrorMessage = (error: unknown, fallback: string) => string;
+
+// Warning: (ae-missing-release-tag) "getApiErrorMessage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const getApiErrorMessage: GetApiErrorMessage;
+
+// Warning: (ae-missing-release-tag) "GetApiUrl" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type GetApiUrl = (path: string) => string;
+
+// Warning: (ae-missing-release-tag) "getApiUrl" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const getApiUrl: GetApiUrl;
+
+// Warning: (ae-missing-release-tag) "GetWorkspaceAppRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type GetWorkspaceAppRegistration = (appKey: string) => WorkspaceAppRegistration | null;
+
+// Warning: (ae-missing-release-tag) "getWorkspaceAppRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const getWorkspaceAppRegistration: GetWorkspaceAppRegistration;
+
+// Warning: (ae-missing-release-tag) "GraphRiskBadge" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function GraphRiskBadge(input: GraphRiskBadgeProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "GraphRiskBadgeProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface GraphRiskBadgeProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    level?: RiskLevel | string | null;
+    // (undocumented)
+    score?: number | null;
+}
 
 // Warning: (ae-missing-release-tag) "hashAddonContentFiles" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -151,6 +2050,265 @@ export function fingerprintPublicKey(derHex: string): string;
 export function hashAddonContentFiles(
 files: ReadonlyArray<{ relativePath: string; absolutePath: string }>
 ): Promise<string>;
+
+// Warning: (ae-missing-release-tag) "HOST_SDK_VERSION" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const HOST_SDK_VERSION: HostSdkVersion;
+
+// Warning: (ae-missing-release-tag) "HOST_SLOTS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const HOST_SLOTS: HostSlots;
+
+// Warning: (ae-missing-release-tag) "HostCaseInfoSectionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostCaseInfoSectionProps {
+    // (undocumented)
+    caseData?: Record<string, unknown> | null;
+    // (undocumented)
+    caseId?: string | number;
+    // (undocumented)
+    custom_data?: Record<string, unknown>;
+    // (undocumented)
+    displayData?: Record<string, unknown>;
+    // (undocumented)
+    editableCaseData?: Record<string, unknown>;
+    // (undocumented)
+    editMode?: boolean;
+    // (undocumented)
+    handleInputChange?: (field: string, value: unknown) => void;
+}
+
+// Warning: (ae-missing-release-tag) "HostComponent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HostComponent<P> = (props: P) => ReactNode;
+
+// Warning: (ae-missing-release-tag) "HostContextAttributeOption" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostContextAttributeOption {
+    // (undocumented)
+    binding: string;
+    // (undocumented)
+    label: string;
+}
+
+// Warning: (ae-missing-release-tag) "HostContextNamespaceRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostContextNamespaceRegistration {
+    // (undocumented)
+    attributeOptions?: readonly HostContextAttributeOption[];
+    // (undocumented)
+    conventionBindings?: Record<string, string>;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    namespace: string;
+}
+
+// Warning: (ae-missing-release-tag) "HostListApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostListApi {
+    // (undocumented)
+    addListEntry: (listId: HostListApiId, data: HostListApiPayload) => Promise<unknown>;
+    // (undocumented)
+    bulkAddEntries: (entries: readonly HostListApiPayload[]) => Promise<unknown>;
+    // (undocumented)
+    createList: (data: HostListApiPayload) => Promise<unknown>;
+    // (undocumented)
+    deleteList: (id: HostListApiId) => Promise<unknown>;
+    // (undocumented)
+    deleteListEntry: (listId: HostListApiId, entryId: HostListApiId) => Promise<unknown>;
+    // (undocumented)
+    filterListEntries: (filters?: HostListQueryFilters) => Promise<unknown>;
+    // (undocumented)
+    getListById: (id: HostListApiId) => Promise<unknown>;
+    // (undocumented)
+    getListEntries: (listId: HostListApiId, filters?: HostListQueryFilters) => Promise<unknown>;
+    // (undocumented)
+    getLists: (filters?: HostListQueryFilters) => Promise<unknown>;
+    // (undocumented)
+    getListStats: () => Promise<unknown>;
+    // (undocumented)
+    updateList: (id: HostListApiId, data: HostListApiPayload) => Promise<unknown>;
+    // (undocumented)
+    updateListEntry: (listId: HostListApiId, entryId: HostListApiId, data: HostListApiPayload) => Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "HostListApiId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HostListApiId = string | number;
+
+// Warning: (ae-missing-release-tag) "HostListApiPayload" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HostListApiPayload = Record<string, unknown>;
+
+// Warning: (ae-missing-release-tag) "HostListQueryFilters" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HostListQueryFilters = Record<string, string | number | boolean | null | undefined>;
+
+// Warning: (ae-missing-release-tag) "HostOpenProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostOpenProps {
+    // (undocumented)
+    children?: ReactNode;
+    // (undocumented)
+    defaultOpen?: boolean;
+    // (undocumented)
+    modal?: boolean;
+    // (undocumented)
+    onOpenChange?: (open: boolean) => void;
+    // (undocumented)
+    open?: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "HostSdkVersion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type HostSdkVersion = '0.1.0';
+
+// Warning: (ae-missing-release-tag) "HostSlots" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostSlots {
+    // (undocumented)
+    readonly CASE_INFO_SECTIONS: 'case.info-sections';
+    // (undocumented)
+    readonly CASE_NETWORK_GRAPH: 'case.network-graph';
+    // (undocumented)
+    readonly DOCUMENT_AI_STATUS: 'document.ai-status';
+    // (undocumented)
+    readonly DOCUMENT_ANALYSIS_MODAL: 'document.analysis-modal';
+    // (undocumented)
+    readonly ENTITY_FORM: 'entity.form';
+    // (undocumented)
+    readonly ENTITY_OWNERSHIP_BADGES: 'entity.ownership-badges';
+    // (undocumented)
+    readonly ENTITY_OWNERSHIP_SUMMARY: 'entity.ownership-summary';
+    // (undocumented)
+    readonly ENTITY_OWNERSHIP_TREE: 'entity.ownership-tree';
+    // (undocumented)
+    readonly ENTITY_RELATIONSHIP_FORM: 'entity.relationship-form';
+    // (undocumented)
+    readonly ENTITY_RELATIONSHIPS_LIST: 'entity.relationships-list';
+    // (undocumented)
+    readonly ENTITY_SELECTOR: 'entity.selector';
+    // (undocumented)
+    readonly ENTITY_VIEW_DIALOG: 'entity.view-dialog';
+    // (undocumented)
+    readonly SETTINGS_PARTY_REVIEW: 'settings.tab:partyReview';
+}
+
+// Warning: (ae-missing-release-tag) "HoverCard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const HoverCard: HostComponent<HoverCardProps>;
+
+// Warning: (ae-missing-release-tag) "HoverCardContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const HoverCardContent: HostComponent<HoverCardContentProps>;
+
+// Warning: (ae-missing-release-tag) "HoverCardContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HoverCardContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "HoverCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HoverCardProps = HostOpenProps;
+
+// Warning: (ae-missing-release-tag) "HoverCardTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const HoverCardTrigger: HostComponent<HoverCardTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "HoverCardTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HoverCardTriggerProps = AnchorHTMLAttributes<HTMLAnchorElement>;
+
+// Warning: (ae-missing-release-tag) "HttpClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HttpClient {
+    // (undocumented)
+    del: HttpDel;
+    // (undocumented)
+    get: HttpGet;
+    // (undocumented)
+    HttpError: typeof HttpError;
+    // (undocumented)
+    patch: HttpPatch;
+    // (undocumented)
+    post: HttpPost;
+    // (undocumented)
+    postFormData: PostFormData;
+    // (undocumented)
+    put: HttpPut;
+    // (undocumented)
+    request: ApiRequest;
+}
+
+// Warning: (ae-missing-release-tag) "HttpDel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HttpDel = <T = unknown>(path: string, options?: RequestOptions & {
+    body?: JsonRequestBody | string;
+}) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "HttpError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export class HttpError extends Error {
+    constructor(status: number, statusText: string, data: unknown);
+    // (undocumented)
+    readonly data: unknown;
+    // (undocumented)
+    readonly status: number;
+    // (undocumented)
+    readonly statusText: string;
+}
+
+// Warning: (ae-missing-release-tag) "HttpGet" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HttpGet = <T = unknown>(path: string, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "HttpPatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HttpPatch = <T = unknown>(path: string, body?: JsonRequestBody, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "HttpPost" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HttpPost = <T = unknown>(path: string, body?: JsonRequestBody, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "HttpPut" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HttpPut = <T = unknown>(path: string, body?: JsonRequestBody, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "Input" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Input: HostComponent<InputProps>;
+
+// Warning: (ae-missing-release-tag) "InputProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
 // Warning: (ae-missing-release-tag) "invalidatePublisherTrustCache" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -167,15 +2325,72 @@ export function isContentHash(value: unknown): value is string;
 // @public (undocumented)
 export function isFirstPartyPublisher(publisher: string | null | undefined): boolean;
 
+// Warning: (ae-missing-release-tag) "IsForbiddenHttpError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type IsForbiddenHttpError = (error: unknown) => boolean;
+
+// Warning: (ae-missing-release-tag) "isForbiddenHttpError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const isForbiddenHttpError: IsForbiddenHttpError;
+
 // Warning: (ae-missing-release-tag) "isPublisherTrustError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function isPublisherTrustError(error: unknown): boolean;
 
+// Warning: (ae-missing-release-tag) "IsRiskPlatformGraphEnabled" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type IsRiskPlatformGraphEnabled = () => boolean;
+
+// Warning: (ae-missing-release-tag) "isRiskPlatformGraphEnabled" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const isRiskPlatformGraphEnabled: IsRiskPlatformGraphEnabled;
+
+// Warning: (ae-missing-release-tag) "JsonObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type JsonObject = {
+    [key: string]: JsonRequestBody;
+};
+
+// Warning: (ae-missing-release-tag) "JsonRequestBody" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type JsonRequestBody = Record<string, unknown> | unknown[] | string | number | boolean | null;
+
 // Warning: (ae-missing-release-tag) "keyIsTrusted" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function keyIsTrusted(derHex: string, publisher: string, policy: PublisherTrustPolicy): void;
+
+// Warning: (ae-missing-release-tag) "Label" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Label: HostComponent<LabelProps>;
+
+// Warning: (ae-missing-release-tag) "LabelProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type LabelProps = LabelHTMLAttributes<HTMLLabelElement>;
+
+// Warning: (ae-missing-release-tag) "LazyImportWithRetry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type LazyImportWithRetry = <T extends {
+    default: ComponentType<Record<string, unknown>>;
+}>(importer: () => Promise<T>, key: string, options?: {
+    storage?: Storage | null;
+    reload?: () => void;
+}) => Promise<T>;
+
+// Warning: (ae-missing-release-tag) "lazyImportWithRetry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const lazyImportWithRetry: LazyImportWithRetry;
 
 // Warning: (ae-missing-release-tag) "LegacyPublisherTrustPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -193,6 +2408,37 @@ export type LegacyPublisherTrustSet = {
     previous?: string[];
     keys?: string[];
 };
+
+// Warning: (ae-missing-release-tag) "LinkedRiskLandscapeEntry" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface LinkedRiskLandscapeEntry {
+    // (undocumented)
+    linkRole?: string | null;
+    // (undocumented)
+    snapshot: RiskSnapshotDetail | null;
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+}
+
+// Warning: (ae-missing-release-tag) "LinkedRiskLandscapeResponse" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface LinkedRiskLandscapeResponse {
+    // (undocumented)
+    anchor: {
+        subjectType: string;
+        subjectId: string;
+    };
+    // (undocumented)
+    asOf: string | null;
+    // (undocumented)
+    domain: string;
+    // (undocumented)
+    linked: LinkedRiskLandscapeEntry[];
+}
 
 // Warning: (ae-missing-release-tag) "listAddonContentFiles" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -488,10 +2734,400 @@ export interface NameListDiff {
     readonly removed: readonly string[];
 }
 
+// Warning: (ae-missing-release-tag) "NormalizeEntityType" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type NormalizeEntityType = (type: string) => string;
+
+// Warning: (ae-missing-release-tag) "normalizeEntityType" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const normalizeEntityType: NormalizeEntityType;
+
 // Warning: (ae-missing-release-tag) "normalizePublisherTrust" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function normalizePublisherTrust(policy: PublisherTrustPolicy): PublisherTrustSnapshot;
+
+// Warning: (ae-missing-release-tag) "OpenEchoChangesSinceStartParams" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface OpenEchoChangesSinceStartParams {
+    // (undocumented)
+    resourceId: string | number;
+    // (undocumented)
+    resourceType: string;
+}
+
+// Warning: (ae-missing-release-tag) "Party" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Party: PartyApi;
+
+// Warning: (ae-missing-release-tag) "PartyApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PartyApi {
+    // (undocumented)
+    bulkDelete: (ids: EntityId[]) => Promise<unknown>;
+    // (undocumented)
+    bulkUpdateRisk: (ids: EntityId[], riskScore: number) => Promise<unknown>;
+    // (undocumented)
+    bulkUpdateStatus: (ids: EntityId[], status: string) => Promise<unknown>;
+    // (undocumented)
+    create: (data: Record<string, unknown>) => Promise<unknown>;
+    // (undocumented)
+    delete(id: EntityId): Promise<unknown>;
+    // (undocumented)
+    get: (id: EntityId) => Promise<unknown>;
+    // (undocumented)
+    getStats: () => Promise<unknown>;
+    // (undocumented)
+    list: (sort?: string, limit?: number) => Promise<unknown>;
+    // (undocumented)
+    listPage: (page?: number, limit?: number) => Promise<unknown>;
+    // (undocumented)
+    merge(targetId: EntityId, input: {
+        sourceId: string;
+        fieldChoices?: Record<string, 'target' | 'source'>;
+    }): Promise<unknown>;
+    // (undocumented)
+    search: (query: string, limit?: number) => Promise<unknown>;
+    // (undocumented)
+    update: (id: EntityId, data: Record<string, unknown>) => Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "PartyCollectionSource" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PartyCollectionSource {
+    // (undocumented)
+    deleteParties?: (ids: ReadonlyArray<string | number>) => Promise<void>;
+    // (undocumented)
+    loadParties: (query?: PartyListQuery) => Promise<Record<string, unknown>[]>;
+    // (undocumented)
+    updatePartyStatus?: (ids: ReadonlyArray<string | number>) => Promise<void>;
+}
+
+// Warning: (ae-missing-release-tag) "PartyListQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PartyListQuery {
+    // (undocumented)
+    page?: number;
+    // (undocumented)
+    pageSize?: number;
+}
+
+// Warning: (ae-missing-release-tag) "patch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const patch: HttpPatch;
+
+// Warning: (ae-missing-release-tag) "PinButton" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function PinButton(input: PinButtonProps): ReactNode | null;
+
+// Warning: (ae-missing-release-tag) "PinButtonProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PinButtonProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    label?: string;
+    // (undocumented)
+    onToggle?: () => void;
+    // (undocumented)
+    pinned?: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "PlatformLevelBadgeClass" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PlatformLevelBadgeClass = (level: RiskLevel | string | null | undefined) => string;
+
+// Warning: (ae-missing-release-tag) "platformLevelBadgeClass" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const platformLevelBadgeClass: PlatformLevelBadgeClass;
+
+// Warning: (ae-missing-release-tag) "PlaybookStep" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PlaybookStep {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    ai_rationale?: string;
+    // (undocumented)
+    analyst_notes?: string;
+    // (undocumented)
+    category?: string;
+    // (undocumented)
+    checklist_state?: {
+        items?: ChecklistItem[];
+        percentage?: number;
+    };
+    // (undocumented)
+    completed_at?: string | null;
+    // (undocumented)
+    completed_by?: string | null;
+    // (undocumented)
+    completion_criteria?: string[];
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    estimated_duration?: string;
+    // (undocumented)
+    linked_party_group_id?: string | null;
+    // (undocumented)
+    notes?: string;
+    // (undocumented)
+    origin?: PlaybookStepOrigin;
+    // (undocumented)
+    priority?: string;
+    // (undocumented)
+    required_resources?: string[];
+    // (undocumented)
+    sources?: PlaybookStepSource[];
+    // (undocumented)
+    status?: StepStatus;
+    // (undocumented)
+    step_id: string;
+    // (undocumented)
+    title?: string;
+    // (undocumented)
+    urgency?: string;
+}
+
+// Warning: (ae-missing-release-tag) "PlaybookStepCard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function PlaybookStepCard(input: PlaybookStepCardProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "PlaybookStepCardActions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PlaybookStepCardActions {
+    // (undocumented)
+    onAttachEvidence?: (stepId: string, itemId: string, evidenceRef: EvidenceRef) => void;
+    // (undocumented)
+    onCompleteStep?: (stepId: string) => void | Promise<void>;
+    // (undocumented)
+    onCopyNames?: (step: PlaybookStep) => void;
+    // (undocumented)
+    onCreateGroup?: (step: PlaybookStep) => void;
+    // (undocumented)
+    onDetachEvidence?: (stepId: string, itemId: string, evidenceRef: EvidenceRef) => void;
+    // (undocumented)
+    onSaveNote?: (stepId: string) => void;
+    // (undocumented)
+    onStartStep?: (stepId: string) => void;
+    // (undocumented)
+    onToggleChecklistItem?: (stepId: string, itemId: string, checked: boolean) => void;
+    // (undocumented)
+    onViewGroup?: (groupId: string) => void;
+    // (undocumented)
+    setCompleteNote?: Dispatch<SetStateAction<StepTextState>>;
+    // (undocumented)
+    setCompleteOpen?: Dispatch<SetStateAction<StepFlagState>>;
+    // (undocumented)
+    setNotesDraft?: Dispatch<SetStateAction<StepTextState>>;
+    // (undocumented)
+    setNotesOpen?: Dispatch<SetStateAction<StepFlagState>>;
+}
+
+// Warning: (ae-missing-release-tag) "PlaybookStepCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PlaybookStepCardProps {
+    // (undocumented)
+    actions: PlaybookStepCardActions;
+    // (undocumented)
+    state: PlaybookStepCardState;
+}
+
+// Warning: (ae-missing-release-tag) "PlaybookStepCardState" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PlaybookStepCardState {
+    // (undocumented)
+    caseDocuments?: CaseDocumentRef[];
+    // (undocumented)
+    caseId?: string | number;
+    // (undocumented)
+    completeNote?: StepTextState;
+    // (undocumented)
+    completeOpen?: StepFlagState;
+    // (undocumented)
+    copiedStepId?: string | null;
+    // (undocumented)
+    currentUserId?: string | number;
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    notesDraft?: StepTextState;
+    // (undocumented)
+    notesOpen?: StepFlagState;
+    // (undocumented)
+    notesSaving?: StepFlagState;
+    // (undocumented)
+    readOnly?: boolean;
+    // (undocumented)
+    simplifiedActions?: boolean;
+    // (undocumented)
+    step: PlaybookStep;
+    // (undocumented)
+    variant?: 'full' | 'checklist';
+}
+
+// Warning: (ae-missing-release-tag) "PlaybookStepOrigin" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PlaybookStepOrigin = 'template' | 'kb' | 'ai';
+
+// Warning: (ae-missing-release-tag) "PlaybookStepSource" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PlaybookStepSource {
+    // (undocumented)
+    ref: string;
+    // (undocumented)
+    title: string;
+}
+
+// Warning: (ae-missing-release-tag) "PolicyCallout" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function PolicyCallout(input: PolicyCalloutProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "PolicyCalloutLevel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PolicyCalloutLevel = 'readback' | 'gap' | 'contradiction';
+
+// Warning: (ae-missing-release-tag) "PolicyCalloutProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PolicyCalloutProps {
+    // (undocumented)
+    actions?: ReadonlyArray<{
+        id: string;
+        label: string;
+        onClick: () => void;
+    }>;
+    // (undocumented)
+    body: string;
+    // (undocumented)
+    level: PolicyCalloutLevel;
+    // (undocumented)
+    title: string;
+}
+
+// Warning: (ae-missing-release-tag) "PolicySection" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function PolicySection(input: PolicySectionProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "PolicySectionProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PolicySectionProps {
+    // (undocumented)
+    children: ReactNode;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    number: number;
+    // (undocumented)
+    title: string;
+}
+
+// Warning: (ae-missing-release-tag) "Popover" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Popover: HostComponent<PopoverProps>;
+
+// Warning: (ae-missing-release-tag) "PopoverContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const PopoverContent: HostComponent<PopoverContentProps>;
+
+// Warning: (ae-missing-release-tag) "PopoverContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PopoverContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "PopoverProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PopoverProps = HostOpenProps;
+
+// Warning: (ae-missing-release-tag) "PopoverTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const PopoverTrigger: HostComponent<PopoverTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "PopoverTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PopoverTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "post" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const post: HttpPost;
+
+// Warning: (ae-missing-release-tag) "PostFormData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PostFormData = <T = unknown>(path: string, formData: FormData, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+// Warning: (ae-missing-release-tag) "postFormData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const postFormData: PostFormData;
+
+// Warning: (ae-missing-release-tag) "Progress" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Progress: HostComponent<ProgressProps>;
+
+// Warning: (ae-missing-release-tag) "ProgressProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ProgressProps = HTMLAttributes<HTMLDivElement> & {
+    value?: number;
+    indicatorClassName?: string;
+};
+
+// Warning: (ae-missing-release-tag) "PromptDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PromptDialog = (options?: PromptDialogInput) => Promise<string | null>;
+
+// Warning: (ae-missing-release-tag) "promptDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const promptDialog: PromptDialog;
+
+// Warning: (ae-missing-release-tag) "PromptDialogInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PromptDialogInput {
+    // (undocumented)
+    cancelLabel?: string;
+    // (undocumented)
+    confirmLabel?: string;
+    // (undocumented)
+    defaultValue?: string;
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    title?: string;
+}
 
 // Warning: (ae-missing-release-tag) "PublisherTrustError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -546,6 +3182,433 @@ export type PublisherTrustSnapshot = {
     keys: PublisherTrustKey[];
 };
 
+// Warning: (ae-missing-release-tag) "put" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const put: HttpPut;
+
+// Warning: (ae-missing-release-tag) "QueryParams" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type QueryParams = Record<string, QueryParamValue>;
+
+// Warning: (ae-missing-release-tag) "QueryParamValue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type QueryParamValue = string | number | boolean | null | undefined;
+
+// Warning: (ae-missing-release-tag) "QuestionnaireApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireApi {
+    // (undocumented)
+    addLibraryQuestionToPack(templateId: string, libraryQuestionId: string, sectionId?: string | null): Promise<QuestionnaireQuestion>;
+    // (undocumented)
+    approveResponse(responseId: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    attachDocument(responseId: string, documentId: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    completeResponse(responseId: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    createCampaign(input: {
+        template_id: string;
+        name: string;
+        assignee_email?: string | null;
+        due_at?: string | null;
+        subjects: Array<{
+            subject_type: string;
+            subject_id: string;
+        }>;
+    }): Promise<{
+        id: string;
+        subjects: Array<{
+            subject_id: string;
+            outcome: string;
+            message: string | null;
+        }>;
+    }>;
+    // (undocumented)
+    createQuestion(input: Record<string, unknown>): Promise<QuestionnaireQuestion>;
+    // (undocumented)
+    createSection(templateId: string, input: {
+        name: string;
+        description?: string | null;
+    }): Promise<QuestionnaireSection>;
+    // (undocumented)
+    createTag(domain: string, label: string): Promise<QuestionnaireTag>;
+    // (undocumented)
+    createTemplate(input: {
+        domain: string;
+        name: string;
+        description?: string | null;
+        kind?: string | null;
+    }): Promise<QuestionnaireTemplate>;
+    // (undocumented)
+    deleteQuestion(id: string): Promise<{
+        id: string;
+        deleted: boolean;
+    }>;
+    // (undocumented)
+    deleteSection(id: string): Promise<{
+        id: string;
+        deleted: boolean;
+    }>;
+    // (undocumented)
+    deleteTemplate(id: string): Promise<{
+        id: string;
+        deleted: boolean;
+    }>;
+    // (undocumented)
+    explainResponse(responseId: string): Promise<{
+        visibility: Array<{
+            question_id: string;
+            visible: boolean;
+            code: string;
+            source_question_id: string | null;
+        }>;
+        adapter: Array<{
+            code: string;
+            detail: string | null;
+        }>;
+    }>;
+    // (undocumented)
+    generateEvidence(responseId: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    getOpenResponse(domain: string, subject: QuestionnaireSubject, questionnaireId?: string | null): Promise<QuestionnaireResponse | null>;
+    // (undocumented)
+    getResponse(id: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    getTemplate(id: string): Promise<QuestionnaireTemplate>;
+    // (undocumented)
+    listDomains(): Promise<QuestionnaireDomain[]>;
+    // (undocumented)
+    listLibraryQuestions(domain: string): Promise<QuestionnaireQuestion[]>;
+    // (undocumented)
+    listPackQuestions(domain: string, templateId: string): Promise<QuestionnaireQuestion[]>;
+    // (undocumented)
+    listPartyFields(domain: string): Promise<Array<{
+        id: string;
+        label: string;
+    }>>;
+    // (undocumented)
+    listSections(templateId: string): Promise<QuestionnaireSection[]>;
+    // (undocumented)
+    listTags(domain: string): Promise<QuestionnaireTag[]>;
+    // (undocumented)
+    listTemplates(domain: string): Promise<QuestionnaireTemplate[]>;
+    // (undocumented)
+    openResponse(domain: string, subject: QuestionnaireSubject, questionnaireId?: string | null, options?: {
+        startReview?: boolean;
+    }): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    reopenResponse(responseId: string, reason: string): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    reorderQuestions(orderedIds: string[]): Promise<QuestionnaireQuestion[]>;
+    // (undocumented)
+    saveAnswer(responseId: string, questionId: string, input: {
+        value?: string | number | boolean | null;
+        selected_option_ids?: string[];
+        commit_state: 'draft' | 'committed';
+        evidence_note?: string | null;
+        evidence_document_id?: string | null;
+    }): Promise<QuestionnaireResponse>;
+    // (undocumented)
+    templateAnalytics(templateId: string): Promise<{
+        responses_by_status: Array<{
+            status: string;
+            count: number;
+        }>;
+        committed_by_question: Array<{
+            question_id: string;
+            bucket: string;
+            count: number;
+        }>;
+        drop_off: Array<{
+            question_id: string;
+            committed: number;
+            responses: number;
+        }>;
+    }>;
+    // (undocumented)
+    updateQuestion(id: string, input: Record<string, unknown>): Promise<QuestionnaireQuestion>;
+    // (undocumented)
+    updateSection(id: string, patch: {
+        name?: string;
+        description?: string | null;
+    }): Promise<QuestionnaireSection>;
+    // (undocumented)
+    updateTag(id: string, patch: {
+        label?: string;
+        is_active?: boolean;
+    }): Promise<QuestionnaireTag>;
+    // (undocumented)
+    updateTemplate(id: string, patch: {
+        name?: string;
+        description?: string | null;
+        kind?: string | null;
+        is_published?: boolean;
+        is_active?: boolean;
+        requires_completion_approval?: boolean;
+    }): Promise<QuestionnaireTemplate>;
+}
+
+// Warning: (ae-missing-release-tag) "questionnaireApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const questionnaireApi: QuestionnaireApi;
+
+// Warning: (ae-missing-release-tag) "QuestionnaireDomain" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireDomain {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    label?: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireQuestion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireQuestion {
+    // (undocumented)
+    id: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireResponse" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireResponse {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    status?: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireSection" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireSection {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    name?: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireSubject {
+    // (undocumented)
+    subject_id: string;
+    // (undocumented)
+    subject_type: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireTag" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireTag {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    is_active?: boolean;
+    // (undocumented)
+    label: string;
+}
+
+// Warning: (ae-missing-release-tag) "QuestionnaireTemplate" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface QuestionnaireTemplate {
+    // (undocumented)
+    domain?: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    name?: string;
+}
+
+// Warning: (ae-missing-release-tag) "RadioCardOption" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RadioCardOption<T extends string = string> {
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: T;
+}
+
+// Warning: (ae-missing-release-tag) "RadioCards" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function RadioCards<T extends string>(input: RadioCardsProps<T>): ReactNode;
+
+// Warning: (ae-missing-release-tag) "RadioCardsProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RadioCardsProps<T extends string = string> {
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    onChange: (next: T) => void;
+    // (undocumented)
+    options: readonly RadioCardOption<T>[];
+    // (undocumented)
+    value: T;
+}
+
+// Warning: (ae-missing-release-tag) "RadioGroup" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const RadioGroup: HostComponent<RadioGroupProps>;
+
+// Warning: (ae-missing-release-tag) "RadioGroupItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const RadioGroupItem: HostComponent<RadioGroupItemProps>;
+
+// Warning: (ae-missing-release-tag) "RadioGroupItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RadioGroupItemProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    value: string;
+};
+
+// Warning: (ae-missing-release-tag) "RadioGroupProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RadioGroupProps = HTMLAttributes<HTMLDivElement> & {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+};
+
+// Warning: (ae-missing-release-tag) "RadioPillOption" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RadioPillOption<T extends string = string> {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: T;
+}
+
+// Warning: (ae-missing-release-tag) "RadioPills" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function RadioPills<T extends string>(input: RadioPillsProps<T>): ReactNode;
+
+// Warning: (ae-missing-release-tag) "RadioPillsProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RadioPillsProps<T extends string = string> {
+    // (undocumented)
+    labelledBy?: string;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    onChange: (next: T) => void;
+    // (undocumented)
+    options: readonly RadioPillOption<T>[];
+    // (undocumented)
+    value: T;
+}
+
+// Warning: (ae-missing-release-tag) "RegisterAddonLocales" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterAddonLocales = (addonId: string, loaders: AddonLocaleLoaders) => Promise<void>;
+
+// Warning: (ae-missing-release-tag) "registerAddonLocales" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerAddonLocales: RegisterAddonLocales;
+
+// Warning: (ae-missing-release-tag) "RegisterCommunicationDiscussionAdapter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterCommunicationDiscussionAdapter = (ownerType: string, adapter: DiscussionApiClient) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerCommunicationDiscussionAdapter" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerCommunicationDiscussionAdapter: RegisterCommunicationDiscussionAdapter;
+
+// Warning: (ae-missing-release-tag) "RegisterEchoDiffRenderer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterEchoDiffRenderer = (resourceType: string, renderer: EchoDiffRenderer) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerEchoDiffRenderer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerEchoDiffRenderer: RegisterEchoDiffRenderer;
+
+// Warning: (ae-missing-release-tag) "RegisterHostContextNamespace" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterHostContextNamespace = (registration: HostContextNamespaceRegistration) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerHostContextNamespace" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerHostContextNamespace: RegisterHostContextNamespace;
+
+// Warning: (ae-missing-release-tag) "RegisterHostListApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterHostListApi = (api: HostListApi) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerHostListApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerHostListApi: RegisterHostListApi;
+
+// Warning: (ae-missing-release-tag) "RegisterPartyCollectionSource" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterPartyCollectionSource = (source: PartyCollectionSource) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerPartyCollectionSource" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerPartyCollectionSource: RegisterPartyCollectionSource;
+
+// Warning: (ae-missing-release-tag) "RegisterWorkspaceApp" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RegisterWorkspaceApp = (registration: WorkspaceAppRegistration) => () => void;
+
+// Warning: (ae-missing-release-tag) "registerWorkspaceApp" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const registerWorkspaceApp: RegisterWorkspaceApp;
+
+// Warning: (ae-missing-release-tag) "RequestOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RequestOptions {
+    // (undocumented)
+    headers?: Record<string, string>;
+    // (undocumented)
+    query?: QueryParams;
+    // (undocumented)
+    signal?: AbortSignal;
+}
+
+// Warning: (ae-missing-release-tag) "ResolveAmlDisplayScore" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ResolveAmlDisplayScore = (snapshotScore: number | null | undefined, localScore: number | null | undefined, factorCount?: number) => number;
+
+// Warning: (ae-missing-release-tag) "resolveAmlDisplayScore" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const resolveAmlDisplayScore: ResolveAmlDisplayScore;
+
 // Warning: (ae-missing-release-tag) "resolveManifestTrust" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -556,10 +3619,484 @@ bootstrapKeyHex: string | undefined,
 now?: Date
 ): ManifestTrustDecision;
 
+// Warning: (ae-missing-release-tag) "RiskApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskApi {
+    // (undocumented)
+    getFactorBreakdown(query: RiskSnapshotQuery): Promise<RiskFactorBreakdownResponse | null>;
+    // (undocumented)
+    getHistory(query: RiskSnapshotQuery & {
+        limit?: number;
+    }): Promise<RiskSnapshotDetail[]>;
+    // (undocumented)
+    getLandscape(query: RiskSnapshotQuery & {
+        asOf?: string;
+    }): Promise<LinkedRiskLandscapeResponse | null>;
+    // (undocumented)
+    getSnapshot(query: RiskSnapshotQuery): Promise<RiskSnapshotDetail | null>;
+    // (undocumented)
+    getSnapshotsBatch(query: {
+        subjectType: string;
+        subjectIds: string[];
+        domain?: string;
+        tenantId?: string;
+    }): Promise<RiskSnapshotDetail[]>;
+}
+
+// Warning: (ae-missing-release-tag) "riskApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const riskApi: RiskApi;
+
+// Warning: (ae-missing-release-tag) "RiskFactorBreakdownResponse" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskFactorBreakdownResponse {
+    // (undocumented)
+    domain: string;
+    // (undocumented)
+    factorBreakdown: FactorBreakdownItem[];
+    // (undocumented)
+    snapshotId: string;
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+    // (undocumented)
+    version: number;
+}
+
+// Warning: (ae-missing-release-tag) "RiskLandscapeQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskLandscapeQuery extends RiskSnapshotQuery {
+    // (undocumented)
+    asOf?: string;
+}
+
+// Warning: (ae-missing-release-tag) "RiskLevel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RiskLevel = 'low' | 'medium' | 'high' | 'critical' | 'sanctioned';
+
+// Warning: (ae-missing-release-tag) "RiskPlatformFlags" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskPlatformFlags {
+    // (undocumented)
+    case: boolean;
+    // (undocumented)
+    completeness: boolean;
+    // (undocumented)
+    entity: boolean;
+    // (undocumented)
+    graph: boolean;
+    // (undocumented)
+    investigation: boolean;
+    // (undocumented)
+    marketAbuse: boolean;
+    // (undocumented)
+    quality: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "RiskSnapshotCurrentDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskSnapshotCurrentDetail {
+    // (undocumented)
+    snapshot?: RiskSnapshotDetail | null;
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+}
+
+// Warning: (ae-missing-release-tag) "RiskSnapshotDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskSnapshotDetail {
+    // (undocumented)
+    composition: Record<string, unknown>;
+    // (undocumented)
+    domain: string;
+    // (undocumented)
+    effectiveAt: string;
+    // (undocumented)
+    factorBreakdown: FactorBreakdownItem[];
+    // (undocumented)
+    level: RiskLevel;
+    // (undocumented)
+    riskModelId: string;
+    // (undocumented)
+    score: number;
+    // (undocumented)
+    snapshotId: string;
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+    // (undocumented)
+    tenantId: string;
+    // (undocumented)
+    version: number;
+}
+
+// Warning: (ae-missing-release-tag) "RiskSnapshotQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RiskSnapshotQuery {
+    // (undocumented)
+    domain?: string;
+    // (undocumented)
+    subjectId: string;
+    // (undocumented)
+    subjectType: string;
+    // (undocumented)
+    tenantId?: string;
+}
+
+// Warning: (ae-missing-release-tag) "ScoreToPlatformLevel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ScoreToPlatformLevel = (score: number) => RiskLevel;
+
+// Warning: (ae-missing-release-tag) "scoreToPlatformLevel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const scoreToPlatformLevel: ScoreToPlatformLevel;
+
+// Warning: (ae-missing-release-tag) "ScrollArea" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const ScrollArea: HostComponent<ScrollAreaProps>;
+
+// Warning: (ae-missing-release-tag) "ScrollAreaProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ScrollAreaProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "ScrollBar" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const ScrollBar: HostComponent<ScrollBarProps>;
+
+// Warning: (ae-missing-release-tag) "ScrollBarProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ScrollBarProps = HTMLAttributes<HTMLDivElement> & {
+    orientation?: 'vertical' | 'horizontal';
+};
+
+// Warning: (ae-missing-release-tag) "SearchClearButton" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SearchClearButton: (input: SearchClearButtonProps) => ReactNode | null;
+
+// Warning: (ae-missing-release-tag) "SearchClearButtonProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SearchClearButtonProps {
+    // (undocumented)
+    ariaLabel?: string;
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    onClear: () => void;
+    // (undocumented)
+    visible: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "SearchInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SearchInput: HostComponent<SearchInputProps>;
+
+// Warning: (ae-missing-release-tag) "SearchInputProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SearchInputProps {
+    // (undocumented)
+    'aria-label'?: string;
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    clearAriaLabel?: string;
+    // (undocumented)
+    containerClassName?: string;
+    // (undocumented)
+    defaultValue?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    iconClassName?: string;
+    // (undocumented)
+    onChange?: (event: unknown) => void;
+    // (undocumented)
+    placeholder?: string;
+    // (undocumented)
+    showIcon?: boolean;
+    // (undocumented)
+    value?: string;
+}
+
+// Warning: (ae-missing-release-tag) "Select" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Select: HostComponent<SelectProps>;
+
+// Warning: (ae-missing-release-tag) "SelectContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SelectContent: HostComponent<SelectContentProps>;
+
+// Warning: (ae-missing-release-tag) "SelectContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SelectContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "SelectItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SelectItem: HostComponent<SelectItemProps>;
+
+// Warning: (ae-missing-release-tag) "SelectItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SelectItemProps = HTMLAttributes<HTMLDivElement> & {
+    value: string;
+    disabled?: boolean;
+};
+
+// Warning: (ae-missing-release-tag) "SelectProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SelectProps = HTMLAttributes<HTMLDivElement> & {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+};
+
+// Warning: (ae-missing-release-tag) "SelectTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SelectTrigger: HostComponent<SelectTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "SelectTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SelectTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "SelectValue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SelectValue: HostComponent<SelectValueProps>;
+
+// Warning: (ae-missing-release-tag) "SelectValueProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SelectValueProps = HTMLAttributes<HTMLSpanElement>;
+
+// Warning: (ae-missing-release-tag) "Separator" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Separator: HostComponent<SeparatorProps>;
+
+// Warning: (ae-missing-release-tag) "SeparatorProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SeparatorProps = HTMLAttributes<HTMLDivElement> & {
+    orientation?: 'horizontal' | 'vertical';
+};
+
+// Warning: (ae-missing-release-tag) "SettingRow" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function SettingRow(input: SettingRowProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "SettingRowProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SettingRowProps {
+    // (undocumented)
+    consequence?: string;
+    // (undocumented)
+    control: ReactNode;
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    htmlFor?: string;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    pill?: {
+        kind: StatePillKind;
+        label: string;
+    };
+    // (undocumented)
+    translate?: (key: string, values?: Record<string, string | number>) => string;
+}
+
+// Warning: (ae-missing-release-tag) "SettingsTabSlot" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SettingsTabSlot = (id: string) => string;
+
+// Warning: (ae-missing-release-tag) "settingsTabSlot" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const settingsTabSlot: SettingsTabSlot;
+
 // Warning: (ae-missing-release-tag) "sha256DigestHex" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export function sha256DigestHex(bytes: Uint8Array): string;
+
+// Warning: (ae-missing-release-tag) "ShadowMark" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function ShadowMark(input: ShadowMarkProps): ReactNode | null;
+
+// Warning: (ae-missing-release-tag) "ShadowMarkProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ShadowMarkProps {
+    // (undocumented)
+    children?: ReactNode;
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    title?: string;
+}
+
+// Warning: (ae-missing-release-tag) "Skeleton" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Skeleton: HostComponent<SkeletonProps>;
+
+// Warning: (ae-missing-release-tag) "SkeletonProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SkeletonProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "StartTrackingEcho" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StartTrackingEcho = (resourceType: string, resourceId: string | number, context?: Record<string, unknown>) => Promise<{
+    created: boolean;
+    baseline: Record<string, unknown>;
+}>;
+
+// Warning: (ae-missing-release-tag) "startTrackingEcho" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const startTrackingEcho: StartTrackingEcho;
+
+// Warning: (ae-missing-release-tag) "StatePill" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function StatePill(input: StatePillProps): ReactNode;
+
+// Warning: (ae-missing-release-tag) "StatePillKind" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StatePillKind = 'ok' | 'warn' | 'gap' | 'neutral' | string;
+
+// Warning: (ae-missing-release-tag) "StatePillProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface StatePillProps {
+    // (undocumented)
+    kind: StatePillKind;
+    // (undocumented)
+    label: string;
+}
+
+// Warning: (ae-missing-release-tag) "StepFlagState" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StepFlagState = Record<string, boolean>;
+
+// Warning: (ae-missing-release-tag) "StepStatus" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StepStatus = 'pending' | 'in_progress' | 'completed' | string;
+
+// Warning: (ae-missing-release-tag) "StepTextState" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StepTextState = Record<string, string>;
+
+// Warning: (ae-missing-release-tag) "StudioMode" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'dataBuilder' | 'pageForge';
+
+// Warning: (ae-missing-release-tag) "SUBJECT_TYPE_CAPABILITY_ID" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const SUBJECT_TYPE_CAPABILITY_ID: SubjectTypeCapabilityId;
+
+// Warning: (ae-missing-release-tag) "SubjectActor" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SubjectActor {
+    // (undocumented)
+    department_ids?: number[];
+    // (undocumented)
+    email?: string;
+    // (undocumented)
+    id?: string | number;
+    // (undocumented)
+    jurisdiction_codes?: string[];
+    // (undocumented)
+    permissions?: string[];
+}
+
+// Warning: (ae-missing-release-tag) "SubjectResolution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SubjectResolution {
+    // (undocumented)
+    exists: boolean;
+    // (undocumented)
+    href: string | null;
+    // (undocumented)
+    label: string;
+}
+
+// Warning: (ae-missing-release-tag) "SubjectTypeCapability" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SubjectTypeCapability {
+    // (undocumented)
+    canAccess: (key: string, user: SubjectActor, ref: string) => Promise<boolean>;
+    // (undocumented)
+    has: (key: string) => boolean;
+    // (undocumented)
+    register: (input: SubjectTypeRegistration) => () => void;
+    // (undocumented)
+    resolve: (key: string, ref: string) => Promise<SubjectResolution>;
+}
+
+// Warning: (ae-missing-release-tag) "SubjectTypeCapabilityId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SubjectTypeCapabilityId = 'investigations.subjectTypes';
+
+// Warning: (ae-missing-release-tag) "SubjectTypeRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface SubjectTypeRegistration {
+    // (undocumented)
+    canAccess: (user: SubjectActor, ref: string) => Promise<boolean>;
+    // (undocumented)
+    key: string;
+    // (undocumented)
+    resolve: (ref: string) => Promise<SubjectResolution>;
+}
 
 // Warning: (ae-missing-release-tag) "summarizeDeploymentEvidence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -567,6 +4104,507 @@ export function sha256DigestHex(bytes: Uint8Array): string;
 export function summarizeDeploymentEvidence(
 input: DeploymentEvidenceInput
 ): DeploymentEvidenceSummary;
+
+// Warning: (ae-missing-release-tag) "Switch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Switch: HostComponent<SwitchProps>;
+
+// Warning: (ae-missing-release-tag) "SwitchProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type SwitchProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+};
+
+// Warning: (ae-missing-release-tag) "Table" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Table: HostComponent<TableProps>;
+
+// Warning: (ae-missing-release-tag) "TableBody" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TableBody: HostComponent<TableBodyProps>;
+
+// Warning: (ae-missing-release-tag) "TableBodyProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableBodyProps = HTMLAttributes<HTMLTableSectionElement>;
+
+// Warning: (ae-missing-release-tag) "TableCell" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TableCell: HostComponent<TableCellProps>;
+
+// Warning: (ae-missing-release-tag) "TableCellProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableCellProps = TdHTMLAttributes<HTMLTableCellElement>;
+
+// Warning: (ae-missing-release-tag) "TableHead" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TableHead: HostComponent<TableHeadProps>;
+
+// Warning: (ae-missing-release-tag) "TableHeader" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TableHeader: HostComponent<TableHeaderProps>;
+
+// Warning: (ae-missing-release-tag) "TableHeaderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableHeaderProps = HTMLAttributes<HTMLTableSectionElement>;
+
+// Warning: (ae-missing-release-tag) "TableHeadProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableHeadProps = ThHTMLAttributes<HTMLTableCellElement>;
+
+// Warning: (ae-missing-release-tag) "TableProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableProps = TableHTMLAttributes<HTMLTableElement> & {
+    containerClassName?: string;
+};
+
+// Warning: (ae-missing-release-tag) "TableRow" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TableRow: HostComponent<TableRowProps>;
+
+// Warning: (ae-missing-release-tag) "TableRowProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TableRowProps = HTMLAttributes<HTMLTableRowElement>;
+
+// Warning: (ae-missing-release-tag) "Tabs" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Tabs: HostComponent<TabsProps>;
+
+// Warning: (ae-missing-release-tag) "TabsContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TabsContent: HostComponent<TabsContentProps>;
+
+// Warning: (ae-missing-release-tag) "TabsContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TabsContentProps = HTMLAttributes<HTMLDivElement> & {
+    value: string;
+};
+
+// Warning: (ae-missing-release-tag) "TabsList" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TabsList: HostComponent<TabsListProps>;
+
+// Warning: (ae-missing-release-tag) "TabsListProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TabsListProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "TabsProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TabsProps = HTMLAttributes<HTMLDivElement> & {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+};
+
+// Warning: (ae-missing-release-tag) "TabsTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TabsTrigger: HostComponent<TabsTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "TabsTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TabsTriggerProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    value: string;
+};
+
+// Warning: (ae-missing-release-tag) "Textarea" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Textarea: HostComponent<TextareaProps>;
+
+// Warning: (ae-missing-release-tag) "TextareaProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+// Warning: (ae-missing-release-tag) "Toast" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type Toast = (props: ToastInput) => ToastHandle;
+
+// Warning: (ae-missing-release-tag) "toast" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const toast: Toast;
+
+// Warning: (ae-missing-release-tag) "ToastHandle" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ToastHandle {
+    // (undocumented)
+    dismiss: () => void;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    update: (next: Partial<ToastInput>) => void;
+}
+
+// Warning: (ae-missing-release-tag) "ToastInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ToastInput {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    title?: string;
+    // (undocumented)
+    variant?: 'default' | 'destructive';
+}
+
+// Warning: (ae-missing-release-tag) "ToastState" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ToastState {
+    // (undocumented)
+    toasts: readonly ToastHandle[];
+}
+
+// Warning: (ae-missing-release-tag) "Tooltip" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const Tooltip: HostComponent<TooltipProps>;
+
+// Warning: (ae-missing-release-tag) "TooltipContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TooltipContent: HostComponent<TooltipContentProps>;
+
+// Warning: (ae-missing-release-tag) "TooltipContentProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TooltipContentProps = HTMLAttributes<HTMLDivElement>;
+
+// Warning: (ae-missing-release-tag) "TooltipProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TooltipProps = HTMLAttributes<HTMLDivElement> & {
+    delayDuration?: number;
+};
+
+// Warning: (ae-missing-release-tag) "TooltipProvider" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TooltipProvider: HostComponent<TooltipProviderProps>;
+
+// Warning: (ae-missing-release-tag) "TooltipProviderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TooltipProviderProps = HTMLAttributes<HTMLDivElement> & {
+    delayDuration?: number;
+    skipDelayDuration?: number;
+};
+
+// Warning: (ae-missing-release-tag) "TooltipTrigger" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const TooltipTrigger: HostComponent<TooltipTriggerProps>;
+
+// Warning: (ae-missing-release-tag) "TooltipTriggerProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TooltipTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Warning: (ae-missing-release-tag) "TranslationTree" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type TranslationTree = {
+    [key: string]: string | TranslationTree;
+};
+
+// Warning: (ae-missing-release-tag) "UnwrapEnvelopeData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UnwrapEnvelopeData = <T = unknown>(payload: unknown) => T | undefined;
+
+// Warning: (ae-missing-release-tag) "unwrapEnvelopeData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const unwrapEnvelopeData: UnwrapEnvelopeData;
+
+// Warning: (ae-missing-release-tag) "UseAddonTranslation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseAddonTranslation = (addonId: string) => AddonTranslationApi;
+
+// Warning: (ae-missing-release-tag) "useAddonTranslation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useAddonTranslation: UseAddonTranslation;
+
+// Warning: (ae-missing-release-tag) "UseApprovalInbox" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseApprovalInbox = () => ApprovalInbox;
+
+// Warning: (ae-missing-release-tag) "useApprovalInbox" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useApprovalInbox: UseApprovalInbox;
+
+// Warning: (ae-missing-release-tag) "UseApprovalStatusForSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseApprovalStatusForSubject = (subjectType: string, subjectId: string) => ApprovalStatusForSubject;
+
+// Warning: (ae-missing-release-tag) "useApprovalStatusForSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useApprovalStatusForSubject: UseApprovalStatusForSubject;
+
+// Warning: (ae-missing-release-tag) "UseConfirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseConfirm = () => ConfirmDialog;
+
+// Warning: (ae-missing-release-tag) "useConfirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useConfirm: UseConfirm;
+
+// Warning: (ae-missing-release-tag) "UseConfirmContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseConfirmContext = () => ConfirmDialog | null;
+
+// Warning: (ae-missing-release-tag) "useConfirmContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useConfirmContext: UseConfirmContext;
+
+// Warning: (ae-missing-release-tag) "UseEchoDiff" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseEchoDiff = (input?: UseEchoDiffOptions) => UseEchoDiffResult;
+
+// Warning: (ae-missing-release-tag) "useEchoDiff" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useEchoDiff: UseEchoDiff;
+
+// Warning: (ae-missing-release-tag) "UseEchoDiffOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseEchoDiffOptions {
+    // (undocumented)
+    resourceType?: string;
+}
+
+// Warning: (ae-missing-release-tag) "UseEchoDiffResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseEchoDiffResult {
+    // (undocumented)
+    closeModal: () => void;
+    // (undocumented)
+    diffData: EchoDiffPreview | null;
+    // (undocumented)
+    diffLoading: boolean;
+    // (undocumented)
+    openChangesSinceStart: (params: OpenEchoChangesSinceStartParams) => Promise<void>;
+    // (undocumented)
+    openChangesSinceStartForCaseLink: (caseLinkId: number | string) => Promise<void>;
+    // (undocumented)
+    openChangesSinceStartForEntity: (entityId: string | number) => Promise<void>;
+    // (undocumented)
+    setShowDiffModal: (open: boolean) => void;
+    // (undocumented)
+    showDiffModal: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "UseEmailSyncOnMount" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseEmailSyncOnMount = (ownerType: EmailOwnerType, ownerId: string | number | undefined, options?: {
+    enabled?: boolean;
+}) => void;
+
+// Warning: (ae-missing-release-tag) "useEmailSyncOnMount" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useEmailSyncOnMount: UseEmailSyncOnMount;
+
+// Warning: (ae-missing-release-tag) "UseEntityTemplates" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseEntityTemplates = (scope: string) => UseEntityTemplatesResult;
+
+// Warning: (ae-missing-release-tag) "useEntityTemplates" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useEntityTemplates: UseEntityTemplates;
+
+// Warning: (ae-missing-release-tag) "UseEntityTemplatesResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseEntityTemplatesResult {
+    // (undocumented)
+    error: Error | null;
+    // (undocumented)
+    isLoading: boolean;
+    // (undocumented)
+    templates: readonly Record<string, unknown>[];
+}
+
+// Warning: (ae-missing-release-tag) "UseEntityTypes" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseEntityTypes = (options?: EntityTypeOptions) => UseEntityTypesResult;
+
+// Warning: (ae-missing-release-tag) "useEntityTypes" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useEntityTypes: UseEntityTypes;
+
+// Warning: (ae-missing-release-tag) "UseEntityTypesResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseEntityTypesResult {
+    // (undocumented)
+    entityTypeMap: Record<string, unknown>;
+    // (undocumented)
+    entityTypes: readonly Record<string, unknown>[];
+    // (undocumented)
+    error: Error | null;
+    // (undocumented)
+    hasDynamicTypes: boolean;
+    // (undocumented)
+    isFetching: boolean;
+    // (undocumented)
+    isLoading: boolean;
+    // (undocumented)
+    refetch: () => Promise<unknown>;
+    // (undocumented)
+    selectOptions: readonly EntityTypeOption[];
+}
+
+// Warning: (ae-missing-release-tag) "UseLocale" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseLocale = () => string;
+
+// Warning: (ae-missing-release-tag) "useLocale" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useLocale: UseLocale;
+
+// Warning: (ae-missing-release-tag) "UseOwnerEmails" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseOwnerEmails = (ownerType: EmailOwnerType, ownerId: string | number | undefined, options?: EmailQueryOptions) => UseOwnerEmailsResult;
+
+// Warning: (ae-missing-release-tag) "useOwnerEmails" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useOwnerEmails: UseOwnerEmails;
+
+// Warning: (ae-missing-release-tag) "UseOwnerEmailsResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseOwnerEmailsResult {
+    // (undocumented)
+    emails: readonly Record<string, unknown>[];
+    // (undocumented)
+    error?: unknown;
+    // (undocumented)
+    isLoading: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "UseRiskLandscape" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseRiskLandscape = (query: RiskLandscapeQuery | null) => UseRiskLandscapeResult;
+
+// Warning: (ae-missing-release-tag) "useRiskLandscape" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useRiskLandscape: UseRiskLandscape;
+
+// Warning: (ae-missing-release-tag) "UseRiskLandscapeResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseRiskLandscapeResult {
+    // (undocumented)
+    error: string | null;
+    // (undocumented)
+    landscape: LinkedRiskLandscapeResponse | null;
+    // (undocumented)
+    loading: boolean;
+    // (undocumented)
+    refresh: () => Promise<void>;
+}
+
+// Warning: (ae-missing-release-tag) "UseRiskPlatformFlags" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseRiskPlatformFlags = () => RiskPlatformFlags;
+
+// Warning: (ae-missing-release-tag) "useRiskPlatformFlags" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useRiskPlatformFlags: UseRiskPlatformFlags;
+
+// Warning: (ae-missing-release-tag) "UseRiskSnapshot" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type UseRiskSnapshot = (query: RiskSnapshotQuery | null) => UseRiskSnapshotResult;
+
+// Warning: (ae-missing-release-tag) "useRiskSnapshot" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useRiskSnapshot: UseRiskSnapshot;
+
+// Warning: (ae-missing-release-tag) "UseRiskSnapshotResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseRiskSnapshotResult {
+    // (undocumented)
+    error: string | null;
+    // (undocumented)
+    history: RiskSnapshotDetail[];
+    // (undocumented)
+    loading: boolean;
+    // (undocumented)
+    refresh: () => Promise<void>;
+    // (undocumented)
+    snapshot: RiskSnapshotDetail | null;
+}
+
+// Warning: (ae-missing-release-tag) "UseToast" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface UseToast extends ToastState {
+    // (undocumented)
+    dismiss: (toastId?: string) => void;
+    // (undocumented)
+    toast: Toast;
+}
+
+// Warning: (ae-missing-release-tag) "useToast" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const useToast: () => UseToast;
 
 // Warning: (ae-missing-release-tag) "verifyEd25519SpkiHex" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -576,6 +4614,38 @@ messageUtf8: string,
 signatureHex: string,
 publicKeyDerHex: string
 ): boolean;
+
+// Warning: (ae-missing-release-tag) "WidgetStatus" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type WidgetStatus = 'functional' | 'beta' | 'placeholder';
+
+// Warning: (ae-missing-release-tag) "WorkspaceAppRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface WorkspaceAppRegistration {
+    // (undocumented)
+    appKey: string;
+    // (undocumented)
+    cards: Readonly<Record<string, ComponentType<WorkspaceCardProps>>>;
+}
+
+// Warning: (ae-missing-release-tag) "WorkspaceCardProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface WorkspaceCardProps {
+    // (undocumented)
+    appKey: string;
+    // (undocumented)
+    density: WorkspaceDensity;
+    // (undocumented)
+    onHide?: () => void;
+}
+
+// Warning: (ae-missing-release-tag) "WorkspaceDensity" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type WorkspaceDensity = 'comfortable' | 'compact';
 
 // Warning: (ae-missing-release-tag) "writeMandatoryContractEvidence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

@@ -32,6 +32,22 @@ fs.copyFileSync(
 );
 
 compile('tsconfig.mcp.json');
+compile('tsconfig.host.json');
+const hostDist = path.join(pkgRoot, 'dist/host');
+fs.copyFileSync(
+  path.join(pkgRoot, 'src/host/runtimeModules.d.ts'),
+  path.join(hostDist, 'runtimeModules.d.ts')
+);
+const hostIndex = path.join(hostDist, 'index.d.ts');
+const hostIndexText = fs.readFileSync(hostIndex, 'utf8');
+const hostReference = '/// <reference path="./runtimeModules.d.ts" />\n';
+if (!hostIndexText.includes('runtimeModules.d.ts')) {
+  fs.writeFileSync(hostIndex, hostReference + hostIndexText);
+}
+fs.writeFileSync(
+  path.join(hostDist, 'index.js'),
+  '/** Types only. The running host serves this module. */\nexport {};\n'
+);
 const contractDist = path.join(pkgRoot, 'dist/mandatory-contract');
 fs.mkdirSync(contractDist, { recursive: true });
 fs.copyFileSync(
@@ -48,5 +64,5 @@ fs.copyFileSync(
 );
 fs.writeFileSync(
   path.join(pkgRoot, 'dist/public-api.d.ts'),
-  "export * from './protocol/index.js';\nexport * from './mcp/index.js';\nexport * from './mandatory-contract/mandatoryContract.mjs';\n"
+  "export * from './protocol/index.js';\nexport * from './mcp/index.js';\nexport * from './mandatory-contract/mandatoryContract.mjs';\nexport * from './host/index.js';\n"
 );

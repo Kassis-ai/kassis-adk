@@ -2,7 +2,7 @@
   "name": "@kassis/addon-api",
   "version": "0.2.0",
   "type": "module",
-  "description": "Addon contract: protocol (canonical JSON, content hash, signatures, publisher trust) and the MCP tool contract. Ships the verification public key and the publisher trust seed.",
+  "description": "Addon contract: protocol, the MCP tool contract, and the host interfaces addon frontends compile against. Ships the verification public key and the publisher trust seed.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -30,9 +30,21 @@
       "types": "./src/mandatory-contract/mandatoryContract.d.mts",
       "default": "./src/mandatory-contract/mandatoryContract.mjs"
     },
+    "./host": {
+      "types": "./src/host/index.ts",
+      "default": "./src/host/index.ts"
+    },
     "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
     "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
     "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "files": [
     "LICENSE",
@@ -73,6 +85,11 @@
         "types": "./dist/mandatory-contract/mandatoryContract.d.mts",
         "import": "./dist/mandatory-contract/mandatoryContract.mjs",
         "default": "./dist/mandatory-contract/mandatoryContract.mjs"
+      },
+      "./host": {
+        "types": "./dist/host/index.d.ts",
+        "import": "./dist/host/index.js",
+        "default": "./dist/host/index.js"
       },
       "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
       "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
