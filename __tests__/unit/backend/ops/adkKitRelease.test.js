@@ -176,6 +176,29 @@ describe('ADK kit release workflow', () => {
     expect(versionStep.with.commit).toBeUndefined();
   });
 
+  it('runs kit unit tests on the unpinned tree before pin or sign', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    for (const job of ['publish', 'next']) {
+      const script = runs(job).join('\n');
+      const testAt = script.indexOf('adk-kit-release.mjs test');
+      if (testAt < 0) {
+        expect(job).toBe('next');
+        continue;
+      }
+      const pinAt = script.indexOf('pinTemplateKitVersion.mjs');
+      const signAt = script.indexOf('signCodingProfiles.mjs');
+      const labAt = script.indexOf('signLabFixture.mjs');
+      expect(script.indexOf('adk-kit-release.mjs build')).toBeLessThan(testAt);
+      expect(testAt).toBeLessThan(pinAt);
+      expect(testAt).toBeLessThan(signAt);
+      expect(testAt).toBeLessThan(labAt);
+      expect(script.lastIndexOf('adk-kit-release.mjs build')).toBeGreaterThan(labAt);
+      const snapshotAt = script.indexOf('snapshotNext.mjs');
+      if (snapshotAt >= 0) expect(testAt).toBeLessThan(snapshotAt);
+    }
+  });
+
   it('pins the addon template after the snapshot and before publish or build', () => {
     const runs = (job) =>
       (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
@@ -184,7 +207,7 @@ describe('ADK kit release workflow', () => {
     expect(next.indexOf('snapshotNext.mjs')).toBeLessThan(next.indexOf('pinTemplateKitVersion.mjs'));
     expect(next.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
     expect(publish.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(
-      publish.indexOf('adk-kit-release.mjs build')
+      publish.lastIndexOf('adk-kit-release.mjs build')
     );
   });
 
@@ -194,14 +217,16 @@ describe('ADK kit release workflow', () => {
     const next = runs('next').join('\n');
     const publish = runs('publish').join('\n');
     expect(next.indexOf('signCodingProfiles.mjs')).toBeGreaterThan(next.indexOf('pinTemplateKitVersion.mjs'));
-    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('adk-kit-release.mjs build'));
-    expect(next.indexOf('signLabFixture.mjs')).toBeLessThan(next.indexOf('adk-kit-release.mjs build'));
-    expect(next.indexOf('adk-kit-release.mjs build')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.lastIndexOf('adk-kit-release.mjs build'));
+    expect(next.indexOf('signLabFixture.mjs')).toBeLessThan(next.lastIndexOf('adk-kit-release.mjs build'));
+    expect(next.lastIndexOf('adk-kit-release.mjs build')).toBeLessThan(next.indexOf('publish-packages.mjs'));
     expect(publish.indexOf('signCodingProfiles.mjs')).toBeLessThan(
-      publish.indexOf('adk-kit-release.mjs build')
+      publish.lastIndexOf('adk-kit-release.mjs build')
     );
-    expect(publish.indexOf('signLabFixture.mjs')).toBeLessThan(publish.indexOf('adk-kit-release.mjs build'));
-    expect(publish.indexOf('adk-kit-release.mjs build')).toBeLessThan(
+    expect(publish.indexOf('signLabFixture.mjs')).toBeLessThan(
+      publish.lastIndexOf('adk-kit-release.mjs build')
+    );
+    expect(publish.lastIndexOf('adk-kit-release.mjs build')).toBeLessThan(
       publish.indexOf('checkPublishPacks.mjs')
     );
     expect(text).toContain('secrets.KIT_PUBLISHER_PRIVATE_KEY');
