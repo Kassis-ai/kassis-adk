@@ -16,6 +16,9 @@
   },
   "main": "./src/index.mjs",
   "types": "./index.d.ts",
+  "bin": {
+    "kassis-host-conformance": "./src/conformance/cli.mjs"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -36,6 +39,9 @@
     "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
+    "bin": {
+      "kassis-host-conformance": "./dist/conformance/cli.mjs"
+    },
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

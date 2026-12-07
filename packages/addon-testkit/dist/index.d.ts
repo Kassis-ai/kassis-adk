@@ -13,3 +13,4 @@ export type CertifyReport = {
  */
 export declare function assertEvidencePack(dir: string): CertifyReport;
 export { createTestContext } from './createTestContext.mjs';
+export { runHostConformance } from './conformance/runHostConformance.mjs';

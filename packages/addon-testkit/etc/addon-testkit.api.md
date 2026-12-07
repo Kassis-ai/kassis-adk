@@ -126,6 +126,28 @@ export interface Disposable {
     dispose(): Promise<void>;
 }
 
+// Warning: (ae-missing-release-tag) "HostConformanceCase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostConformanceCase {
+    // (undocumented)
+    readonly detail: string;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly status: 'ok' | 'fail';
+}
+
+// Warning: (ae-missing-release-tag) "HostConformanceReport" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface HostConformanceReport {
+    // (undocumented)
+    readonly cases: readonly HostConformanceCase[];
+    // (undocumented)
+    readonly ok: boolean;
+}
+
 // Warning: (ae-missing-release-tag) "HttpFetchResponse" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -401,6 +423,14 @@ export interface RecordedSettingsCall {
     // (undocumented)
     readonly op: 'get' | 'search';
 }
+
+// Warning: (ae-missing-release-tag) "runHostConformance" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function runHostConformance(options: {
+    readonly baseUrl: string;
+    readonly token: string;
+}): Promise<HostConformanceReport>;
 
 // Warning: (ae-missing-release-tag) "TestAddonContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

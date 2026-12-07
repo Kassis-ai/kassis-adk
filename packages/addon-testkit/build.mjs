@@ -29,3 +29,10 @@ function move(fromName, toName) {
 
 move('index.mjs', 'index.js');
 move('index.d.mts', 'index.d.ts');
+
+const fixtureSrc = path.resolve(pkgRoot, '../../__tests__/fixtures/acme-swift-approval');
+const fixtureDest = path.join(dist, 'fixtures', 'acme-swift-approval');
+fs.rmSync(fixtureDest, { recursive: true, force: true });
+if (fs.existsSync(path.join(fixtureSrc, 'package.json'))) {
+  fs.cpSync(fixtureSrc, fixtureDest, { recursive: true });
+}
