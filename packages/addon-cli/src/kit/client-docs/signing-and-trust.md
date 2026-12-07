@@ -31,6 +31,8 @@ Addon load, deploy verification, and the MCP contribution loader call the same t
 
 Signing npm kit tarballs is documented in [Maintainers](./maintainers.md). The kit release signs those tarballs, the checksum file, and the air-gap zip with the release key. The public key in that zip is the release key. It is not an addon publisher key, and this change does not replace it.
 
+The same release signs the `addon-coding-agent` profile with the kit publisher key and ships that signature in `@kassis/addon-api`. That key is not the release key. Until the new publisher key exists, the release stops and does not invent a signature.
+
 ## Content hash and runtime UI
 
 `contentHash` covers the addon files in the kit content-hash scope. `frontend/dist/**` is outside that hash. A client publisher (not first-party: `kassis`, `kassis-corp`, or empty) with a `ui` block also signs `uiContentHash` over `frontend/dist/**`. The host refuses the package when that field is missing or no longer matches, and does not serve the UI. First-party addons build that folder in the server image after the manifest is signed, so they do not carry `uiContentHash`. `frontend/src/**`, `frontend/node_modules/**`, `.kassis/**`, `.cursor/**`, `.claude/**`, `.github/**`, `evidence/**` and `test/**` are outside the hash too. A scope change changes every hash. Re-sign with `npm run sign:addons`.
@@ -45,6 +47,7 @@ The runtime UI catalog entry carries `contentHash`. The loader appends it as a q
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The kit release signs the `addon-coding-agent` profile with the kit publisher key. That key is not the release key. |
 | 2026-12-07 | The publisher trust seed ships in `@kassis/addon-api`. The host reads that package. The old host seed file is gone.                                                                                                                                                                                                                 |
 | 2026-12-07 | Kit release signatures stay on the existing release public key. Addon publisher keys on this page are unchanged.                                                                                                                                                                                                                    |
 | 2026-11-19 | Content-hash scope is the kit scope. The file path lives on [Maintainers](./maintainers.md).                                                                                                                                                                                                                                         |

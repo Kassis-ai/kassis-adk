@@ -93,6 +93,11 @@ jobs:
       - name: Pin the addon template to this snapshot
         run: node tools/release/pinTemplateKitVersion.mjs
 
+      - name: Sign coding profiles with the kit publisher key
+        env:
+          KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
+        run: node tools/release/signCodingProfiles.mjs
+
       - name: Publish the snapshot on the next dist-tag
         env:
           ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
@@ -149,6 +154,11 @@ jobs:
 
       - name: Pin the addon template to the published version
         run: node tools/release/pinTemplateKitVersion.mjs
+
+      - name: Sign coding profiles with the kit publisher key
+        env:
+          KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
+        run: node tools/release/signCodingProfiles.mjs
 
       - name: Build kit packages
         run: node tools/release/adk-kit-release.mjs build

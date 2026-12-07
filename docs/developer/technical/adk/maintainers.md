@@ -71,6 +71,7 @@ Repository secrets, set in GitHub and not committed:
 | --- | --- |
 | `COSIGN_PRIVATE_KEY` | Same key as the [client release pipeline](../deployment/release-pipeline.md). The workflow reads it only as an environment variable for `cosign sign-blob`. |
 | `COSIGN_PASSWORD` | Password for that key. |
+| `KIT_PUBLISHER_PRIVATE_KEY` | PKCS8 DER hex of the kit publisher key (P28). Not the cosign key. The release signs coding profiles with it and stops when it is unset. |
 
 `deploy/release/cosign.pub` is the matching public key. This release does not replace that file. On npmjs.com, link Trusted Publishing for each package in the fixed group to this repository and the workflow file `release.yml`. Create the `npm-publish` environment with a required reviewer before merging the first Version Packages pull request. A local dry run is `npm run publish:packages:dry`. Do not publish from a workstation with a copied token in the repo.
 
@@ -102,11 +103,14 @@ The override lowers Postgres memory, gives schema init a longer health start per
 
 The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (version 2). Version 1 stays at `packages/addon-api/profiles/addon-coding-agent.v1.json`. The version 3 draft is `packages/addon-api/profiles/addon-coding-agent.v3.draft.json`. `packages/adk-core/profiles` is a link to that directory. The CLI build copies the files into `dist`, and prepack copies them beside `lib/`. Do not add a second copy under `tools/adk`. Do not hand-edit a signed JSON file.
 
+`node tools/release/signCodingProfiles.mjs` reads `KIT_PUBLISHER_PRIVATE_KEY`, signs the version 3 draft, and writes `addon-coding-agent.v3.json` and the default `addon-coding-agent.json` only after the signature verifies against `packages/addon-api/keys/addon_verification_public.key`. The draft file stays unsigned. The release workflow runs this before the CLI build and before the `next` publish, so the packed tarball carries the signed profile. It does not create a key. **Needs Joe: P28** — mint the kit publisher key, set that secret, and confirm the committed public key is its pair. Until then the step fails and writes nothing. Kassis `tools/signing/sign-coding-profile.mjs` must stop signing into a sibling kit checkout.
+
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-07 | Publisher trust ships in `@kassis/addon-api`. The API report gate is `tools/ci/check-kit-api-reports.mjs`. `release.yml` publishes `latest` from a Version Packages merge and a `next` snapshot on every main push. |
+| 2026-12-07 | The release signs coding profiles with `KIT_PUBLISHER_PRIVATE_KEY` before pack. Needs Joe: P28 for that key. `deploy/release/cosign.pub` is unchanged. |
 | 2026-12-07 | `.github/workflows/release.yml` publishes the fixed group after a Version Packages merge. Trusted Publishing replaces the staged token. Cosign still reads `COSIGN_PRIVATE_KEY`. `deploy/release/cosign.pub` is unchanged. The addon verification public key is read from `packages/addon-api/keys`. |
 | 2026-11-19 | The extraction manifest check skips `packages/addon-cli/lib`. A local `npm pack` of the CLI no longer fails the gate on reads the source files already list. |
 | 2026-11-19 | Prepack and the air-gap bundle read the public key from `packages/adk-core/keys`. CI fails if those bytes differ from `server/keys`. The extraction manifest lists the checkout files the kit still opens, including `publisher-trust.json` and `templates/kassis-addon`. |

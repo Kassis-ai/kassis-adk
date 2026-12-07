@@ -175,4 +175,18 @@ describe('ADK kit release workflow', () => {
       publish.indexOf('adk-kit-release.mjs build')
     );
   });
+
+  it('signs coding profiles with the kit publisher secret before pack', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeGreaterThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('signCodingProfiles.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+    expect(text).toContain('secrets.KIT_PUBLISHER_PRIVATE_KEY');
+    expect(text).not.toMatch(/BEGIN (PRIVATE|OPENSSH)/);
+  });
 });
