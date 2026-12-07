@@ -1,7 +1,7 @@
 /**
  * Publisher trust evaluation shared by the host and the kit.
- * The seeded publisher-trust.json stays with the host. Callers pass its path
- * with configurePublisherTrustSeed before loading a policy.
+ * The seed ships in @kassis/addon-api (trust/publisher-trust.json). Callers
+ * pass that path to configurePublisherTrustSeed before loading a policy.
  */
 export {
   PublisherTrustError,

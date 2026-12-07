@@ -20,12 +20,28 @@ function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-function loadIndex() {
+function loadIndexFile() {
   const parsed = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
   if (!parsed || !Array.isArray(parsed.documents)) {
     throw new Error(`Invalid docs index: ${INDEX_PATH}`);
   }
-  return parsed.documents;
+  return parsed;
+}
+
+function loadIndex() {
+  return loadIndexFile().documents;
+}
+
+/** Copy each source page into the search_docs excerpt. */
+function writeIndexExcerpts() {
+  const parsed = loadIndexFile();
+  for (const document of parsed.documents) {
+    if (!document || document.path.endsWith(`/${MAINTAINERS}`)) continue;
+    const sourcePath = sourceFile(document);
+    if (!fs.existsSync(sourcePath)) continue;
+    document.text = fs.readFileSync(sourcePath, 'utf8');
+  }
+  fs.writeFileSync(INDEX_PATH, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
 /**
@@ -79,6 +95,7 @@ function sync() {
       fs.writeFileSync(destPath, sourceText);
     }
   }
+  if (!checkOnly) writeIndexExcerpts();
 
   if (fs.existsSync(MIRROR_DIR)) {
     for (const name of fs.readdirSync(MIRROR_DIR)) {

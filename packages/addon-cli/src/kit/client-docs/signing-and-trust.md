@@ -7,7 +7,7 @@
 
 ## Publisher keys
 
-The instance trust store is the database (`platform_addon_publishers` and `platform_addon_publisher_keys`), merged with `server/core/addon-platform/trust/publisher-trust.json`. That file seeds publisher `kassis` so boot and unit tests can verify first-party addons before the database is up.
+The instance trust store is the database (`platform_addon_publishers` and `platform_addon_publisher_keys`), merged with the publisher trust seed shipped in `@kassis/addon-api` (`@kassis/addon-api/trust/publisher-trust.json`). That file seeds publisher `kassis` so boot and unit tests can verify first-party addons before the database is up. The host reads it from the installed package. There is no separate host copy of the seed.
 
 `KASSIS_PUBLISHER_TRUST_FILE`, when set, is a read-only JSON file in the same shape: `publishers` and `keys`, with key status `pending`, `current`, `previous`, or `revoked`. It is merged with the seeded file and the database. A `revoked` key in any source is revoked. A `suspended` publisher in any source is suspended.
 
@@ -45,6 +45,7 @@ The runtime UI catalog entry carries `contentHash`. The loader appends it as a q
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The publisher trust seed ships in `@kassis/addon-api`. The host reads that package. The old host seed file is gone.                                                                                                                                                                                                                 |
 | 2026-12-07 | Kit release signatures stay on the existing release public key. Addon publisher keys on this page are unchanged.                                                                                                                                                                                                                    |
 | 2026-11-19 | Content-hash scope is the kit scope. The file path lives on [Maintainers](./maintainers.md).                                                                                                                                                                                                                                         |
 | 2026-11-19 | Client docs use `kassis-addon sbom`; kit tarball signing moved to [Maintainers](./maintainers.md).                                                                                                                                                                                                                                    |
