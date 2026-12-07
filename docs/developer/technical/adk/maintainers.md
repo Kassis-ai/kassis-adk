@@ -44,7 +44,7 @@ node tools/adk/package-sbom.mjs
 node tools/adk/airgap-bundle.mjs --out=./airgap
 ```
 
-The bundle contains the SDK, the testkit, the template, the public verification key, `sbom.json`, the six public package tarballs, `packages/adk-core` sources, the CLI entry `tools/adk/kassis-addon.mjs`, and `checksums.txt`. It refuses to include the private signing key. `tools/adk/kassis-addon.mjs` is a wrapper. The command script and the engine modules live in `packages/adk-core`. `tools/adk` keeps that wrapper, the MCP wrapper, API surface, the air-gap bundle, package SBOM, client-doc sync, and tarball signing. Coding profiles live only in `packages/adk-core/profiles`.
+The bundle contains the template, the public verification key, `sbom.json`, tarballs for `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, `packages/adk-core` sources, the CLI entry `tools/adk/kassis-addon.mjs`, and `checksums.txt`. It refuses to include the private signing key. `tools/adk/kassis-addon.mjs` is a wrapper. The command script and the engine modules live in `packages/addon-cli`. `tools/adk` keeps that wrapper, the MCP wrapper, API surface, the air-gap bundle, package SBOM, client-doc sync, and tarball signing. Coding profiles live only in `packages/addon-api/profiles`.
 
 ## Clean-room verification
 
@@ -53,7 +53,7 @@ node scripts/adk-clean-room.mjs
 node scripts/adk-clean-room.mjs --airgap --bundle=./airgap
 ```
 
-The script builds the six dist packages, packs them, and installs those tarballs in an empty folder with `npm install --no-package-lock`. It then runs `kassis-addon init`, scaffolds every scaffold kind including tier 2 `capability`, reinstalls dependencies (including a packed `@kassis/mcp-contract` tarball), then `build`, `test`, `check`, `conformance`, and `package` on a tier 2 rung 3 addon with `signature` and `contentHash`. `@kassis/adk-core` is versioned with the kit and is not packed. The script does not deploy to an instance and does not approve a request.
+The script packs the four kit tarballs and still packs `@kassis/mcp-contract` beside them, then installs those tarballs in an empty folder with `npm install --no-package-lock`. It then runs `kassis-addon init`, scaffolds every scaffold kind including tier 2 `capability`, reinstalls dependencies, then `build`, `test`, `check`, `conformance`, and `package` on a tier 2 rung 3 addon with `signature` and `contentHash`. A new scaffold depends on `@kassis/addon-api`, which is one of the four. The script does not deploy to an instance and does not approve a request.
 
 `--airgap` runs only when the bundle directory is already populated. It checks `checksums.txt`, installs with `file:` tarballs from the bundle, and refuses the npm registry.
 

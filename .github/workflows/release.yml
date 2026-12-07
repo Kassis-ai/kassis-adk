@@ -90,6 +90,9 @@ jobs:
       - name: Snapshot the fixed group
         run: node tools/release/snapshotNext.mjs
 
+      - name: Pin the addon template to this snapshot
+        run: node tools/release/pinTemplateKitVersion.mjs
+
       - name: Publish the snapshot on the next dist-tag
         env:
           ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
@@ -143,6 +146,9 @@ jobs:
           set -euo pipefail
           version="$(node tools/release/adk-kit-release.mjs group-version)"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Pin the addon template to the published version
+        run: node tools/release/pinTemplateKitVersion.mjs
 
       - name: Build kit packages
         run: node tools/release/adk-kit-release.mjs build

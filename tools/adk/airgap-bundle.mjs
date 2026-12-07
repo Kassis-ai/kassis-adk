@@ -1,14 +1,14 @@
 /**
- * Air-gap bundle: SDK, testkit, template, public verification key, SBOM,
- * the six dist package tarballs, adk-core sources, the CLI entry
- * tools/adk/kassis-addon.mjs, and checksums.txt.
- * adk-core is in the kit version group. npm pack ships dist.
+ * Air-gap bundle: the four kit packages, the template, the public verification
+ * key, SBOM, adk-core sources, the CLI entry tools/adk/kassis-addon.mjs, and
+ * checksums.txt. The packed tarballs are @kassis/addon-api, addon-sdk,
+ * addon-cli, and addon-testkit. npm pack ships dist.
  * This bundle still copies sources so the CLI entry can run without a build.
  * There is no separate CLI binary. The private signing key is not included.
  *
  *   node tools/adk/airgap-bundle.mjs --out=<dir>
  *
- * That command builds and packs the six public packages (network is allowed)
+ * That command builds and packs the four kit packages (network is allowed)
  * and fills npm-cache so a later offline install can refuse the registry.
  * Passing tarballs to writeAirgapBundle skips that build.
  */
@@ -33,23 +33,14 @@ const COPY_ROOTS = [
   'templates/kassis-addon',
 ];
 
-const PUBLIC_PACKAGE_DIRS = [
-  'addon-sdk',
-  'addon-testkit',
-  'addon-ui',
-  'host-sdk',
-  'agent-kit',
-  'addon-cli',
-];
+const PUBLIC_PACKAGE_DIRS = ['addon-api', 'addon-sdk', 'addon-cli', 'addon-testkit'];
 
 /** @type {readonly string[]} */
 export const PUBLIC_PACKAGE_NAMES = [
+  '@kassis/addon-api',
   '@kassis/addon-sdk',
-  '@kassis/addon-testkit',
-  '@kassis/addon-ui',
-  '@kassis/host-sdk',
-  '@kassis/agent-kit',
   '@kassis/addon-cli',
+  '@kassis/addon-testkit',
 ];
 
 /** Names an offline addon build installs from the bundle, in addition to the six. */
@@ -194,7 +185,7 @@ function packageNameFromSpec(spec) {
 }
 
 /**
- * Build and npm pack the six dist packages. adk-core is not packed here.
+ * Build and npm pack the four kit packages. Deprecated re-exports are not packed here.
  * @param {string} root
  * @param {string} destination
  * @returns {PackedTarball[]}
@@ -507,7 +498,7 @@ function readPackIndex(bundleDir) {
 }
 
 /**
- * Require a bundle that already contains the six tarballs, adk-core, the CLI, checksums, and the offline cache.
+ * Require a bundle that already contains the four kit tarballs, the CLI, checksums, and the offline cache.
  * @param {string} bundleDir
  * @returns {Record<string, string>}
  */

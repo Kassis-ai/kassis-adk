@@ -15,7 +15,7 @@ import { initSync, parse } from 'es-module-lexer';
 initSync();
 
 const ALLOWED_PACKAGES = new Set([
-  '@kassis/addon-sdk',
+  '@kassis/addon-api', '@kassis/addon-sdk', '@kassis/addon-cli', '@kassis/addon-testkit',
   '@kassis/host-sdk',
   '@kassis/addon-ui',
   '@kassis/agent-kit',

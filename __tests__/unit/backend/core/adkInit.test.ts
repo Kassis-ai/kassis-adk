@@ -57,7 +57,15 @@ describe('kassis-addon init', () => {
       expect(pkg.scripts['build:server']).toContain('--only=server');
       expect(pkg.scripts['build:ui']).toContain('--only=ui');
       expect(pkg.scripts.test).toContain('test/server.test.ts');
+      expect(pkg.dependencies['@kassis/addon-api']).toMatch(/^file:/);
       expect(pkg.dependencies['@kassis/addon-sdk']).toMatch(/^file:/);
+      expect(pkg.dependencies['@kassis/mcp-contract']).toBeUndefined();
+      const template = fs.readFileSync(
+        path.join(repo, 'templates/kassis-addon/package.json'),
+        'utf8'
+      );
+      expect(template).toContain('__KIT_VERSION__');
+      expect(template).not.toMatch(/"@kassis\/addon-sdk": "\^[0-9]/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -13,7 +13,7 @@ Every top-level `AddonContext` member has an in-memory fake: `config`, `routes` 
 
 JavaScript is read with `es-module-lexer` (static `import`, dynamic `import()`, and `export ... from`). `require()` is not an ECMAScript import, so the TypeScript scanner records it. `.ts` files use that scanner for every form.
 
-An import is allowed when the specifier is a relative path that stays inside the addon folder, one of `@kassis/addon-sdk`, `@kassis/host-sdk`, `@kassis/addon-ui`, or `@kassis/agent-kit`, a package named in `dependencies`, `optionalDependencies`, or `peerDependencies`, or a Node built-in in server code. Server code is every checked file except `src/ui/` and `frontend/`. Anything else fails with a KADK-2xx code, the file, and the line: KADK-201 for the host alias `@/`, KADK-202 for Kassis core (`server/`), KADK-203 for the core capability registry, KADK-204 for a relative path outside the package, and KADK-205 for an undeclared package or a Node built-in in UI code.
+An import is allowed when the specifier is a relative path that stays inside the addon folder, one of `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, `@kassis/addon-testkit`, `@kassis/host-sdk`, `@kassis/addon-ui`, or `@kassis/agent-kit`, a package named in `dependencies`, `optionalDependencies`, or `peerDependencies`, or a Node built-in in server code. The first four are the kit. `@kassis/host-sdk` and `@kassis/addon-ui` are the host runtime. Server code is every checked file except `src/ui/` and `frontend/`. Anything else fails with a KADK-2xx code, the file, and the line: KADK-201 for the host alias `@/`, KADK-202 for Kassis core (`server/`), KADK-203 for the core capability registry, KADK-204 for a relative path outside the package, and KADK-205 for an undeclared package or a Node built-in in UI code.
 
 `conformance` runs that check on `src/`, `frontend/`, and, when the files exist, `dist/server/index.js` and `frontend/dist/index.js`. A migration that goes up still needs a down script.
 
@@ -55,6 +55,7 @@ The tier 2 route bridge forwards the method, path, query, JSON body, and the cal
 
 | Date       | Change                                                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The import check allows `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, plus the host runtime names `@kassis/host-sdk` and `@kassis/addon-ui`. |
 | 2026-11-19 | Reference-addon and live-lab detail moved to [Maintainers](./maintainers.md). Pack uses `npx kassis-addon`.                                                                                                      |
 | 2026-11-16 | Live lab hot-toggle runs under a core request loop. The acme key is trusted only through the lab trust file. |
 | 2026-11-16 | Reference addon `acme-swift-approval` is certified twice in repository CI. Live deploy stays outside that script. |

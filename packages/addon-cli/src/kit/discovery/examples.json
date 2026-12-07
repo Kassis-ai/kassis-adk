@@ -42,7 +42,7 @@
       "kind": "mcp-tool",
       "title": "Contribute an MCP tool",
       "summary": "defineMcpTool under src/mcp/tools with contributions.mcp in the manifest.",
-      "snippet": "import { defineMcpTool } from '@kassis/mcp-contract';\nexport const ping = defineMcpTool({ name: 'acme-widget.ping', /* ... */ });"
+      "snippet": "import { defineMcpTool } from '@kassis/addon-api/mcp';\nexport const ping = defineMcpTool({ name: 'acme-widget.ping', /* ... */ });"
     },
     {
       "id": "facade-audit",

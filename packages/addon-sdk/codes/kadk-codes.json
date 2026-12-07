@@ -1078,7 +1078,7 @@
       "severity": "error",
       "title": "UI chrome is outside i18n",
       "message": "UI file '{path}' has chrome outside translation keys or imports i18next",
-      "fix": "Move user-visible chrome in '{path}' to host-sdk translation keys (en/fr). Do not import i18next from addon UI. Then run kassis-addon engineering.",
+      "fix": "Move user-visible chrome in '{path}' to the addon locale files (en/fr). Do not import i18next from addon UI. Then run kassis-addon engineering.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-726"
     },
     {

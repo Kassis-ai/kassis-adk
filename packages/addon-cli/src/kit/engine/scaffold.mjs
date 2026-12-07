@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { kitDependencyRange } from './kitVersion.mjs';
 import { checkoutRoot, moduleDir } from './kitPaths.mjs';
 
 const here = moduleDir(import.meta.url);
@@ -125,9 +126,11 @@ function finalizePackage(dir, addonId) {
   pkg.scripts['build:ui'] = `${cli} build --only=ui`;
   pkg.scripts.check = `${cli} check`;
   pkg.scripts.certify = `${cli} certify`;
-  pkg.dependencies['@kassis/addon-sdk'] = localSpec(dir, 'addon-sdk', '^0.1.0');
-  pkg.dependencies['@kassis/addon-testkit'] = localSpec(dir, 'addon-testkit', '^0.1.0');
-  pkg.devDependencies['@kassis/addon-cli'] = localSpec(dir, 'addon-cli', '^0.1.0');
+  const range = kitDependencyRange();
+  pkg.dependencies['@kassis/addon-api'] = localSpec(dir, 'addon-api', range);
+  pkg.dependencies['@kassis/addon-sdk'] = localSpec(dir, 'addon-sdk', range);
+  pkg.dependencies['@kassis/addon-testkit'] = localSpec(dir, 'addon-testkit', range);
+  pkg.devDependencies['@kassis/addon-cli'] = localSpec(dir, 'addon-cli', range);
   fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 

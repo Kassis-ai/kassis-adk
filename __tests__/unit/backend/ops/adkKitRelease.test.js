@@ -163,4 +163,16 @@ describe('ADK kit release workflow', () => {
     expect(workflow.jobs.publish.permissions.contents).toBe('write');
     expect(workflow.jobs.publish.permissions.actions).toBeUndefined();
   });
+
+  it('pins the addon template after the snapshot and before publish or build', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('snapshotNext.mjs')).toBeLessThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+  });
 });

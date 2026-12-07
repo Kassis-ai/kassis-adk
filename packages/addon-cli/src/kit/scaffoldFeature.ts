@@ -6,7 +6,7 @@ import { commandResult, failure, isRecordValue, kadkIssue, readJson } from './is
 import { initProject } from './projectCommands.ts';
 import { scaffoldRecordType } from './scaffoldRecordType.ts';
 import { wireInitializeCall } from './scaffoldWire.ts';
-
+import { kitDependencyRange } from './engine/kitVersion.mjs';
 const NAME_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const KINDS = [
   'addon',
@@ -609,7 +609,7 @@ function mcpToolFile(dir: string, addonId: string, name: string, viewPermission:
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const toolName = mcpQualifiedToolName(addonId, name);
   const exportName = camelFromKebab(name);
-  const text = `import { defineMcpTool } from '@kassis/mcp-contract';
+  const text = `import { defineMcpTool } from '@kassis/addon-api/mcp';
 
 export const ${exportName} = defineMcpTool({
   name: '${toolName}',
@@ -753,7 +753,7 @@ function scaffoldMcpTool(
   const contributionPatch = wireMcpContribution(dir, id, name);
   if (contributionPatch) files.push(contributionPatch);
   files.push(mcpToolTestFile(dir, id, name));
-  let pkgChanged = ensurePackageDependency(dir, '@kassis/mcp-contract', '^0.1.0');
+  let pkgChanged = ensurePackageDependency(dir, '@kassis/addon-api', kitDependencyRange());
   if (ensureMcpTestRunnerScript(dir)) pkgChanged = true;
   if (pkgChanged) files.push('package.json');
 
