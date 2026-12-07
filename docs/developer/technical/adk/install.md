@@ -46,7 +46,7 @@ Every kit release attaches a signed bundle to its GitHub release: https://github
 | `kassis-adk-X.Y.Z-airgap.zip.sha256` | SHA-256 of the zip |
 | `kassis-adk-X.Y.Z-airgap.zip.sig` | cosign signature of the zip |
 
-Verify before you install. You need [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and the Kassis release public key. The key's SHA-256 is `2b65f3b60e9cebbf81da5419286dd105c79801d29e33aff47cd252285f34aad5`; check it against the copy Kassis gives you on a separate channel (email or your support contract), not only the copy inside the zip.
+Verify before you install. You need [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and the Kassis release public key. The key's SHA-256 is `8e7c8a025ff0b1ab4f31c89196539e2b0a21e82684a6baf4da95b2cc3cc08ee1`; check it against the copy Kassis gives you on a separate channel (email or your support contract), not only the copy inside the zip.
 
 ```bash
 sha256sum -c kassis-adk-X.Y.Z-airgap.zip.sha256

@@ -97,6 +97,7 @@ The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (ver
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | `deploy/release/cosign.pub` matches the Kassis release key. Its SHA-256 is in [Install](./install.md). |
 | 2026-12-07 | The clean room packs the four public packages and does not pack `@kassis/mcp-contract`. The host live lab and the server Dockerfiles are documented in the Kassis repository. |
 | 2026-12-07 | Publisher trust ships in `@kassis/addon-api`. The API report gate is `tools/ci/check-kit-api-reports.mjs`. `release.yml` publishes `latest` from a Version Packages merge and a `next` snapshot on every main push. |
 | 2026-12-07 | The release signs coding profiles with `KIT_PUBLISHER_PRIVATE_KEY` before pack. Needs Joe: P28 for that key. `deploy/release/cosign.pub` is unchanged. |
