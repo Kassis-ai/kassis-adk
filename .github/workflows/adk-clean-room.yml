@@ -8,6 +8,8 @@
 name: ADK clean room
 
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'tools/adk/**'
@@ -21,6 +23,7 @@ on:
       - 'scripts/adk-clean-room.mjs'
       - 'scripts/adk-clean-room-contract.mjs'
       - 'scripts/adk-clean-room-devhost.mjs'
+      - 'scripts/adk-clean-room-journey.mjs'
       - 'scripts/adk-clean-room-scaffold.mjs'
       - '.github/workflows/adk-clean-room.yml'
   schedule:

@@ -34,11 +34,7 @@ import {
   CLEAN_ROOM_SCAFFOLD_SUCCESS,
 } from './adk-clean-room-scaffold.mjs';
 import { fillOwnedTableContract } from './adk-clean-room-contract.mjs';
-import {
-  blockedDevhostNotice,
-  stopDevhostContainers,
-  whenDevhostPublished,
-} from './adk-clean-room-devhost.mjs';
+import { runPackagedDevhost } from './adk-clean-room-journey.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const USAGE = `Usage: node scripts/adk-clean-room.mjs [--write-bundle=<dir>]
@@ -519,20 +515,7 @@ async function exerciseClient(bin, parent, specs, options = {}) {
   const archive = packaged.stdout.split(/\r?\n/).find((line) => line.endsWith('.addon'));
   if (!archive || !fs.existsSync(archive)) throw new Error(`package did not write an archive\n${packaged.stdout}`);
   await verifyClientPackage(addonDir, archive, generated.publicKey, generated.fingerprint);
-  const devhost = await whenDevhostPublished();
-  if (!devhost.published) {
-    process.stdout.write(blockedDevhostNotice(devhost.image));
-    return;
-  }
-  const addonId = JSON.parse(fs.readFileSync(path.join(addonDir, 'manifest.json'), 'utf8')).id;
-  process.stdout.write(`dev ${devhost.image}\n`);
-  try {
-    const started = kassis(bin, ['dev', `--image=${devhost.image}`, '--json'], addonDir);
-    const parsed = parseCliJson(started.stdout);
-    if (parsed.ok !== true) throw new Error(`kassis-addon dev did not start\n${started.stdout}`);
-  } finally {
-    if (typeof addonId === 'string') stopDevhostContainers(addonId);
-  }
+  await runPackagedDevhost(addonDir, (args) => kassis(bin, args, addonDir));
 }
 
 /**
