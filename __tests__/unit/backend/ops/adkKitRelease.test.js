@@ -151,7 +151,10 @@ describe('ADK kit release workflow', () => {
     const publisher = fs.readFileSync(path.join(repoRoot, 'tools/release/adk-kit-release.mjs'), 'utf8');
     expect(publisher).toContain("'--provenance'");
     expect(publisher).toContain("['publish', tarball");
-    expect(publisher).toContain("['view',");
+    expect(publisher).toContain('npmShowsVersion');
+    expect(publisher).toContain('waitForRegistryVersion');
+    const view = fs.readFileSync(path.join(repoRoot, 'tools/release/publishPackagesLib.mjs'), 'utf8');
+    expect(view).toContain("['view',");
     expect(publisher).not.toContain("['stage', 'publish'");
     expect(text).toContain('npm install -g npm@^11.15.0');
     expect(text).not.toContain('@kassis/');

@@ -62,9 +62,9 @@ node tools/release/publish-packages.mjs --otp=123456
 [`.github/workflows/release.yml`](../.github/workflows/release.yml) is the only publish path.
 
 1. A push to `main` that is not a Version Packages commit opens a **Version Packages** pull request when changesets are waiting.
-2. Merging that pull request runs the publish job. The job waits for the GitHub environment **`npm-publish`**.
+2. Merging that pull request runs the publish job. The job waits for the GitHub environment **`npm-publish`**. **Run workflow** on `release.yml` does the same publish job for the version already in the fixed group, and skips a version already on npm. That run does not open a version pull request and does not publish `next`.
 3. The job builds the fixed group, runs publint and are-the-types-wrong, packs the fixed group, signs the tarballs, `checksums.txt`, and the air-gap zip with `COSIGN_PRIVATE_KEY`, then publishes those exact tarballs.
-4. After each publish it runs `npm view` and fails if the registry does not show that version. A version already on npm is skipped.
+4. npm's output is on the job log. The next-channel script also prints npm's exit code. A non-zero exit fails with npm's message. After a zero exit the job runs `npm view` and retries for about three minutes, because the registry can lag, then fails if the version is still missing. A version already on npm is skipped.
 5. It attaches the zip, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z`.
 
 Publish uses npm Trusted Publishing. The workflow does not read an npm token. On npmjs.com, link each package in the fixed group to this repository and the workflow file `release.yml`. The `next` job sets no GitHub environment, so its trusted publisher must leave the environment name blank and allow `npm publish` and `npm dist-tag`. The publish job sets environment `npm-publish`, so that job needs a second trusted publisher whose environment name is `npm-publish`. The environment `npm-publish` must require a reviewer before the first merge of a Version Packages pull request.

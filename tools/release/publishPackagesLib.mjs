@@ -2,6 +2,7 @@
  * Helpers for tools/release/publish-packages.mjs
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { kitFixedGroup, resolveKitPackages } from './adkKitReleaseLib.mjs';
 
@@ -191,6 +192,81 @@ export function latestTagRepair(beforeLatest, afterLatest, publishedVersion, tag
     return { action: 'restore', version: beforeLatest };
   }
   return { action: 'remove' };
+}
+
+/** Registry replication after a successful npm publish has taken about three minutes. */
+export const REGISTRY_VISIBILITY_BUDGET_MS = 210_000;
+
+/**
+ * @param {number} attempt 1-based retry number
+ * @returns {number}
+ */
+export function backoffMs(attempt) {
+  const steps = [2_000, 4_000, 8_000, 15_000, 30_000];
+  const index = Math.min(Math.max(attempt, 1), steps.length) - 1;
+  return steps[index] ?? 30_000;
+}
+
+/** @param {number} ms */
+export function sleepMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Empty string when npm publish exited 0. Otherwise the failure, including npm's output.
+ * @param {number | null | undefined} status
+ * @param {string | null | undefined} stdout
+ * @param {string | null | undefined} stderr
+ * @returns {string}
+ */
+export function npmPublishFailure(status, stdout, stderr) {
+  if (status === 0) return '';
+  const code = status === null || status === undefined ? 'signal' : String(status);
+  const detail = `${stdout ?? ''}\n${stderr ?? ''}`.trim();
+  return `npm publish failed (${code})${detail ? `\n${detail}` : ''}`;
+}
+
+/**
+ * `npm view` with a fresh cache so a packument fetched before publish cannot hide the new version.
+ * @param {(args: string[]) => string} run
+ * @param {string} name
+ * @param {string} version
+ */
+export function npmShowsVersion(run, name, version) {
+  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'kassis-npm-view-'));
+  try {
+    const out = run(['view', `${name}@${version}`, 'version', '--prefer-online', '--cache', cache]);
+    const seen = String(out ?? '').trim().split(/\r?\n/).pop()?.trim() ?? '';
+    return seen === version;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(cache, { recursive: true, force: true });
+  }
+}
+
+/**
+ * @param {string} label
+ * @param {() => boolean} probe
+ * @param {{ budgetMs?: number, sleep?: (ms: number) => void, now?: () => number, write?: (line: string) => void }} [options]
+ * @returns {boolean}
+ */
+export function waitForRegistryVersion(label, probe, options = {}) {
+  const budgetMs = options.budgetMs ?? REGISTRY_VISIBILITY_BUDGET_MS;
+  const sleep = options.sleep ?? sleepMs;
+  const now = options.now ?? Date.now;
+  const write = options.write ?? ((line) => process.stdout.write(line));
+  const started = now();
+  let attempt = 0;
+  while (true) {
+    if (probe()) return true;
+    attempt += 1;
+    const remaining = budgetMs - (now() - started);
+    if (remaining <= 0) return false;
+    const wait = Math.min(remaining, backoffMs(attempt));
+    write(`registry lag: ${label} not visible yet; retrying in ${Math.ceil(wait / 1000)}s\n`);
+    sleep(wait);
+  }
 }
 
 /**

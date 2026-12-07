@@ -9,10 +9,14 @@ import {
   NPM_TOKEN_HELP,
   formatSummaryTable,
   githubActionsProvenance,
+  backoffMs,
   latestTagRepair,
+  npmPublishFailure,
   parsePublishArgs,
+  REGISTRY_VISIBILITY_BUDGET_MS,
   resolveAuth,
   selectPackages,
+  waitForRegistryVersion,
 } from '../../../../tools/release/publishPackagesLib.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -104,6 +108,56 @@ describe('publish-packages helpers', () => {
     expect(latestTagRepair('', '0.2.0', '0.2.0', 'latest')).toEqual({ action: 'none' });
   });
 
+  it('treats a non-zero npm publish exit as the failure and keeps its output', () => {
+    expect(npmPublishFailure(0, '+ @kassis/addon-api@0.3.0\n', '')).toBe('');
+    const failure = npmPublishFailure(1, '', 'npm error code ENEEDAUTH\nnpm error need auth');
+    expect(failure).toContain('npm publish failed (1)');
+    expect(failure).toContain('ENEEDAUTH');
+    expect(npmPublishFailure(null, '', '')).toContain('signal');
+  });
+
+  it('retries registry visibility with backoff before failing', () => {
+    expect(REGISTRY_VISIBILITY_BUDGET_MS).toBeGreaterThanOrEqual(180_000);
+    let spent = 0;
+    let attempt = 1;
+    while (spent + backoffMs(attempt) <= REGISTRY_VISIBILITY_BUDGET_MS && attempt < 30) {
+      spent += backoffMs(attempt);
+      attempt += 1;
+    }
+    expect(spent).toBeGreaterThanOrEqual(180_000);
+    let clock = 0;
+    /** @type {number[]} */
+    const waits = [];
+    let probes = 0;
+    const lines = [];
+    const seen = waitForRegistryVersion('pkg@1.2.3', () => {
+      probes += 1;
+      return clock >= 6_000;
+    }, {
+      budgetMs: 20_000,
+      now: () => clock,
+      sleep: (ms) => {
+        waits.push(ms);
+        clock += ms;
+      },
+      write: (line) => lines.push(line),
+    });
+    expect(seen).toBe(true);
+    expect(probes).toBe(3);
+    expect(waits).toEqual([2_000, 4_000]);
+    expect(lines[0]).toContain('registry lag');
+    let ticks = 0;
+    const missed = waitForRegistryVersion('pkg@1.2.3', () => false, {
+      budgetMs: 3_000,
+      now: () => (ticks++ === 0 ? 0 : 3_000),
+      sleep: () => {
+        throw new Error('must not sleep once the budget is spent');
+      },
+      write: () => {},
+    });
+    expect(missed).toBe(false);
+  });
+
   it('publishes the next channel without moving latest', () => {
     const text = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
     const workflow = parse(text);
@@ -123,6 +177,14 @@ describe('publish-packages helpers', () => {
     expect(doc).toContain('release.yml');
     expect(doc).toContain('npm-publish');
     expect(workflow).toContain('environment: npm-publish');
-    expect(workflow).not.toContain('workflow_dispatch');
+    expect(workflow).toContain('workflow_dispatch:');
+    const parsed = parse(workflow);
+    expect(String(parsed.jobs.next.if)).toContain("github.event_name == 'push'");
+    expect(String(parsed.jobs.next.if)).not.toContain('Version Packages');
+    expect(String(parsed.jobs.version.if)).toContain("github.event_name == 'push'");
+    expect(String(parsed.jobs.version.if)).toContain('Version Packages');
+    expect(String(parsed.jobs.publish.if)).toContain('workflow_dispatch');
+    expect(String(parsed.jobs.next.if)).not.toContain('workflow_dispatch');
+    expect(parsed.jobs.publish.environment).toBe('npm-publish');
   });
 });

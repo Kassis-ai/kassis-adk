@@ -23,6 +23,10 @@
 # trusted publisher whose environment name is npm-publish. One publisher entry
 # cannot serve both jobs.
 #
+# workflow_dispatch runs only the publish job, for the version already in the
+# fixed group. Versions already on npm are skipped. Next and version do not run.
+# The publish job still waits for the npm-publish environment.
+#
 # See docs/developer/technical/adk/maintainers.md and docs/publishing.md.
 
 name: Release kit
@@ -30,6 +34,7 @@ name: Release kit
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,7 +49,7 @@ env:
 jobs:
   version:
     name: Version Packages pull request
-    if: ${{ !contains(github.event.head_commit.message, 'Version Packages') }}
+    if: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, 'Version Packages') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -68,6 +73,7 @@ jobs:
 
   next:
     name: Publish next channel
+    if: ${{ github.event_name == 'push' }}
     runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 45
     permissions:
@@ -118,7 +124,7 @@ jobs:
 
   publish:
     name: Publish kit
-    if: contains(github.event.head_commit.message, 'Version Packages')
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Version Packages') }}
     runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
     environment: npm-publish
     timeout-minutes: 60
