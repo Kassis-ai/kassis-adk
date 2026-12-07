@@ -1,6 +1,6 @@
 {
   "name": "@kassis/adk-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Deprecated. Import the command library from @kassis/addon-cli, the mandatory contract and coding profiles from @kassis/addon-api, and host test helpers from @kassis/addon-cli/testing. This package re-exports those paths for one minor.",
   "license": "SEE LICENSE IN LICENSE",
@@ -40,8 +40,8 @@
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
   },
   "dependencies": {
-    "@kassis/addon-api": "0.2.0",
-    "@kassis/addon-cli": "0.2.0"
+    "@kassis/addon-api": "0.3.0",
+    "@kassis/addon-cli": "0.3.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

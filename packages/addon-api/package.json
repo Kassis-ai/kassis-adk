@@ -1,6 +1,6 @@
 {
   "name": "@kassis/addon-api",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Addon contract: protocol, the MCP tool contract, and the host interfaces addon frontends compile against. Ships the verification public key and the publisher trust seed.",
   "license": "SEE LICENSE IN LICENSE",
