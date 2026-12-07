@@ -68,8 +68,14 @@
         "import": "./dist/kit/testing.js",
         "default": "./dist/kit/testing.js"
       },
-      "./cli/kassis-addon": "./lib/kassis-addon.mjs",
-      "./cli/kassis-adk-mcp": "./lib/kassis-adk-mcp.mjs"
+      "./cli/kassis-addon": {
+        "types": "./bin/kassis-addon.d.ts",
+        "default": "./lib/kassis-addon.mjs"
+      },
+      "./cli/kassis-adk-mcp": {
+        "types": "./bin/kassis-adk-mcp.d.ts",
+        "default": "./lib/kassis-adk-mcp.mjs"
+      }
     }
   }
 }
