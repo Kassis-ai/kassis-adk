@@ -2,6 +2,10 @@
 
 Rules for agents working in kassis-adk.
 
+- Addon-facing change? It starts in this kit. Add the contract in `@kassis/addon-api`
+  (protocol, MCP, and the host interfaces). Kassis implements that contract in the host.
+  Do not decide in Kassis whether a change affects addons; the conformance suite does
+  (`kassis-host-conformance` in `@kassis/addon-testkit`).
 - The kit never imports Kassis host code. `npm run ci:packages:addon-sdk-boundary` fails on
   any import outside a kit package.
 - Keep files under 300 lines (Code Complete: one reason to change, readable in one go).
@@ -14,3 +18,6 @@ Rules for agents working in kassis-adk.
   `node tools/adk/sync-client-docs.mjs` so the CLI copy matches.
 - Before a push, run `npm run gate`.
 - Versions move as one changesets fixed group. Add a changeset for every public change.
+  Release is `.github/workflows/release.yml`. A push to `main` publishes the `next`
+  dist-tag and does not move `latest`. Merging the Version Packages pull request
+  publishes `latest`. The steps are in `docs/developer/technical/adk/maintainers.md`.
