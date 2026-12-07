@@ -11,6 +11,8 @@
 #
 # Signing still reads COSIGN_PRIVATE_KEY and COSIGN_PASSWORD. deploy/release/cosign.pub
 # is the matching public key and is not replaced here.
+# The lab reference addon is signed with KIT_LAB_FIXTURE_PRIVATE_KEY. That step
+# prints blocked and continues when the secret is unset. Profile signing does not.
 # The GitHub release is created by the gh command below.
 #
 # Every push also publishes a next-channel snapshot. That job passes --tag=next
@@ -98,6 +100,11 @@ jobs:
           KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
         run: node tools/release/signCodingProfiles.mjs
 
+      - name: Sign the lab reference addon
+        env:
+          KIT_LAB_FIXTURE_PRIVATE_KEY: ${{ secrets.KIT_LAB_FIXTURE_PRIVATE_KEY }}
+        run: node tools/release/signLabFixture.mjs
+
       - name: Publish the snapshot on the next dist-tag
         env:
           ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
@@ -159,6 +166,11 @@ jobs:
         env:
           KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
         run: node tools/release/signCodingProfiles.mjs
+
+      - name: Sign the lab reference addon
+        env:
+          KIT_LAB_FIXTURE_PRIVATE_KEY: ${{ secrets.KIT_LAB_FIXTURE_PRIVATE_KEY }}
+        run: node tools/release/signLabFixture.mjs
 
       - name: Build kit packages
         run: node tools/release/adk-kit-release.mjs build

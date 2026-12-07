@@ -61,7 +61,7 @@ The script packs `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, 
 
 `.github/workflows/release.yml` is the only kit release. A push to `main` opens a **Version Packages** pull request when changesets are waiting. Merging that pull request publishes. The job reads the single changesets `fixed` group from `.changeset/config.json`. It does not keep a second package list, so a package added to the group is built, tested, and published with the rest. Every package in the group must share one version.
 
-Every push to `main` also runs the `next` job. `node tools/release/snapshotNext.mjs` sets the fixed group to `<version>-next-<sha>` and does not commit. The job then publishes with `--tag=next`. The scaffold dependencies for that snapshot are exact versions, because a caret range on a prerelease also matches the stable release. If the registry puts that prerelease on `latest` (it does that on the first publish of a package), the job puts the previous `latest` back, or removes `latest` when there was none. The job does not wait on the `npm-publish` environment. It signs coding profiles first and fails closed when `KIT_PUBLISHER_PRIVATE_KEY` is unset, so no snapshot is published until that secret exists.
+Every push to `main` also runs the `next` job. `node tools/release/snapshotNext.mjs` sets the fixed group to `<version>-next-<sha>` and does not commit. The job then publishes with `--tag=next`. The scaffold dependencies for that snapshot are exact versions, because a caret range on a prerelease also matches the stable release. If the registry puts that prerelease on `latest` (it does that on the first publish of a package), the job puts the previous `latest` back, or removes `latest` when there was none. The job does not wait on the `npm-publish` environment. It signs coding profiles first and fails closed when `KIT_PUBLISHER_PRIVATE_KEY` is unset, so no snapshot is published until that secret exists. It then signs the lab reference addon. That step prints `blocked` and the job continues when `KIT_LAB_FIXTURE_PRIVATE_KEY` is unset.
 
 The publish job waits for the GitHub environment `npm-publish`. It runs publint and are-the-types-wrong, builds the group, runs the kit unit tests (not the full monorepo suite), packs each package, and writes a CycloneDX SBOM (`sbom.cdx.json`). It signs the tarballs, `checksums.txt`, and the air-gap zip with cosign, reading `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`. It publishes those exact tarballs with npm Trusted Publishing (`npm publish --access public`), then runs `npm view` and fails if the registry does not show that version. A version already on npm is skipped. It adds `--provenance` only when the repository is public and the runner is GitHub-hosted, because npm refuses provenance from a private repository. It then attaches `kassis-adk-X.Y.Z-airgap.zip`, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z`. `verify.sh` inside the zip checks `checksums.txt` with the bundled `cosign.pub`. Compare that public key with the copy distributed on a separate channel before trusting the bundle.
 
@@ -72,6 +72,7 @@ Repository secrets, set in GitHub and not committed:
 | `COSIGN_PRIVATE_KEY` | Same key as the [client release pipeline](../deployment/release-pipeline.md). The workflow reads it only as an environment variable for `cosign sign-blob`. |
 | `COSIGN_PASSWORD` | Password for that key. |
 | `KIT_PUBLISHER_PRIVATE_KEY` | PKCS8 DER hex of the kit publisher key (P28). Not the cosign key. The release signs coding profiles with it and stops when it is unset. |
+| `KIT_LAB_FIXTURE_PRIVATE_KEY` | PKCS8 DER hex of a lab-only Ed25519 publisher key. The release signs `acme-swift-approval` with it. Not the kit publisher key and not the cosign key. When it is unset the step prints `blocked` and the rest of the release continues. |
 
 `deploy/release/cosign.pub` is the matching public key. This release does not replace that file. On npmjs.com, link Trusted Publishing for each package in the fixed group to this repository and the workflow file `release.yml`. Create the `npm-publish` environment with a required reviewer before merging the first Version Packages pull request. A local dry run is `npm run publish:packages:dry`. Do not publish from a workstation with a copied token in the repo.
 
@@ -80,6 +81,25 @@ Repository secrets, set in GitHub and not committed:
 `__tests__/fixtures/acme-swift-approval` is the BRD-ADK-001 Mode A addon (`acme-swift-approval`, publisher `acme`, tier 2). `node scripts/adk-reference-build.mjs` packs the kit tarballs. `@kassis/host-sdk`, `@kassis/addon-ui`, and `@kassis/agent-kit` are not in this repo and are not on npm, so the script packs a resolve stub for each. It copies the fixture outside the checkout and certifies it twice. The second pass signs with `kassis-addon keys generate --publisher=acme` and packages. The private key stays in `~/.kassis/keys`. The script does not deploy and does not register the key.
 
 `node scripts/adk-reference-build.mjs --check-fixture` only checks the fixture id, publisher, tier and that `GAPS.md` names FR-57 and FR-60.
+
+The kit release signs a separate copy of that fixture for the live lab. `node tools/release/signLabFixture.mjs` reads `KIT_LAB_FIXTURE_PRIVATE_KEY` and writes `dist/lab-fixture/acme-swift-approval.addon` plus `dist/lab-fixture/lab-publisher.pub`. The testkit build copies those files to `dist/fixtures/` so the published package ships them. The public key is the SPKI DER hex derived from the secret. When Joe commits `packages/addon-testkit/fixtures/lab-publisher.pub`, the release checks that file against the secret and still writes the dist copy from that match. Until that file exists, the dist copy is the secret-derived public key. `packages/addon-api/trust/publisher-trust.json` must not list this key. The lab host trusts it only through its own publisher trust file.
+
+The script does not create a key and does not sign with `KIT_PUBLISHER_PRIVATE_KEY`. It reads that variable only to refuse a lab secret that is the same key. A missing lab secret prints `blocked` and exits 0. A secret that is not an Ed25519 key, that matches the production publisher key, or that does not match the committed public key fails this step. **Needs Joe:** generate the lab key pair, set the secret, and commit the public key. On a machine outside this repository:
+
+```bash
+node --input-type=module -e "
+import crypto from 'node:crypto';
+const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+const pub = publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
+const priv = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('hex');
+process.stderr.write('Write this public hex to packages/addon-testkit/fixtures/lab-publisher.pub\n');
+process.stdout.write(pub + '\n');
+process.stderr.write('Set KIT_LAB_FIXTURE_PRIVATE_KEY to the next line. Do not commit it.\n');
+process.stderr.write(priv + '\n');
+"
+```
+
+Commit only the public hex and a trailing newline. Put the private hex in the GitHub secret. Do not add the public key to `publisher-trust.json`.
 
 ## Host live lab and dev host image
 
@@ -97,6 +117,7 @@ The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (ver
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The release signs `acme-swift-approval` with `KIT_LAB_FIXTURE_PRIVATE_KEY` and ships `dist/fixtures/acme-swift-approval.addon` plus `dist/fixtures/lab-publisher.pub` in `@kassis/addon-testkit`. A missing secret prints `blocked` and does not stop the release. The production trust file does not list that key. |
 | 2026-12-07 | `deploy/release/cosign.pub` matches the Kassis release key. Its SHA-256 is in [Install](./install.md). |
 | 2026-12-07 | The clean room packs the four public packages and does not pack `@kassis/mcp-contract`. The host live lab and the server Dockerfiles are documented in the Kassis repository. |
 | 2026-12-07 | Publisher trust ships in `@kassis/addon-api`. The API report gate is `tools/ci/check-kit-api-reports.mjs`. `release.yml` publishes `latest` from a Version Packages merge and a `next` snapshot on every main push. |
