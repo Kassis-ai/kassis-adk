@@ -29,7 +29,7 @@ Addon load, deploy verification, and the MCP contribution loader call the same t
 
 `kassis-addon sbom` writes a CycloneDX document for the libraries this addon ships. `package` includes `sbom.json` in the `.addon` zip and in the content hash scope.
 
-Signing npm kit tarballs is documented in [Maintainers](./maintainers.md).
+Signing npm kit tarballs is documented in [Maintainers](./maintainers.md). The kit release signs those tarballs, the checksum file, and the air-gap zip with the release key. The public key in that zip is the release key. It is not an addon publisher key, and this change does not replace it.
 
 ## Content hash and runtime UI
 
@@ -45,6 +45,7 @@ The runtime UI catalog entry carries `contentHash`. The loader appends it as a q
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Kit release signatures stay on the existing release public key. Addon publisher keys on this page are unchanged.                                                                                                                                                                                                                    |
 | 2026-11-19 | Content-hash scope is the kit scope. The file path lives on [Maintainers](./maintainers.md).                                                                                                                                                                                                                                         |
 | 2026-11-19 | Client docs use `kassis-addon sbom`; kit tarball signing moved to [Maintainers](./maintainers.md).                                                                                                                                                                                                                                    |
 | 2026-11-11 | The signature and `contentHash` gate runs before any host registration when an addon loads; a failed load disposes the addon's registrations. Install and update run the same gate on the staged package before promotion.                                                                                                          |

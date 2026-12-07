@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runNpm } from '../adk/airgap-bundle.mjs';
+import { checkPublishPacks } from './checkPublishPacks.mjs';
 import {
   formatSummaryTable,
   githubActionsProvenance,
@@ -134,11 +135,14 @@ function main() {
     }
 
     if (!options.skipPreflight) runPreflight();
+    checkPublishPacks(repoRoot);
 
     const packages = selectPackages(repoRoot, options.only);
     process.stdout.write(`\nPublish order:\n${packages.map((pkg) => `  ${pkg.name}@${pkg.version}`).join('\n')}\n`);
 
-    const useProvenance = githubActionsProvenance();
+    const useProvenance =
+      process.env.ADK_KIT_PROVENANCE === '1' ||
+      (process.env.ADK_KIT_PROVENANCE !== '0' && githubActionsProvenance());
     /** @type {Array<{ name: string, status: string, detail?: string }>} */
     const summary = [];
     let failures = 0;

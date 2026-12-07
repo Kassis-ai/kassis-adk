@@ -1,17 +1,8 @@
 # Publishing @kassis packages to npm
 
-This guide is for maintainers who publish the six kit packages from **kassis-adk** with one command instead of six separate `npm publish` runs (each asking for 2FA).
+This guide is for maintainers who publish the kit from **kassis-adk**. The release workflow publishes the changesets **fixed** group. The local command does the same group, in dependency order, instead of a separate `npm publish` for each package.
 
-Packages (dependency order):
-
-1. `@kassis/adk-protocol`
-2. `@kassis/mcp-contract`
-3. `@kassis/addon-sdk`
-4. `@kassis/addon-testkit`
-5. `@kassis/adk-core`
-6. `@kassis/addon-cli`
-
-The publisher script reads the changesets **fixed** group, orders packages by workspace dependencies, runs `npm run build`, `npm run test`, and `npm run gate`, then publishes anything whose `name@version` is not already on npm.
+The publisher script reads that group from `.changeset/config.json`, orders packages by workspace dependencies, runs `npm run build`, `npm run test`, and `npm run gate`, then publishes anything whose `name@version` is not already on npm. It also runs publint and are-the-types-wrong before it publishes.
 
 ## 1. Create a granular npm token (bypass 2FA)
 
@@ -66,18 +57,25 @@ If you prefer OTP instead of a bypass token (one code for the whole run; codes e
 node tools/release/publish-packages.mjs --otp=123456
 ```
 
-## 5. GitHub Actions (optional)
+## 5. Release workflow
 
-Workflow [`.github/workflows/publish.yml`](../.github/workflows/publish.yml) runs on **workflow_dispatch** only (no automatic publish on push or tag).
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) is the only publish path.
 
-1. Add repository secret **`NPM_TOKEN`** with the same granular token, **or**
-2. On npmjs.com, configure **Trusted Publishing** for each package (GitHub Actions, this repo, workflow `publish.yml`) and you can remove the token after OIDC is proven.
+1. A push to `main` that is not a Version Packages commit opens a **Version Packages** pull request when changesets are waiting.
+2. Merging that pull request runs the publish job. The job waits for the GitHub environment **`npm-publish`**.
+3. The job runs publint and are-the-types-wrong, packs the fixed group, signs the tarballs, `checksums.txt`, and the air-gap zip with `COSIGN_PRIVATE_KEY`, then publishes those exact tarballs.
+4. After each publish it runs `npm view` and fails if the registry does not show that version. A version already on npm is skipped.
+5. It attaches the zip, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z`.
 
-In the GitHub UI: **Actions** → **Publish @kassis packages** → **Run workflow**. You can turn on **dry_run** to validate without uploading.
+Publish uses npm Trusted Publishing. The workflow does not read an npm token. On npmjs.com, link each package in the fixed group to this repository and the workflow file `release.yml`. The environment `npm-publish` must require a reviewer before the first merge of a Version Packages pull request.
 
-## 6. Tag-based kit release (separate path)
+`deploy/release/cosign.pub` is the public key for those release signatures. This workflow does not replace that file.
 
-Pushing `adk/vX.Y.Z` still runs [`.github/workflows/adk-release.yml`](../.github/workflows/adk-release.yml), which stages signed tarballs for the air-gap bundle. That path is unrelated to `npm run publish:packages`. Use the command in this doc when you want direct registry publish without staged approval.
+Provenance is added only when the repository is public and the runner is GitHub-hosted.
+
+## 6. Local publish
+
+`npm run publish:packages` is the workstation path. It still needs the granular token from section 1, or `--otp`. It is not the release path. Do not commit the token.
 
 ## Troubleshooting
 

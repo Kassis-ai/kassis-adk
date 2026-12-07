@@ -32,10 +32,11 @@ Client documentation is under `docs/developer/technical/adk`. Maintainer notes a
 
 ## Release
 
-To publish all six `@kassis` packages to npm in one step (no 2FA prompt per package),
-see [docs/publishing.md](./docs/publishing.md) (`npm run publish:packages:dry`, then
-`npm run publish:packages`).
+Merging a **Version Packages** pull request to `main` runs
+[`.github/workflows/release.yml`](./.github/workflows/release.yml). That job publishes
+the changesets fixed group with npm Trusted Publishing, checks each version with
+`npm view`, signs the air-gap zip, and attaches it to the GitHub release. A maintainer
+approves the `npm-publish` environment first.
 
-A maintainer pushes a tag `adk/vX.Y.Z`. `.github/workflows/adk-release.yml` builds,
-tests, packs, signs and publishes the changesets fixed group to npmjs.com and attaches
-the signed air-gap bundle to the GitHub release.
+A local dry run does not upload. See [docs/publishing.md](./docs/publishing.md)
+(`npm run publish:packages:dry`).

@@ -1,5 +1,5 @@
 /**
- * ADK kit release commands used by .github/workflows/adk-release.yml.
+ * ADK kit release commands used by .github/workflows/release.yml.
  * Does not push tags. publish runs only when ADK_KIT_PUBLISH=1.
  *
  *   node tools/release/adk-kit-release.mjs check-tag --tag=adk/v0.1.0
@@ -65,6 +65,24 @@ function checkTag() {
   const packages = loadPackages();
   assertGroupVersion(packages, version);
   process.stdout.write(`${packages.map((pkg) => pkg.name).join('\n')}\n`);
+}
+
+function groupVersion() {
+  const packages = loadPackages();
+  const version = packages[0]?.version ?? '';
+  if (!version) throw new Error('kit group is empty');
+  assertGroupVersion(packages, version);
+  process.stdout.write(`${version}\n`);
+}
+
+/** @param {string} name @param {string} version @returns {string} */
+function publishedVersion(name, version) {
+  try {
+    const out = runNpm(['view', `${name}@${version}`, 'version'], repoRoot, 'pipe').trim();
+    return out.split('\n').pop()?.trim() ?? '';
+  } catch {
+    return '';
+  }
 }
 
 function build() {
@@ -218,20 +236,38 @@ function publish() {
     if (!item || typeof item.file !== 'string' || typeof item.name !== 'string') {
       throw new Error('index.json entry is not a package');
     }
+    if (typeof item.version !== 'string' || item.version.length === 0) {
+      throw new Error('index.json entry has no version');
+    }
     if (item.file.includes('..') || path.isAbsolute(item.file)) {
       throw new Error(`refusing tarball path ${item.file}`);
     }
     const tarball = path.join(dir, item.file);
     if (!fs.existsSync(tarball)) throw new Error(`tarball is missing: ${item.file}`);
-    process.stdout.write(`stage ${item.name}\n`);
-    // npm provenance needs a public source repository on a GitHub-hosted runner.
+    if (publishedVersion(item.name, item.version) === item.version) {
+      process.stdout.write(`skip ${item.name}@${item.version} (already on npm)\n`);
+      continue;
+    }
+    process.stdout.write(`publish ${item.name}@${item.version}\n`);
+    // Provenance needs a public source repository on a GitHub-hosted runner.
     const provenance = process.env.ADK_KIT_PROVENANCE === '1' ? ['--provenance'] : [];
-    // Staged: a maintainer approves each version with 2FA on npmjs.com before it goes live.
-    runNpm(['stage', 'publish', tarball, ...provenance, '--access', 'public'], repoRoot, 'inherit');
+    runNpm(['publish', tarball, ...provenance, '--access', 'public'], repoRoot, 'inherit');
+    if (publishedVersion(item.name, item.version) !== item.version) {
+      throw new Error(`npm registry does not show ${item.name}@${item.version} after publish`);
+    }
   }
 }
 
-const commands = { 'check-tag': checkTag, build, test, pack, checksums, archive, publish };
+const commands = {
+  'check-tag': checkTag,
+  'group-version': groupVersion,
+  build,
+  test,
+  pack,
+  checksums,
+  archive,
+  publish,
+};
 const command = process.argv[2];
 if (!command || !(command in commands)) {
   process.stderr.write(`Usage: node tools/release/adk-kit-release.mjs <${Object.keys(commands).join('|')}>\n`);
