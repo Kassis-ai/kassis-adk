@@ -31,7 +31,8 @@ export function starExportSpecifiers(source) {
   for (const item of parsed[0]) {
     if (typeof item.n !== 'string' || item.ss < 0 || item.se < item.ss) continue;
     const statement = source.slice(item.ss, item.se);
-    if (/^export\s*\*\s*from\s+['"]/.test(statement)) specs.push(item.n);
+    // Minifiers drop the space: export*from"./chunk.js"
+    if (/^export\s*\*\s*from\s*['"]/.test(statement)) specs.push(item.n);
   }
   return specs;
 }
