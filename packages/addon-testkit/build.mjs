@@ -29,6 +29,20 @@ function move(fromName, toName) {
 
 move('index.mjs', 'index.js');
 move('index.d.mts', 'index.d.ts');
-fs.cpSync(path.join(pkgRoot, 'src', 'conformance'), path.join(dist, 'conformance'), {
-  recursive: true,
-});
+
+const fixtureSrc = path.resolve(pkgRoot, '../../__tests__/fixtures/acme-swift-approval');
+const fixtureDest = path.join(dist, 'fixtures', 'acme-swift-approval');
+fs.rmSync(fixtureDest, { recursive: true, force: true });
+if (fs.existsSync(path.join(fixtureSrc, 'package.json'))) {
+  fs.cpSync(fixtureSrc, fixtureDest, { recursive: true });
+}
+
+// The release stages these beside the package. This file cannot import
+// tools/release (the package boundary forbids it), so the names are repeated.
+const labStage = path.join(repoRoot, 'dist', 'lab-fixture');
+for (const name of ['acme-swift-approval.addon', 'lab-publisher.pub']) {
+  const from = path.join(labStage, name);
+  if (!fs.existsSync(from)) continue;
+  fs.mkdirSync(path.dirname(fixtureDest), { recursive: true });
+  fs.copyFileSync(from, path.join(dist, 'fixtures', name));
+}

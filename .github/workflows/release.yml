@@ -1,38 +1,46 @@
-# One kit release pipeline.
+# One kit release.
 #
-# Push to main: the changesets action opens or updates the "Version Packages"
-# pull request when a changeset is present. Merging that pull request publishes.
-# workflow_dispatch publishes any fixed-group version that is not on npm yet
-# (this is how mcp-contract 0.2.0 is republished). Set dry_run to skip
-# the upload and the GitHub release.
+# A push to main that is not a Version Packages commit opens a Version Packages
+# pull request when changesets are waiting. Merging that pull request publishes
+# the changesets fixed group. The package list is .changeset/config.json.
+# Do not add package names here.
 #
-# The publish job waits for approval on the GitHub environment npm-publish.
-# Add Joe as a required reviewer on that environment before the first real run.
-# npm auth is Trusted Publishing (OIDC). Do not set NPM_TOKEN on this job.
-# Link each package in the changesets fixed group to this repository and workflow file release.yml.
-# Provenance stays off until the repository is public (P24).
+# Publish uses npm Trusted Publishing (GitHub OIDC). It does not read an npm token.
+# The npm-publish environment must require a reviewer before this job can run.
+# Provenance is on only when the repository is public and the runner is GitHub-hosted.
+#
+# Signing still reads COSIGN_PRIVATE_KEY and COSIGN_PASSWORD. deploy/release/cosign.pub
+# is the matching public key and is not replaced here.
+# The lab reference addon is signed with KIT_LAB_FIXTURE_PRIVATE_KEY. That step
+# prints blocked and continues when the secret is unset. Profile signing does not.
+# The GitHub release is created by the gh command below.
+#
+# Every push also publishes a next-channel snapshot. That job passes --tag=next
+# and does not publish the latest dist-tag. It does not wait on npm-publish.
+#
+# See docs/developer/technical/adk/maintainers.md and docs/publishing.md.
 
-name: Release
+name: Release kit
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Pack and check only. No npm upload and no GitHub release.
-        required: false
-        default: true
-        type: boolean
 
 permissions:
   contents: read
 
+concurrency:
+  group: kit-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  COSIGN_VERSION: v2.4.1
+
 jobs:
   version:
     name: Version Packages pull request
-    if: github.event_name == 'push'
-    runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
+    if: ${{ !contains(github.event.head_commit.message, 'Version Packages') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
@@ -46,18 +54,65 @@ jobs:
       - name: Setup Kassis Node
         uses: ./.github/actions/setup-kassis-node
 
-      - name: Open or update the Version Packages pull request
-        uses: changesets/action@06245a4e0a36c064a573d4150030f5ec548e4fcc # v1.4.10
+      - name: Open the Version Packages pull request
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: npx changeset version
-          commit: Version Packages
+          version: npm run version-packages
           title: Version Packages
+          commit: Version Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  next:
+    name: Publish next channel
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Kassis Node
+        uses: ./.github/actions/setup-kassis-node
+
+      - name: Registry for Trusted Publishing
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      - name: npm 11 for Trusted Publishing and provenance
+        run: npm install -g npm@^11.15.0
+
+      - name: Snapshot the fixed group
+        run: node tools/release/snapshotNext.mjs
+
+      - name: Pin the addon template to this snapshot
+        run: node tools/release/pinTemplateKitVersion.mjs
+
+      - name: Sign coding profiles with the kit publisher key
+        env:
+          KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
+        run: node tools/release/signCodingProfiles.mjs
+
+      - name: Sign the lab reference addon
+        env:
+          KIT_LAB_FIXTURE_PRIVATE_KEY: ${{ secrets.KIT_LAB_FIXTURE_PRIVATE_KEY }}
+        run: node tools/release/signLabFixture.mjs
+
+      - name: Publish the snapshot on the next dist-tag
+        env:
+          ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
+        run: node tools/release/publish-packages.mjs --tag=next --skip-preflight
+
   publish:
     name: Publish kit
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'Version Packages'))
+    if: contains(github.event.head_commit.message, 'Version Packages')
     runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
     environment: npm-publish
     timeout-minutes: 60
@@ -71,19 +126,51 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Release signing key is configured
+      - name: Release secrets are configured
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
         run: |
           set -euo pipefail
           [ -n "$COSIGN_PRIVATE_KEY" ] && [ -n "$COSIGN_PASSWORD" ] \
-            || { echo "::error::COSIGN_PRIVATE_KEY and COSIGN_PASSWORD are required."; exit 1; }
+            || { echo "::error::COSIGN_PRIVATE_KEY and COSIGN_PASSWORD are required. Unsigned releases are not allowed."; exit 1; }
           [ -f deploy/release/cosign.pub ] \
             || { echo "::error::Commit the matching public key as deploy/release/cosign.pub."; exit 1; }
 
       - name: Setup Kassis Node
         uses: ./.github/actions/setup-kassis-node
+
+      - name: Registry for Trusted Publishing
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      - name: npm 11 for Trusted Publishing and provenance
+        run: npm install -g npm@^11.15.0
+
+      - name: publint and are-the-types-wrong
+        run: node tools/release/checkPublishPacks.mjs
+
+      - name: Fixed group shares one version
+        id: kit
+        run: |
+          set -euo pipefail
+          version="$(node tools/release/adk-kit-release.mjs group-version)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Pin the addon template to the published version
+        run: node tools/release/pinTemplateKitVersion.mjs
+
+      - name: Sign coding profiles with the kit publisher key
+        env:
+          KIT_PUBLISHER_PRIVATE_KEY: ${{ secrets.KIT_PUBLISHER_PRIVATE_KEY }}
+        run: node tools/release/signCodingProfiles.mjs
+
+      - name: Sign the lab reference addon
+        env:
+          KIT_LAB_FIXTURE_PRIVATE_KEY: ${{ secrets.KIT_LAB_FIXTURE_PRIVATE_KEY }}
+        run: node tools/release/signLabFixture.mjs
 
       - name: Build kit packages
         run: node tools/release/adk-kit-release.mjs build
@@ -91,16 +178,13 @@ jobs:
       - name: Kit unit tests
         run: node tools/release/adk-kit-release.mjs test
 
-      - name: publint and are-the-types-wrong
-        run: node tools/release/adk-kit-release.mjs check-packs
-
       - name: Pack tarballs and SBOM
         run: node tools/release/adk-kit-release.mjs pack --out=dist/adk-airgap --source-sha "${GITHUB_SHA}"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
         with:
-          cosign-release: v2.4.1
+          cosign-release: ${{ env.COSIGN_VERSION }}
 
       - name: Sign tarballs
         env:
@@ -144,38 +228,26 @@ jobs:
           cosign sign-blob --yes --tlog-upload=false --key env://COSIGN_PRIVATE_KEY \
             --output-signature "${{ steps.archive.outputs.zip }}.sig" "${{ steps.archive.outputs.zip }}"
 
-      - name: Authenticate to npm with Trusted Publishing
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: '22'
-          registry-url: https://registry.npmjs.org
-
-      - name: npm 11.15 or newer
-        run: npm install -g npm@^11.15.0
-
-      - name: Publish missing versions
+      - name: Publish packed tarballs
         env:
-          ADK_KIT_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '0' || '1' }}
-          ADK_KIT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
-          ADK_KIT_TRUSTED_PUBLISHING: '1'
-          # P24 turns this on after the repository is public. Leave it 0 until then.
-          ADK_KIT_PROVENANCE: '0'
+          ADK_KIT_PUBLISH: '1'
+          # npm provenance needs a public repository and a GitHub-hosted runner.
+          ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
         run: node tools/release/adk-kit-release.mjs publish --dir=dist/adk-airgap
 
       - name: Attach the bundle to the GitHub release
-        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           zip="${{ steps.archive.outputs.zip }}"
-          version="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('dist/adk-airgap/index.json','utf8')).version)")"
+          version="${{ steps.kit.outputs.version }}"
           tag="adk/v${version}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "GitHub release ${tag} already exists"
-            exit 0
+            gh release upload "$tag" "$zip" "${zip}.sha256" "${zip}.sig" --clobber
+          else
+            gh release create "$tag" \
+              "$zip" "${zip}.sha256" "${zip}.sig" \
+              --title "ADK kit ${version}" \
+              --notes-file dist/adk-airgap/RELEASE.txt
           fi
-          gh release create "$tag" \
-            "$zip" "${zip}.sha256" "${zip}.sig" \
-            --title "ADK kit ${version}" \
-            --notes-file dist/adk-airgap/RELEASE.txt

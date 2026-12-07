@@ -37,6 +37,7 @@ describe('installed kassis-addon CLI', () => {
     fs.mkdirSync(packs);
     fs.mkdirSync(client);
     try {
+      runNpm(['pack', '--workspace', '@kassis/addon-api', '--pack-destination', packs], repo);
       runNpm(['pack', '--workspace', '@kassis/addon-sdk', '--pack-destination', packs], repo);
       runNpm(['pack', '--workspace', '@kassis/addon-testkit', '--pack-destination', packs], repo);
       runNpm(['pack', '--workspace', '@kassis/addon-cli', '--pack-destination', packs], repo);
@@ -44,7 +45,7 @@ describe('installed kassis-addon CLI', () => {
         .readdirSync(packs)
         .filter((name) => name.endsWith('.tgz'))
         .map((name) => path.join(packs, name));
-      expect(tarballs).toHaveLength(3);
+      expect(tarballs).toHaveLength(4);
       runNpm(['init', '-y'], client);
       runNpm(['install', ...tarballs, '--no-fund', '--no-audit'], client);
       const version = runCli(client, ['--version']);

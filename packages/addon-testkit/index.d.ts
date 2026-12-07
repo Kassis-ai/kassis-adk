@@ -512,3 +512,19 @@ export interface TestAddonContext {
 }
 
 export function createTestContext(options?: CreateTestContextOptions): TestAddonContext;
+
+export interface HostConformanceCase {
+  readonly id: string;
+  readonly status: 'ok' | 'fail';
+  readonly detail: string;
+}
+
+export interface HostConformanceReport {
+  readonly ok: boolean;
+  readonly cases: readonly HostConformanceCase[];
+}
+
+export function runHostConformance(options: {
+  readonly baseUrl: string;
+  readonly token: string;
+}): Promise<HostConformanceReport>;

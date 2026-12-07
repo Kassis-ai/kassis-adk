@@ -17,7 +17,6 @@ import {
   versionFromAdkTag,
   writeChecksums,
 } from '../../../../tools/release/adkKitReleaseLib.mjs';
-import { npmPublishArgs, packsToPublish } from '../../../../tools/release/publishKitPacks.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
@@ -110,23 +109,12 @@ describe('ADK kit release tag and bundle', () => {
     expect(() => assertPublishAllowed({})).toThrow(/ADK_KIT_PUBLISH/);
     expect(() => assertPublishAllowed({ ADK_KIT_PUBLISH: '1' })).toThrow(/NODE_AUTH_TOKEN/);
     expect(() =>
-      assertPublishAllowed({ ADK_KIT_PUBLISH: '1', ADK_KIT_TRUSTED_PUBLISHING: '1' })
+      assertPublishAllowed({
+        ADK_KIT_PUBLISH: '1',
+        GITHUB_ACTIONS: 'true',
+        ACTIONS_ID_TOKEN_REQUEST_URL: 'https://example.test',
+      })
     ).not.toThrow();
-    expect(() => assertPublishAllowed({ ADK_KIT_DRY_RUN: '1' })).not.toThrow();
-    const packs = [
-      { name: '@kassis/addon-sdk', version: '0.2.0' },
-      { name: '@kassis/mcp-contract', version: '0.2.0' },
-    ];
-    const pending = packsToPublish(packs, (name) => name !== '@kassis/mcp-contract');
-    expect(pending.map((pack) => pack.name)).toEqual(['@kassis/mcp-contract']);
-    expect(npmPublishArgs('pack.tgz', { ADK_KIT_PROVENANCE: '0', ADK_KIT_DRY_RUN: '1' })).toEqual([
-      'publish',
-      'pack.tgz',
-      '--access',
-      'public',
-      '--dry-run',
-    ]);
-    expect(npmPublishArgs('pack.tgz', { ADK_KIT_PROVENANCE: '1' })).toContain('--provenance');
   });
 
   it('limits the release test run to kit unit tests', () => {
@@ -145,19 +133,27 @@ describe('ADK kit release workflow', () => {
   const workflow = parse(text);
   const steps = Object.values(workflow.jobs).flatMap((job) => job.steps ?? []);
 
-  it('opens a Version Packages pull request and publishes with Trusted Publishing', () => {
+  it('pins every third-party action and publishes the fixed group with provenance', () => {
     expect(workflow.on.push.branches).toEqual(['main']);
-    expect(fs.existsSync(path.join(repoRoot, '.github/workflows/adk-release.yml'))).toBe(false);
+    expect(workflow.on.push.tags).toBeUndefined();
     expect(fs.existsSync(path.join(repoRoot, '.github/workflows/publish.yml'))).toBe(false);
+    expect(fs.existsSync(path.join(repoRoot, '.github/workflows/adk-release.yml'))).toBe(false);
     for (const step of steps.filter((step) => step.uses && !step.uses.startsWith('./'))) {
-      expect(step.uses, step.name ?? step.uses).toMatch(/@[0-9a-f]{40}/);
+      expect(step.uses, step.name ?? step.uses).toMatch(/@[0-9a-f]{40}( # .+)?$/);
     }
-    expect(text).toContain('Version Packages');
-    expect(text).toContain('environment: npm-publish');
-    expect(text).toContain('check-packs');
+    expect(workflow.jobs.publish.environment).toBe('npm-publish');
+    expect(text).toContain('secrets.COSIGN_PRIVATE_KEY');
+    expect(text).toContain('secrets.COSIGN_PASSWORD');
+    expect(text).toContain('deploy/release/cosign.pub');
+    expect(text).toContain('checkPublishPacks.mjs');
     expect(text).toContain('adk-kit-release.mjs publish');
-    expect(text).toContain("ADK_KIT_PROVENANCE: '0'");
     expect(text).not.toContain('secrets.NPM_TOKEN');
+    const publisher = fs.readFileSync(path.join(repoRoot, 'tools/release/adk-kit-release.mjs'), 'utf8');
+    expect(publisher).toContain("'--provenance'");
+    expect(publisher).toContain("['publish', tarball");
+    expect(publisher).toContain("['view',");
+    expect(publisher).not.toContain("['stage', 'publish'");
+    expect(text).toContain('npm install -g npm@^11.15.0');
     expect(text).not.toContain('@kassis/');
     expect(text).not.toContain('git push');
     expect(text).not.toContain('git tag');
@@ -165,6 +161,32 @@ describe('ADK kit release workflow', () => {
     expect(text).not.toMatch(/COSIGN_PRIVATE_KEY == ''|COSIGN_PRIVATE_KEY != ''/);
     expect(workflow.jobs.publish.permissions['id-token']).toBe('write');
     expect(workflow.jobs.publish.permissions.contents).toBe('write');
-    expect(workflow.jobs.publish.environment).toBe('npm-publish');
+    expect(workflow.jobs.publish.permissions.actions).toBeUndefined();
+  });
+
+  it('pins the addon template after the snapshot and before publish or build', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('snapshotNext.mjs')).toBeLessThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('pinTemplateKitVersion.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+  });
+
+  it('signs coding profiles with the kit publisher secret before pack', () => {
+    const runs = (job) =>
+      (workflow.jobs[job].steps ?? []).map((step) => step.run ?? '').filter((run) => run.length > 0);
+    const next = runs('next').join('\n');
+    const publish = runs('publish').join('\n');
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeGreaterThan(next.indexOf('pinTemplateKitVersion.mjs'));
+    expect(next.indexOf('signCodingProfiles.mjs')).toBeLessThan(next.indexOf('publish-packages.mjs'));
+    expect(publish.indexOf('signCodingProfiles.mjs')).toBeLessThan(
+      publish.indexOf('adk-kit-release.mjs build')
+    );
+    expect(text).toContain('secrets.KIT_PUBLISHER_PRIVATE_KEY');
+    expect(text).not.toMatch(/BEGIN (PRIVATE|OPENSSH)/);
   });
 });

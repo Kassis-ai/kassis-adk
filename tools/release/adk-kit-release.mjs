@@ -5,7 +5,6 @@
  *   node tools/release/adk-kit-release.mjs check-tag --tag=adk/v0.1.0
  *   node tools/release/adk-kit-release.mjs build
  *   node tools/release/adk-kit-release.mjs test
- *   node tools/release/adk-kit-release.mjs check-packs
  *   node tools/release/adk-kit-release.mjs pack --out=dist/adk-airgap --source-sha=<sha>
  *   node tools/release/adk-kit-release.mjs checksums --dir=dist/adk-airgap
  *   node tools/release/adk-kit-release.mjs archive --dir=dist/adk-airgap
@@ -23,6 +22,7 @@ import {
   SBOM_FILE,
   airgapZipName,
   assertGroupVersion,
+  assertPublishAllowed,
   buildKitSbom,
   kitFixedGroup,
   packFilename,
@@ -32,8 +32,6 @@ import {
   verifyChecksums,
   writeChecksums,
 } from './adkKitReleaseLib.mjs';
-import { checkKitPackages } from './checkPackedPackages.mjs';
-import { publishPackedKits } from './publishKitPacks.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // The kit's own vitest config at the repository root.
@@ -67,6 +65,24 @@ function checkTag() {
   const packages = loadPackages();
   assertGroupVersion(packages, version);
   process.stdout.write(`${packages.map((pkg) => pkg.name).join('\n')}\n`);
+}
+
+function groupVersion() {
+  const packages = loadPackages();
+  const version = packages[0]?.version ?? '';
+  if (!version) throw new Error('kit group is empty');
+  assertGroupVersion(packages, version);
+  process.stdout.write(`${version}\n`);
+}
+
+/** @param {string} name @param {string} version @returns {string} */
+function publishedVersion(name, version) {
+  try {
+    const out = runNpm(['view', `${name}@${version}`, 'version'], repoRoot, 'pipe').trim();
+    return out.split('\n').pop()?.trim() ?? '';
+  } catch {
+    return '';
+  }
 }
 
 function build() {
@@ -130,7 +146,7 @@ function pack() {
     `Kassis ADK kit ${index.version}`,
     '',
     'Air-gap bundle for the changesets fixed group.',
-    'packs/ holds the tarballs published to npm. Provenance is off until the repository is public.',
+    'packs/ holds the tarballs published with npm provenance.',
     `${SBOM_FILE} is the CycloneDX SBOM for that group.`,
     'checksums.txt lists every file here except itself and checksums.txt.sig.',
     'Each tarball has a sibling .sig from cosign (key-based, no transparency log).',
@@ -209,21 +225,44 @@ function archive() {
   process.stdout.write(`${zipPath}\n`);
 }
 
-function checkPacks() {
-  checkKitPackages(loadPackages());
-}
-
 function publish() {
+  assertPublishAllowed(process.env);
   const requested = flag('dir');
   if (!requested) throw new Error('publish requires --dir=<dir>');
-  publishPackedKits(assertInsideRepo(requested), process.env, repoRoot);
+  const dir = assertInsideRepo(requested);
+  const index = JSON.parse(fs.readFileSync(path.join(dir, INDEX_FILE), 'utf8'));
+  if (!index || !Array.isArray(index.packages)) throw new Error('index.json has no packages');
+  for (const item of index.packages) {
+    if (!item || typeof item.file !== 'string' || typeof item.name !== 'string') {
+      throw new Error('index.json entry is not a package');
+    }
+    if (typeof item.version !== 'string' || item.version.length === 0) {
+      throw new Error('index.json entry has no version');
+    }
+    if (item.file.includes('..') || path.isAbsolute(item.file)) {
+      throw new Error(`refusing tarball path ${item.file}`);
+    }
+    const tarball = path.join(dir, item.file);
+    if (!fs.existsSync(tarball)) throw new Error(`tarball is missing: ${item.file}`);
+    if (publishedVersion(item.name, item.version) === item.version) {
+      process.stdout.write(`skip ${item.name}@${item.version} (already on npm)\n`);
+      continue;
+    }
+    process.stdout.write(`publish ${item.name}@${item.version}\n`);
+    // Provenance needs a public source repository on a GitHub-hosted runner.
+    const provenance = process.env.ADK_KIT_PROVENANCE === '1' ? ['--provenance'] : [];
+    runNpm(['publish', tarball, ...provenance, '--access', 'public'], repoRoot, 'inherit');
+    if (publishedVersion(item.name, item.version) !== item.version) {
+      throw new Error(`npm registry does not show ${item.name}@${item.version} after publish`);
+    }
+  }
 }
 
 const commands = {
   'check-tag': checkTag,
+  'group-version': groupVersion,
   build,
   test,
-  'check-packs': checkPacks,
   pack,
   checksums,
   archive,

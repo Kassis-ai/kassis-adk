@@ -6,8 +6,8 @@ import { PublisherTrustError } from './publisherTrustError.mjs';
 import { mergePublisherTrust } from './publisherTrustMerge.mjs';
 import { normalizePublisherTrust } from './publisherTrustNormalize.mjs';
 
-// The host and the kit pass the repository seed via configurePublisherTrustSeed.
-// The seeded file stays with the host. This module does not ship a second copy.
+// Callers pass the @kassis/addon-api trust seed via configurePublisherTrustSeed.
+// This module does not embed a second copy of publisher-trust.json.
 // The packed addon-cli bundles this module into lib/ and copies the seed beside it.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TTL_MS = 15_000;
@@ -22,9 +22,8 @@ let invalidationBound = false;
 let dbWarningWritten = false;
 
 /**
- * Absolute path of the seeded publisher-trust.json. The host and the kit set
- * this to the repository seed. A packed CLI leaves it unset and reads
- * publisher-trust.json beside the bundle.
+ * Absolute path of the seeded publisher-trust.json from @kassis/addon-api.
+ * A packed CLI leaves it unset and reads publisher-trust.json beside the bundle.
  * @param {string} filePath
  */
 export function configurePublisherTrustSeed(filePath) {

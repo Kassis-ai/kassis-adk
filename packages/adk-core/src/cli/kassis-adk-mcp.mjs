@@ -1,8 +1,2 @@
-#!/usr/bin/env node
-/**
- * kassis-adk MCP server. Stdio transport is newline-delimited JSON.
- * The command work is in @kassis/adk-core.
- */
-import { startAdkMcpServer } from '../mcpServer.ts';
-
-await startAdkMcpServer();
+/** @deprecated The MCP server entry lives in @kassis/addon-cli. */
+export * from '@kassis/addon-cli/cli/kassis-adk-mcp';

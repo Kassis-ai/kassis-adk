@@ -18,17 +18,11 @@ export { stripLiteralBodiesForImportScan };
 
 const ROOT = process.cwd();
 
-/** Public verification key copies. Bytes must match. The kit copy is the one prepack and the air-gap bundle read. */
-export const PUBLIC_KEY_COPIES = [
-  'packages/addon-api/keys/addon_verification_public.key',
-  'server/keys/addon_verification_public.key',
-];
+/** No second public-key copy. The kit package owns the key it ships. */
+export const PUBLIC_KEY_COPIES = [];
 
-/** Kit-owned copy first, host copy second. Each pair must stay byte-identical. */
-export const SYNCED_COPIES = [
-  ['packages/addon-api/trust/publisher-trust.json', 'server/core/addon-platform/trust/publisher-trust.json'],
-  ['tools/adk/pack-publish-fields.mjs', 'scripts/pack-publish-fields.mjs'],
-];
+/** No hand-copied pair. Trust is read from the installed kit. One pack script remains. */
+export const SYNCED_COPIES = [];
 
 /**
  * @param {readonly string[]} copies
@@ -76,13 +70,18 @@ const SELF_CONTAINED_KASSIS_PACKAGES = new Set([
   '@kassis/adk-protocol',
   '@kassis/mcp-contract',
   '@kassis/addon-testkit',
+  '@kassis/addon-cli',
   '@kassis/adk-core',
 ]);
 const NODE_BUILTINS = new Set(builtinModules);
 
 /** @type {Array<{ dir: string, label: string, allowNodeBuiltins: boolean }>} */
 const KIT_PACKAGE_SCANS = [
-  { dir: path.join(ROOT, 'packages', 'addon-api'), label: '@kassis/addon-api', allowNodeBuiltins: true },
+  {
+    dir: path.join(ROOT, 'packages', 'addon-api'),
+    label: '@kassis/addon-api',
+    allowNodeBuiltins: true,
+  },
   { dir: path.join(ROOT, 'packages', 'addon-sdk'), label: '@kassis/addon-sdk', allowNodeBuiltins: false },
   {
     dir: path.join(ROOT, 'packages', 'addon-testkit'),
@@ -92,6 +91,12 @@ const KIT_PACKAGE_SCANS = [
   {
     dir: path.join(ROOT, 'packages', 'adk-protocol'),
     label: '@kassis/adk-protocol',
+    allowNodeBuiltins: true,
+  },
+  {
+    dir: path.join(ROOT, 'packages', 'addon-cli'),
+    sourceDir: path.join(ROOT, 'packages', 'addon-cli', 'src'),
+    label: '@kassis/addon-cli',
     allowNodeBuiltins: true,
   },
   {
@@ -223,9 +228,10 @@ function readDependencies(manifest) {
  */
 export function findPackageBoundaryViolations(packageRoot, options = {}) {
   const allowNodeBuiltins = options.allowNodeBuiltins === true;
+  const sourceDir = options.sourceDir ?? packageRoot;
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
   const { declared, violations } = readDependencies(manifest);
-  for (const file of walk(packageRoot)) {
+  for (const file of walk(sourceDir)) {
     const source = stripLiteralBodiesForImportScan(fs.readFileSync(file, 'utf8'));
     const rel = path.relative(packageRoot, file).replace(/\\/g, '/');
     for (const match of source.matchAll(IMPORT_RE)) {
@@ -239,17 +245,16 @@ export function findPackageBoundaryViolations(packageRoot, options = {}) {
 }
 
 function main() {
-  // Copies are compared against the host only in a Kassis checkout. kassis-adk can have a stray
-  // server/ folder (an npm install --prefix server in the wrong window), so look for the key.
-  const hostCheckout = fs.existsSync(path.join(ROOT, 'server', 'keys', 'addon_verification_public.key'));
-  const drift = hostCheckout ? publicKeyCopyDrift() || syncedCopyDrift() : '';
+  // No second copy. Drift stays empty while both lists are empty.
+  const drift = publicKeyCopyDrift() || syncedCopyDrift();
   if (drift) {
     console.error(`ci:packages:addon-sdk-boundary failed — ${drift}`);
     process.exit(1);
   }
   let failed = false;
-  for (const { dir, label, allowNodeBuiltins } of KIT_PACKAGE_SCANS) {
-    const violations = findPackageBoundaryViolations(dir, { allowNodeBuiltins });
+  for (const { dir, sourceDir, label, allowNodeBuiltins } of KIT_PACKAGE_SCANS) {
+    const scanned = sourceDir ?? dir;
+    const violations = findPackageBoundaryViolations(dir, { allowNodeBuiltins, sourceDir: scanned });
     if (violations.length > 0) {
       failed = true;
       console.error(
@@ -257,7 +262,7 @@ function main() {
       );
       for (const v of violations) console.error(`  ${v.code} ${v.file}: '${v.spec}' (${v.reason})`);
     } else {
-      console.log(`ci:packages:addon-sdk-boundary OK (${walk(dir).length} files in ${path.relative(ROOT, dir)})`);
+      console.log(`ci:packages:addon-sdk-boundary OK (${walk(scanned).length} files in ${path.relative(ROOT, scanned)})`);
     }
   }
   if (failed) process.exit(1);

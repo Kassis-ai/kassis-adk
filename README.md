@@ -7,12 +7,13 @@ Published packages (npmjs.com, public, scope `@kassis`):
 
 | Package | Role |
 | --- | --- |
+| `@kassis/addon-api` | Protocol, MCP contract, mandatory contract, coding profiles, verification key |
 | `@kassis/addon-sdk` | Addon contract: `AddonContext` types, manifest v2 schema, KADK codes |
-| `@kassis/addon-cli` | `kassis-addon` and `kassis-adk-mcp` commands |
-| `@kassis/adk-core` | Command library behind the CLI and the MCP server |
-| `@kassis/adk-protocol` | Canonical JSON, content hash, signature verify, publisher trust |
+| `@kassis/addon-cli` | `kassis-addon` and `kassis-adk-mcp` commands, and the command library |
 | `@kassis/addon-testkit` | Assertions for addon packs |
-| `@kassis/mcp-contract` | Typed MCP tool contract |
+| `@kassis/adk-core` | Deprecated re-export of the command library for one minor |
+| `@kassis/adk-protocol` | Deprecated re-export of the protocol for one minor |
+| `@kassis/mcp-contract` | Deprecated re-export of the MCP contract for one minor |
 
 `@kassis/host-sdk`, `@kassis/addon-ui` and `@kassis/agent-kit` belong to the Kassis app. They are published from the Kassis repository, and the kit installs them from npm.
 
@@ -32,10 +33,11 @@ Client documentation is under `docs/developer/technical/adk`. Maintainer notes a
 
 ## Release
 
-To publish all six `@kassis` packages to npm in one step (no 2FA prompt per package),
-see [docs/publishing.md](./docs/publishing.md) (`npm run publish:packages:dry`, then
-`npm run publish:packages`).
+Merging a **Version Packages** pull request to `main` runs
+[`.github/workflows/release.yml`](./.github/workflows/release.yml). That job publishes
+the changesets fixed group with npm Trusted Publishing, checks each version with
+`npm view`, signs the air-gap zip, and attaches it to the GitHub release. A maintainer
+approves the `npm-publish` environment first.
 
-Merging the Version Packages pull request runs `.github/workflows/release.yml`.
-It builds, tests, packs, signs and publishes the changesets fixed group to npmjs.com
-and attaches the signed air-gap bundle to the GitHub release.
+A local dry run does not upload. See [docs/publishing.md](./docs/publishing.md)
+(`npm run publish:packages:dry`).

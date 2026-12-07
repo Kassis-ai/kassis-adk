@@ -1,152 +1,109 @@
-/**
- * HTTP client, verbs, envelope parsers, and the lazy page loader.
- */
-
-export type JsonRequestBody =
-  | Record<string, unknown>
-  | unknown[]
-  | string
-  | number
-  | boolean
-  | null;
-
-export type QueryParamValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | Array<string | number | boolean>;
-
-export interface QueryParams {
-  [key: string]: QueryParamValue;
-}
-
-export type ParseAs = 'json' | 'text' | 'blob' | 'arrayBuffer';
-
-export interface HttpRequestOptions {
-  timeout?: number;
-  headers?: Record<string, string>;
-  signal?: AbortSignal;
-  body?: JsonRequestBody;
-  params?: QueryParams;
-  raw?: boolean;
-  parseAs?: ParseAs;
-  credentials?: RequestCredentials;
-}
+import type { ComponentType } from 'react';
 
 export interface ApiResult<T = unknown> {
   data: T;
 }
 
-export interface ApiEnvelope<T = unknown> {
+export type ApiEnvelope<T = unknown> = {
   success?: boolean;
   data?: T;
   error?: string;
   message?: string;
   [key: string]: unknown;
-}
+};
 
 export type ApiSuccessEnvelope<T> = ApiEnvelope<T>;
 
-export interface HttpError extends Error {
-  readonly status: number;
-  readonly statusText: string;
-  readonly data: unknown;
-}
+export type JsonRequestBody = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
-export interface HttpErrorConstructor {
-  new (status: number, statusText: string, data: unknown): HttpError;
-}
+export type QueryParamValue = string | number | boolean | null | undefined;
 
-export interface IsForbiddenHttpError {
-  (error: unknown): boolean;
+export type QueryParams = Record<string, QueryParamValue>;
+
+export interface RequestOptions {
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+  query?: QueryParams;
 }
 
 export interface EntityClientConfig {
-  params?: QueryParams;
-  headers?: Record<string, string>;
-  timeout?: number;
   data?: JsonRequestBody;
-  signal?: AbortSignal;
-  responseType?: 'json' | 'text' | 'blob' | 'arraybuffer';
+  headers?: Record<string, string>;
+  params?: QueryParams;
 }
 
 export interface EntityApiClient {
-  get<T = unknown>(url: string, config?: EntityClientConfig): Promise<ApiResult<T>>;
-  post<T = unknown>(
-    url: string,
-    body?: JsonRequestBody,
-    config?: EntityClientConfig
-  ): Promise<ApiResult<T>>;
-  put<T = unknown>(
-    url: string,
-    body?: JsonRequestBody,
-    config?: EntityClientConfig
-  ): Promise<ApiResult<T>>;
-  patch<T = unknown>(
-    url: string,
-    body?: JsonRequestBody,
-    config?: EntityClientConfig
-  ): Promise<ApiResult<T>>;
-  postFormData<T = unknown>(
-    url: string,
-    formData: FormData,
-    config?: EntityClientConfig
-  ): Promise<ApiResult<T>>;
-  delete<T = Record<string, unknown>>(
-    url: string,
-    config?: EntityClientConfig
-  ): Promise<ApiResult<T>>;
+  get<T = unknown>(url: string, config?: EntityClientConfig): Promise<{ data: T }>;
+  post<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{ data: T }>;
+  put<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{ data: T }>;
+  postFormData<T = unknown>(url: string, formData: FormData, config?: EntityClientConfig): Promise<{ data: T }>;
+  patch<T = unknown>(url: string, body?: JsonRequestBody, config?: EntityClientConfig): Promise<{ data: T }>;
+  delete<T = Record<string, unknown>>(url: string, config?: EntityClientConfig): Promise<{ data: T }>;
 }
 
-export interface HttpGet {
-  <T = unknown>(path: string, options?: HttpRequestOptions): Promise<ApiResult<T>>;
+export declare const apiClient: EntityApiClient;
+
+export type ApiRequest = {
+  <T = unknown>(path: string): Promise<ApiResult<T>>;
+  <T = unknown>(path: string, options: RequestOptions & { raw?: false }): Promise<ApiResult<T>>;
+  (path: string, options: RequestOptions & { raw: true }): Promise<Response>;
+};
+
+export declare const apiRequest: ApiRequest;
+
+export type HttpGet = <T = unknown>(path: string, options?: RequestOptions) => Promise<ApiResult<T>>;
+
+export declare const get: HttpGet;
+
+export type HttpPost = <T = unknown>(
+  path: string,
+  body?: JsonRequestBody,
+  options?: RequestOptions
+) => Promise<ApiResult<T>>;
+
+export declare const post: HttpPost;
+
+export type HttpPut = <T = unknown>(
+  path: string,
+  body?: JsonRequestBody,
+  options?: RequestOptions
+) => Promise<ApiResult<T>>;
+
+export declare const put: HttpPut;
+
+export type HttpPatch = <T = unknown>(
+  path: string,
+  body?: JsonRequestBody,
+  options?: RequestOptions
+) => Promise<ApiResult<T>>;
+
+export declare const patch: HttpPatch;
+
+export type HttpDel = <T = unknown>(
+  path: string,
+  options?: RequestOptions & { body?: JsonRequestBody | string }
+) => Promise<ApiResult<T>>;
+
+export declare const del: HttpDel;
+
+export type PostFormData = <T = unknown>(
+  path: string,
+  formData: FormData,
+  options?: RequestOptions
+) => Promise<ApiResult<T>>;
+
+export declare const postFormData: PostFormData;
+
+export declare class HttpError extends Error {
+  readonly status: number;
+  readonly statusText: string;
+  readonly data: unknown;
+  constructor(status: number, statusText: string, data: unknown);
 }
 
-export interface HttpPost {
-  <T = unknown>(
-    path: string,
-    body?: JsonRequestBody,
-    options?: HttpRequestOptions
-  ): Promise<ApiResult<T>>;
-}
+export type IsForbiddenHttpError = (error: unknown) => boolean;
 
-export interface HttpPut {
-  <T = unknown>(
-    path: string,
-    body?: JsonRequestBody,
-    options?: HttpRequestOptions
-  ): Promise<ApiResult<T>>;
-}
-
-export interface HttpPatch {
-  <T = unknown>(
-    path: string,
-    body?: JsonRequestBody,
-    options?: HttpRequestOptions
-  ): Promise<ApiResult<T>>;
-}
-
-export interface HttpDel {
-  <T = unknown>(
-    path: string,
-    options?: HttpRequestOptions & { body?: JsonRequestBody | string }
-  ): Promise<ApiResult<T>>;
-}
-
-export interface PostFormData {
-  <T = unknown>(
-    path: string,
-    formData: FormData,
-    options?: HttpRequestOptions
-  ): Promise<ApiResult<T>>;
-}
-
-export interface ApiRequest {
-  <T = unknown>(path: string, options?: HttpRequestOptions): Promise<ApiResult<T>>;
-  (path: string, options: HttpRequestOptions & { raw: true }): Promise<Response>;
-}
+export declare const isForbiddenHttpError: IsForbiddenHttpError;
 
 export interface HttpClient {
   get: HttpGet;
@@ -156,38 +113,43 @@ export interface HttpClient {
   del: HttpDel;
   postFormData: PostFormData;
   request: ApiRequest;
-  HttpError: HttpErrorConstructor;
+  HttpError: typeof HttpError;
 }
 
-export interface ExtractDataArray {
-  (payload: unknown): unknown[];
-}
+export declare const client: HttpClient;
 
-export interface ExtractDataObject {
-  (payload: unknown): Record<string, unknown>;
-}
+export type ExtractDataArray = (payload: unknown) => unknown[];
 
-export interface UnwrapEnvelopeData {
-  <T = unknown>(payload: unknown): T | undefined;
-}
+export declare const extractDataArray: ExtractDataArray;
 
-export interface ExtractEnvelopeData {
-  <T>(response: { data: ApiEnvelope<T> | T } | ApiEnvelope<T> | T): T | undefined;
-}
+export type JsonObject = { [key: string]: JsonRequestBody };
 
-export interface GetApiBase {
-  (): string;
-}
+export type ExtractDataObject = (payload: unknown) => JsonObject;
 
-export interface GetApiUrl {
-  (path: string): string;
-}
+export declare const extractDataObject: ExtractDataObject;
 
-export interface LazyImportRetryOptions {
-  storage?: Storage | null;
-  reload?: () => void;
-}
+export type UnwrapEnvelopeData = <T = unknown>(payload: unknown) => T | undefined;
 
-export interface LazyImportWithRetry {
-  <T>(importer: () => Promise<T>, key: string, options?: LazyImportRetryOptions): Promise<T>;
-}
+export declare const unwrapEnvelopeData: UnwrapEnvelopeData;
+
+export type ExtractEnvelopeData = <T>(
+  response: { data: ApiEnvelope<T> | T } | ApiEnvelope<T> | T
+) => T | undefined;
+
+export declare const extractEnvelopeData: ExtractEnvelopeData;
+
+export type GetApiBase = () => string;
+
+export declare const getApiBase: GetApiBase;
+
+export type GetApiUrl = (path: string) => string;
+
+export declare const getApiUrl: GetApiUrl;
+
+export type LazyImportWithRetry = <T extends { default: ComponentType<Record<string, unknown>> }>(
+  importer: () => Promise<T>,
+  key: string,
+  options?: { storage?: Storage | null; reload?: () => void }
+) => Promise<T>;
+
+export declare const lazyImportWithRetry: LazyImportWithRetry;

@@ -13,13 +13,13 @@ import {
   listFacades,
   listGuardrails,
   searchDocs,
-} from '../../../../packages/adk-core/src/mcpDiscovery.ts';
+} from '../../../../packages/addon-cli/src/kit/mcpDiscovery.ts';
 import {
   callDiscoveryTool,
   DISCOVERY_TOOL_DEFINITIONS,
   isDiscoveryTool,
-} from '../../../../packages/adk-core/src/mcpDiscoveryDefs.ts';
-import { runContainedTool } from '../../../../packages/adk-core/src/mcpServer.ts';
+} from '../../../../packages/addon-cli/src/kit/mcpDiscoveryDefs.ts';
+import { runContainedTool } from '../../../../packages/addon-cli/src/kit/mcpServer.ts';
 
 const DISCOVERY_NAMES = [
   'list_facades',
@@ -120,7 +120,7 @@ describe('offline ADK MCP discovery tools (S2.38 / S2.50)', () => {
     expect(results[0]?.excerpt.length).toBeGreaterThan(0);
     const tiersPath = path.join(
       process.cwd(),
-      'packages/adk-core/src/client-docs/tiers.md'
+      'packages/addon-cli/src/kit/client-docs/tiers.md'
     );
     const tiersOnDisk = fs.readFileSync(tiersPath, 'utf8');
     expect(tiersOnDisk).toContain('Tier 2');

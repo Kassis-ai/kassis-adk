@@ -1,26 +1,23 @@
-/**
- * Addon catalogs and the translation hook. Addons do not import i18next.
- */
+export type TranslationTree = { [key: string]: string | TranslationTree };
 
-export interface TranslationTree {
-  [key: string]: string | TranslationTree;
-}
+export type AddonLocaleLoaders = Record<
+  string,
+  () => Promise<{ default: TranslationTree } | TranslationTree>
+>;
 
-export type AddonLocaleLoader = () => Promise<{ default: TranslationTree } | TranslationTree>;
-
-export interface RegisterAddonLocales {
-  (addonId: string, loaders: Record<string, AddonLocaleLoader>): Promise<void>;
-}
-
-export interface AddonTranslation {
-  t(key: string, options?: Record<string, string | number>): string;
+export interface AddonTranslationApi {
+  t: (key: string, options?: Record<string, string | number>) => string;
   locale: string;
 }
 
-export interface UseAddonTranslation {
-  (addonId: string): AddonTranslation;
-}
+export type RegisterAddonLocales = (addonId: string, loaders: AddonLocaleLoaders) => Promise<void>;
 
-export interface UseLocale {
-  (): string;
-}
+export declare const registerAddonLocales: RegisterAddonLocales;
+
+export type UseAddonTranslation = (addonId: string) => AddonTranslationApi;
+
+export declare const useAddonTranslation: UseAddonTranslation;
+
+export type UseLocale = () => string;
+
+export declare const useLocale: UseLocale;

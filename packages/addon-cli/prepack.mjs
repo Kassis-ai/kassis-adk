@@ -41,16 +41,18 @@ function packageRoot(name) {
   throw new Error(`Package root not found for ${name}`);
 }
 
-const coreRoot = packageRoot('@kassis/adk-core');
-const coreSrc = path.dirname(packageEntry('@kassis/adk-core'));
-const addonApiRoot = packageRoot('@kassis/addon-api');
-const protocolSrc = path.join(addonApiRoot, 'src', 'protocol');
-const kitRoots = [coreRoot, addonApiRoot, packageRoot('@kassis/addon-sdk')].map((root) =>
-  path.resolve(root)
-);
+const kitSrc = path.join(pkgRoot, 'src/kit');
+const apiRoot = packageRoot('@kassis/addon-api');
+const protocolSrc = path.join(apiRoot, 'src', 'protocol');
+const kitRoots = [
+  pkgRoot,
+  apiRoot,
+  packageRoot('@kassis/adk-protocol'),
+  packageRoot('@kassis/addon-sdk'),
+].map((root) => path.resolve(root));
 // Module keys in the bundle are relative to this directory. The repo root would
 // label inlined kit files packages/..., which the installed CLI must not name.
-const bundleRoot = path.dirname(coreRoot);
+const bundleRoot = path.join(repoRoot, 'packages');
 
 fs.rmSync(lib, { recursive: true, force: true });
 fs.mkdirSync(lib, { recursive: true });
@@ -105,7 +107,7 @@ const plugins = [externalPlugin, packageFilesOnly];
 
 await esbuild.build({
   absWorkingDir: bundleRoot,
-  entryPoints: [packageEntry('@kassis/adk-core/cli/kassis-addon')],
+  entryPoints: [path.join(kitSrc, 'cli/kassis-addon.mjs')],
   outfile: path.join(lib, 'kassis-addon.mjs'),
   bundle: true,
   format: 'esm',
@@ -121,7 +123,7 @@ await esbuild.build({
 
 await esbuild.build({
   absWorkingDir: bundleRoot,
-  entryPoints: [packageEntry('@kassis/adk-core/cli/kassis-adk-mcp')],
+  entryPoints: [path.join(kitSrc, 'cli/kassis-adk-mcp.mjs')],
   outfile: path.join(lib, 'kassis-adk-mcp.mjs'),
   bundle: true,
   format: 'esm',
@@ -147,7 +149,7 @@ stripFileComments(path.join(lib, 'kassis-adk-mcp.mjs'));
 
 const profiles = path.join(lib, 'profiles');
 fs.mkdirSync(profiles, { recursive: true });
-const profileSource = path.join(coreRoot, 'profiles');
+const profileSource = path.join(apiRoot, 'profiles');
 for (const profile of fs.readdirSync(profileSource)) {
   if (profile.endsWith('.json')) {
     fs.copyFileSync(path.join(profileSource, profile), path.join(profiles, profile));
@@ -161,9 +163,9 @@ function copyIntoLib(source, name) {
 copyIntoLib(path.join(protocolSrc, 'canonicalJson.mjs'), 'canonicalJson.mjs');
 copyIntoLib(path.join(protocolSrc, 'addonContentHash.mjs'), 'addonContentHash.mjs');
 copyIntoLib(path.join(protocolSrc, 'addonContentHash.config.json'), 'addonContentHash.config.json');
-copyIntoLib(path.join(addonApiRoot, 'trust', 'publisher-trust.json'), 'publisher-trust.json');
+copyIntoLib(path.join(apiRoot, 'trust', 'publisher-trust.json'), 'publisher-trust.json');
 copyIntoLib(
-  path.join(addonApiRoot, 'keys', 'addon_verification_public.key'),
+  path.join(apiRoot, 'keys', 'addon_verification_public.key'),
   'addon_verification_public.key'
 );
 copyIntoLib(packageEntry('@kassis/addon-sdk/codes/kadk-codes.json'), 'kadk-codes.json');
@@ -175,8 +177,8 @@ copyIntoLib(
   packageEntry('@kassis/addon-sdk/schema/process-pack.schema.json'),
   'process-pack.schema.json'
 );
-fs.cpSync(path.join(coreSrc, 'discovery'), path.join(lib, 'discovery'), { recursive: true });
-fs.cpSync(path.join(coreSrc, 'client-docs'), path.join(lib, 'client-docs'), { recursive: true });
+fs.cpSync(path.join(kitSrc, 'discovery'), path.join(lib, 'discovery'), { recursive: true });
+fs.cpSync(path.join(kitSrc, 'client-docs'), path.join(lib, 'client-docs'), { recursive: true });
 fs.cpSync(path.join(repoRoot, 'templates/kassis-addon'), path.join(pkgRoot, 'templates/kassis-addon'), {
   recursive: true,
 });

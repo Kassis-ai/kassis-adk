@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/addonSbom.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/addonSbom.mjs';

@@ -1,23 +1,21 @@
-/**
- * Risk read and display surface addon screens already call.
- */
+import type { ReactNode } from 'react';
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical' | 'sanctioned';
 
-export interface RiskFactorItem {
+export interface FactorBreakdownItem {
   factorCode: string;
   label: string;
   category: string;
   score: number;
   weight: number;
   weightedContribution: number;
+  rawValue?: unknown;
   confidence: number;
   status: string;
   providerId: string;
   computationMode: string;
-  assessmentId: string;
-  rawValue?: unknown;
   reason?: string | null;
+  assessmentId: string;
 }
 
 export interface RiskSnapshotDetail {
@@ -31,8 +29,17 @@ export interface RiskSnapshotDetail {
   level: RiskLevel;
   effectiveAt: string;
   riskModelId: string;
-  factorBreakdown: RiskFactorItem[];
+  factorBreakdown: FactorBreakdownItem[];
   composition: Record<string, unknown>;
+}
+
+export interface RiskFactorBreakdownResponse {
+  subjectType: string;
+  subjectId: string;
+  domain: string;
+  snapshotId: string;
+  version: number;
+  factorBreakdown: FactorBreakdownItem[];
 }
 
 export interface RiskSnapshotQuery {
@@ -42,84 +49,71 @@ export interface RiskSnapshotQuery {
   tenantId?: string;
 }
 
-export interface LinkedRiskEntry {
+export interface LinkedRiskLandscapeEntry {
   subjectType: string;
   subjectId: string;
   linkRole?: string | null;
   snapshot: RiskSnapshotDetail | null;
 }
 
-export interface LinkedRiskLandscape {
+export interface LinkedRiskLandscapeResponse {
   anchor: { subjectType: string; subjectId: string };
   domain: string;
   asOf: string | null;
-  linked: LinkedRiskEntry[];
-}
-
-export interface RiskFactorBreakdown {
-  subjectType: string;
-  subjectId: string;
-  domain: string;
-  snapshotId: string;
-  version: number;
-  factorBreakdown: RiskFactorItem[];
-}
-
-export interface RiskSnapshotBatchQuery {
-  subjectType: string;
-  subjectIds: string[];
-  domain?: string;
-  tenantId?: string;
+  linked: LinkedRiskLandscapeEntry[];
 }
 
 export interface RiskApi {
   getSnapshot(query: RiskSnapshotQuery): Promise<RiskSnapshotDetail | null>;
   getHistory(query: RiskSnapshotQuery & { limit?: number }): Promise<RiskSnapshotDetail[]>;
-  getFactorBreakdown(query: RiskSnapshotQuery): Promise<RiskFactorBreakdown | null>;
-  getSnapshotsBatch(query: RiskSnapshotBatchQuery): Promise<RiskSnapshotDetail[]>;
-  getLandscape(query: RiskSnapshotQuery & { asOf?: string }): Promise<LinkedRiskLandscape | null>;
+  getFactorBreakdown(query: RiskSnapshotQuery): Promise<RiskFactorBreakdownResponse | null>;
+  getSnapshotsBatch(query: {
+    subjectType: string;
+    subjectIds: string[];
+    domain?: string;
+    tenantId?: string;
+  }): Promise<RiskSnapshotDetail[]>;
+  getLandscape(query: RiskSnapshotQuery & { asOf?: string }): Promise<LinkedRiskLandscapeResponse | null>;
 }
+
+export declare const riskApi: RiskApi;
 
 export interface RiskSnapshotCurrentDetail {
   subjectType: string;
   subjectId: string;
-  domain?: string;
-  version?: number;
-  score?: number;
-  level?: string;
+  snapshot?: RiskSnapshotDetail | null;
 }
 
-export interface DispatchRiskSnapshotCurrent {
-  (detail: RiskSnapshotCurrentDetail): void;
-}
+export type DispatchRiskSnapshotCurrent = (detail: RiskSnapshotCurrentDetail) => void;
 
-export interface RiskSnapshotState {
+export declare const dispatchRiskSnapshotCurrent: DispatchRiskSnapshotCurrent;
+
+export interface UseRiskSnapshotResult {
   snapshot: RiskSnapshotDetail | null;
   history: RiskSnapshotDetail[];
   loading: boolean;
   error: string | null;
-  refresh(): Promise<void>;
+  refresh: () => Promise<void>;
 }
 
-export interface UseRiskSnapshot {
-  (query: RiskSnapshotQuery | null): RiskSnapshotState;
-}
+export type UseRiskSnapshot = (query: RiskSnapshotQuery | null) => UseRiskSnapshotResult;
+
+export declare const useRiskSnapshot: UseRiskSnapshot;
 
 export interface RiskLandscapeQuery extends RiskSnapshotQuery {
   asOf?: string;
-  refreshToken?: number;
 }
 
-export interface RiskLandscapeState {
-  landscape: LinkedRiskLandscape | null;
+export interface UseRiskLandscapeResult {
+  landscape: LinkedRiskLandscapeResponse | null;
   loading: boolean;
   error: string | null;
-  refresh(): Promise<void>;
+  refresh: () => Promise<void>;
 }
 
-export interface UseRiskLandscape {
-  (query: RiskLandscapeQuery | null): RiskLandscapeState;
-}
+export type UseRiskLandscape = (query: RiskLandscapeQuery | null) => UseRiskLandscapeResult;
+
+export declare const useRiskLandscape: UseRiskLandscape;
 
 export interface RiskPlatformFlags {
   entity: boolean;
@@ -131,38 +125,42 @@ export interface RiskPlatformFlags {
   investigation: boolean;
 }
 
-export interface UseRiskPlatformFlags {
-  (): RiskPlatformFlags;
-}
+export type UseRiskPlatformFlags = () => RiskPlatformFlags;
+
+export declare const useRiskPlatformFlags: UseRiskPlatformFlags;
+
+export type IsRiskPlatformGraphEnabled = () => boolean;
+
+export declare const isRiskPlatformGraphEnabled: IsRiskPlatformGraphEnabled;
+
+export type ScoreToPlatformLevel = (score: number) => RiskLevel;
+
+export declare const scoreToPlatformLevel: ScoreToPlatformLevel;
+
+export type PlatformLevelBadgeClass = (level: RiskLevel | string | null | undefined) => string;
+
+export declare const platformLevelBadgeClass: PlatformLevelBadgeClass;
+
+export type ResolveAmlDisplayScore = (
+  snapshotScore: number | null | undefined,
+  localScore: number | null | undefined,
+  factorCount?: number
+) => number;
+
+export declare const resolveAmlDisplayScore: ResolveAmlDisplayScore;
 
 export interface EntityRiskGaugeProps {
-  entityId?: string | null;
-  localScore?: number;
+  score?: number | null;
+  level?: RiskLevel | string | null;
   className?: string;
 }
 
+export declare function EntityRiskGauge(input: EntityRiskGaugeProps): ReactNode;
+
 export interface GraphRiskBadgeProps {
-  graphId?: string | null;
-  fallbackScore?: number | null;
-  reasons?: Array<{ text: string }>;
+  level?: RiskLevel | string | null;
+  score?: number | null;
+  className?: string;
 }
 
-export interface IsRiskPlatformGraphEnabled {
-  (): boolean;
-}
-
-export interface PlatformLevelBadgeClass {
-  (level: RiskLevel | string | null | undefined): string;
-}
-
-export interface ResolveAmlDisplayScore {
-  (
-    snapshotScore: number | null | undefined,
-    localScore: number | null | undefined,
-    factorCount?: number
-  ): number;
-}
-
-export interface ScoreToPlatformLevel {
-  (score: number): RiskLevel;
-}
+export declare function GraphRiskBadge(input: GraphRiskBadgeProps): ReactNode;

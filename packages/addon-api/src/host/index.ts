@@ -1,21 +1,24 @@
 /**
- * Host surface for addon frontends. Types only; each area file owns its interfaces.
+ * Host contract for addon frontends. Values are declared, not implemented.
+ * The running host serves `@kassis/host-sdk` and `@kassis/addon-ui`.
  */
-export type * from './version.js';
-export type * from './registries.js';
-export type * from './addonSlots.js';
-export type * from './workspaceApps.js';
-export type * from './httpClient.js';
-export type * from './locales.js';
-export type * from './approvals.js';
-export type * from './risk.js';
-export type * from './echo.js';
-export type * from './caseWorkspace.js';
-export type * from './documents.js';
-export type * from './questionnaires.js';
-export type * from './entities.js';
-export type * from './subjectTypes.js';
-export type * from './intelliGuide.js';
-export type * from './uiPrimitives.js';
-export type * from './uiWidgets.js';
-export type * from './feedback.js';
+/// <reference path="./runtimeModules.d.ts" />
+export * from './approvals.js';
+export * from './caseWorkspace.js';
+export type { HostComponent, HostOpenProps } from './component.js';
+export * from './documents.js';
+export * from './echo.js';
+export * from './entities.js';
+export * from './feedback.js';
+export * from './intelliguide.js';
+export * from './locales.js';
+export * from './questionnaires.js';
+export * from './registries.js';
+export * from './risk.js';
+export * from './slots.js';
+export * from './subjectTypes.js';
+export * from './uiPrimitives.js';
+export * from './version.js';
+export * from './widgets.js';
+export * from './workspace.js';
+export * from './httpClient.js';

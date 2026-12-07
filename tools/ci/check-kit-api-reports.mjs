@@ -1,232 +1,171 @@
 /**
- * Regenerates committed API Extractor reports and fails when:
- * - the report is stale (api-surface check), or
- * - a report changed in this branch/worktree without a .changeset/*.md file in the same change set, or
- * - a breaking API change lacks a minor/major bump in changesets, or
- * - a pull request with a breaking change lacks the api-review label.
+ * API Extractor gate. Each kit package commits etc/<name>.api.md.
+ * The report must match a fresh extract. A diff from the base branch needs a
+ * changeset. A removed or changed signature needs a breaking bump (minor while
+ * the package is 0.x) and, on a pull request, the api-review label.
+ *
+ *   node tools/ci/check-kit-api-reports.mjs
+ *   node tools/ci/check-kit-api-reports.mjs --write
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bumpsFromChangesetText, mergeBumps, reviewReportChange } from './apiReportDiff.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const apiSurfaceScript = path.join(repoRoot, 'tools/adk/api-surface.mjs');
-const REPORT_RE = /^packages\/[^/]+\/etc\/[^/]+\.api\.md$/;
-const CHANGESET_RE = /^\.changeset\/[^/]+\.md$/;
+const extractor = path.join(repoRoot, 'node_modules/@microsoft/api-extractor/bin/api-extractor');
+const write = process.argv.includes('--write');
 
-/** @param {string} p */
-function normalizeGitPath(p) {
-  return p.replace(/\\/g, '/');
-}
-
-/** @param {readonly string[]} args */
-function gitLines(...args) {
-  const result = spawnSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
-  if (result.status !== 0 || !result.stdout) return [];
-  return result.stdout
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}
-
-/** @returns {string | null} */
-function resolveDiffBase() {
-  const event = process.env.GITHUB_EVENT_NAME;
-  const baseRef = process.env.GITHUB_BASE_REF;
-  if (event === 'pull_request' && baseRef) {
-    const remote = `origin/${baseRef}`;
-    const verify = spawnSync('git', ['rev-parse', '--verify', remote], {
-      cwd: repoRoot,
-      encoding: 'utf8',
+/**
+ * @returns {{ name: string, dir: string, config: string, version: string }[]}
+ */
+function packages() {
+  const root = path.join(repoRoot, 'packages');
+  /** @type {{ name: string, dir: string, config: string, version: string }[]} */
+  const found = [];
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const dir = path.join(root, entry.name);
+    const config = path.join(dir, 'api-extractor.json');
+    const manifestPath = path.join(dir, 'package.json');
+    if (!fs.existsSync(config) || !fs.existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (typeof manifest.name !== 'string') continue;
+    found.push({
+      name: manifest.name,
+      dir,
+      config,
+      version: typeof manifest.version === 'string' ? manifest.version : '0.0.0',
     });
-    if (verify.status === 0) return remote;
   }
-  const mergeBase = gitLines('merge-base', 'HEAD', 'main')[0];
-  if (mergeBase) return mergeBase;
-  return null;
-}
-
-/** @param {string | null} base */
-function collectChangedPaths(base) {
-  /** @type {Set<string>} */
-  const paths = new Set();
-  if (base) {
-    for (const line of gitLines('diff', '--name-only', `${base}...HEAD`)) {
-      paths.add(normalizeGitPath(line));
-    }
-  }
-  for (const line of gitLines('diff', '--name-only', 'HEAD')) {
-    paths.add(normalizeGitPath(line));
-  }
-  for (const line of gitLines('diff', '--name-only', '--cached', 'HEAD')) {
-    paths.add(normalizeGitPath(line));
-  }
-  return [...paths];
-}
-
-/** @param {string} reportRel */
-function readReportAtRef(ref, reportRel) {
-  const result = spawnSync('git', ['show', `${ref}:${reportRel}`], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
-  if (result.status !== 0 || !result.stdout) return null;
-  return result.stdout;
-}
-
-/** @param {string} text */
-function exportHeadings(text) {
-  /** @type {Map<string, string>} */
-  const headings = new Map();
-  let inBlock = false;
-  for (const line of text.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed === '```ts') {
-      inBlock = true;
-      continue;
-    }
-    if (trimmed === '```') {
-      inBlock = false;
-      continue;
-    }
-    if (!inBlock || !trimmed.startsWith('export ')) continue;
-    const head = trimmed.split('{')[0].trim();
-    const match = head.match(
-      /^export\s+(?:declare\s+)?(?:default\s+)?(?:abstract\s+)?(?:async\s+)?(?:type|interface|class|function|const|enum)\s+([A-Za-z0-9_]+)/
-    );
-    if (match) headings.set(match[1], head);
-  }
-  return headings;
-}
-
-/** @param {Map<string, string>} before @param {Map<string, string>} after */
-function detectBreaking(before, after) {
-  /** @type {string[]} */
-  const reasons = [];
-  for (const [name, signature] of before) {
-    if (!after.has(name)) {
-      reasons.push(`removed export ${name}`);
-      continue;
-    }
-    if (after.get(name) !== signature) {
-      reasons.push(`changed export ${name}`);
-    }
-  }
-  return reasons;
-}
-
-/** @param {readonly string[]} changedPaths @param {string | null} base */
-function breakingApiChanges(changedPaths, base) {
-  /** @type {string[]} */
-  const reasons = [];
-  const reportPaths = changedPaths.filter((p) => REPORT_RE.test(p));
-  for (const reportRel of reportPaths) {
-    const abs = path.join(repoRoot, reportRel);
-    const afterText = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
-    const after = exportHeadings(afterText);
-    const beforeText =
-      base === null ? null : readReportAtRef(base, reportRel) ?? readReportAtRef('HEAD', reportRel);
-    const before = beforeText ? exportHeadings(beforeText) : new Map();
-    reasons.push(...detectBreaking(before, after));
-  }
-  return reasons;
-}
-
-/** @param {readonly string[]} changedPaths */
-function changesetFilesInChangeSet(changedPaths) {
-  return changedPaths.filter(
-    (p) => CHANGESET_RE.test(p) && !p.endsWith('/README.md') && !p.endsWith('README.md')
-  );
+  return found.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**
- * @param {readonly string[]} changedPaths
- * @returns {boolean}
+ * @param {string} config
  */
-function changesetBumpAllowsBreaking(changedPaths) {
-  const inDiff = changesetFilesInChangeSet(changedPaths);
-  for (const rel of inDiff) {
-    const body = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
-    if (/:\s*(minor|major)\b/m.test(body)) return true;
-  }
-  return false;
+function runExtractor(config) {
+  const args = [extractor, 'run', '--config', config];
+  if (write) args.push('--local');
+  const result = spawnSync(process.execPath, args, { cwd: repoRoot, stdio: 'inherit' });
+  return result.status === 0;
 }
 
-/** @returns {boolean} */
-function pullRequestHasApiReviewLabel() {
-  const prNumber = process.env.GITHUB_PR_NUMBER;
-  const repository = process.env.GITHUB_REPOSITORY;
-  if (!prNumber || !repository || process.env.GITHUB_EVENT_NAME !== 'pull_request') {
-    return true;
+/**
+ * @returns {string | null}
+ */
+function baseRef() {
+  if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main') {
+    return null;
   }
-  const gh = spawnSync(
-    'gh',
-    ['api', `repos/${repository}/pulls/${prNumber}`, '--jq', '.labels[].name'],
-    { cwd: repoRoot, encoding: 'utf8', shell: process.platform === 'win32' }
-  );
-  if (gh.status !== 0) {
-    process.stderr.write(
-      'Could not read pull request labels (install gh and ensure GITHUB_TOKEN is set).\n'
-    );
-    return false;
+  const name = process.env.GITHUB_BASE_REF || 'main';
+  for (const ref of [`origin/${name}`, name]) {
+    const result = spawnSync('git', ['rev-parse', '--verify', '--quiet', ref], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    });
+    if (result.status === 0) return ref;
   }
-  return gh.stdout
-    .split('\n')
-    .map((line) => line.trim())
-    .includes('api-review');
+  return null;
 }
 
-function runApiExtractor() {
-  const result = spawnSync(process.execPath, [apiSurfaceScript], {
+/**
+ * @param {string} ref
+ * @param {string} relative
+ */
+function fileAtRef(ref, relative) {
+  const result = spawnSync('git', ['show', `${ref}:${relative}`], {
     cwd: repoRoot,
-    stdio: 'inherit',
+    encoding: 'utf8',
   });
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  return result.status === 0 ? result.stdout : '';
+}
+
+/**
+ * @returns {Map<string, number>}
+ */
+function changesetBumps() {
+  const dir = path.join(repoRoot, '.changeset');
+  /** @type {Map<string, number>[]} */
+  const maps = [];
+  if (!fs.existsSync(dir)) return new Map();
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith('.md') || name.toLowerCase() === 'readme.md') continue;
+    maps.push(bumpsFromChangesetText(fs.readFileSync(path.join(dir, name), 'utf8')));
+  }
+  return mergeBumps(maps);
+}
+
+function hasApiReviewLabel() {
+  if (process.env.API_REVIEW_LABEL === '1') return true;
+  const eventPath = process.env.GITHUB_EVENT_PATH;
+  if (!eventPath || !fs.existsSync(eventPath)) return false;
+  const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'));
+  const labels = event.pull_request?.labels;
+  if (!Array.isArray(labels)) return false;
+  return labels.some((label) => label && label.name === 'api-review');
 }
 
 function main() {
-  if (!fs.existsSync(apiSurfaceScript)) {
-    process.stderr.write(`Missing ${apiSurfaceScript}\n`);
+  if (!fs.existsSync(extractor)) {
+    process.stderr.write('Install @microsoft/api-extractor (npm install).\n');
     process.exit(1);
   }
-  runApiExtractor();
+  const list = packages();
+  let failed = false;
+  for (const pkg of list) {
+    if (!runExtractor(pkg.config)) {
+      process.stderr.write(`API report drift: ${pkg.name}\n`);
+      failed = true;
+    }
+  }
+  if (failed) process.exit(1);
 
-  const base = resolveDiffBase();
-  const changedPaths = collectChangedPaths(base);
-  const reportChanges = changedPaths.filter((p) => REPORT_RE.test(p));
-  const changesetInDiff = changesetFilesInChangeSet(changedPaths);
-
-  if (reportChanges.length > 0 && changesetInDiff.length === 0) {
-    process.stderr.write(
-      'API Extractor report changed without a changeset.\n' +
-        `Reports: ${reportChanges.join(', ')}\n` +
-        'Add a markdown file under .changeset/ (not README.md) describing the bump.\n'
-    );
+  const base = baseRef();
+  if (!base) {
+    process.stdout.write('API reports match. Changeset check skipped (no base branch).\n');
+    return;
+  }
+  const bumps = changesetBumps();
+  const pullRequest = process.env.GITHUB_EVENT_NAME === 'pull_request';
+  const labeled = hasApiReviewLabel();
+  /** @type {string[]} */
+  const problems = [];
+  for (const pkg of list) {
+    const reports = fs.readdirSync(path.join(pkg.dir, 'etc')).filter((name) => name.endsWith('.api.md'));
+    for (const reportName of reports) {
+      const relative = path.posix.join('packages', path.basename(pkg.dir), 'etc', reportName);
+      const after = fs.readFileSync(path.join(repoRoot, relative), 'utf8');
+      const before = fileAtRef(base, relative);
+      const reasons = reviewReportChange({
+        before,
+        after,
+        version: pkg.version,
+        bump: bumps.get(pkg.name) ?? 0,
+        pullRequest,
+        hasLabel: labeled,
+      });
+      if (reasons.includes('changeset')) {
+        problems.push(`${relative} changed and no changeset names ${pkg.name}`);
+      }
+      if (reasons.includes('bump')) {
+        problems.push(
+          `${relative} changes a signature. ${pkg.name}@${pkg.version} needs a minor changeset while it is 0.x, or a major changeset from 1.0.0.`
+        );
+      }
+      if (reasons.includes('label')) {
+        problems.push(`${relative} changes a signature. The pull request needs the api-review label.`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    process.stderr.write(`${problems.join('\n')}\n`);
     process.exit(1);
   }
-
-  const breaking = breakingApiChanges(changedPaths, base);
-  if (breaking.length > 0) {
-    if (!changesetBumpAllowsBreaking(changedPaths)) {
-      process.stderr.write(
-        'Breaking public API change requires a minor (or major) changeset while packages are 0.x.\n' +
-          `${breaking.join('\n')}\n`
-      );
-      process.exit(1);
-    }
-    if (!pullRequestHasApiReviewLabel()) {
-      process.stderr.write(
-        'Breaking public API change requires the api-review label on this pull request.\n' +
-          `${breaking.join('\n')}\n`
-      );
-      process.exit(1);
-    }
-  }
-
-  process.stdout.write(
-    `kit API reports OK (${reportChanges.length ? `${reportChanges.length} report(s) in diff` : 'no report diff'})\n`
-  );
+  process.stdout.write(`API reports are current against ${base}.\n`);
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

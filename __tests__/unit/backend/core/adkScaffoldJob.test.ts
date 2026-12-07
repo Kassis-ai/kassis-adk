@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AddonJob } from '@kassis/addon-sdk';
 import { describe, expect, it } from 'vitest';
-import { scaffoldProject } from '../../../../packages/adk-core/src/scaffoldFeature.ts';
+import { scaffoldProject } from '../../../../packages/addon-cli/src/kit/scaffoldFeature.ts';
 import { initAddon } from '../../../../tools/adk/scaffold.mjs';
 
 function scaffoldJobOnFreshAddon(name: string): string {

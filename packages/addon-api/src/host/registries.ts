@@ -1,28 +1,28 @@
-/**
- * Registries addon pages use to publish Studio widgets and view extensions.
- * Types only. The host keeps the singletons.
- */
+export interface ExtensionRegistration {
+  component?: unknown;
+  id?: string;
+  priority?: number;
+  label?: string;
+  addon?: string;
+  addonId?: string;
+  permissions?: readonly string[];
+}
 
+/** Studio and page extension points addons register into. */
 export interface ExtensionRegistry {
   subscribe(listener: () => void): () => void;
   getVersion(): number;
-  register(
-    pointName: string,
-    componentOrOptions: unknown,
-    metadata?: Record<string, unknown>
-  ): void;
-  getExtensions(pointName: string): unknown[] | undefined;
+  register(pointName: string, componentOrOptions: unknown, metadata?: Record<string, unknown>): void;
+  getExtensions(pointName: string): readonly ExtensionRegistration[] | undefined;
   unregisterByAddon(addonId: string): number;
   clear(): void;
 }
 
-/** Studio modes that accept an addon widget definition. */
-export type StudioWidgetMode =
-  | 'caseForge'
-  | 'dashForge'
-  | 'docForge'
-  | 'dataBuilder'
-  | 'pageForge';
+export declare const extensionRegistry: ExtensionRegistry;
+
+export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'dataBuilder' | 'pageForge';
+
+export type WidgetStatus = 'functional' | 'beta' | 'placeholder';
 
 export interface AddonWidgetDefinition {
   id: string;
@@ -30,16 +30,16 @@ export interface AddonWidgetDefinition {
   name: string;
   icon: unknown;
   category: string;
-  modes: string[];
+  modes: readonly StudioMode[];
   defaultSize?: { width: number; height: number };
   defaultConfig?: Record<string, unknown>;
   description?: string;
-  status?: 'functional' | 'beta' | 'placeholder';
-  legacyIds?: string[];
+  status?: WidgetStatus;
+  legacyIds?: readonly string[];
   priority?: number;
 }
 
-export interface AddonWidgetCategoryDefinition {
+export interface AddonWidgetCategory {
   id: string;
   addonId: string;
   label: string;
@@ -47,14 +47,17 @@ export interface AddonWidgetCategoryDefinition {
   priority?: number;
 }
 
+/** Studio widget registration. The lazy component is a React node factory. */
 export interface AddonWidgetRegistry {
   registerWidget(definition: AddonWidgetDefinition, lazyComponent: unknown): void;
-  registerCategory(definition: AddonWidgetCategoryDefinition): void;
+  registerCategory(definition: AddonWidgetCategory): void;
   registerShortId(shortId: string, displayName: string): void;
-  getWidgetsForMode(mode: string): unknown[] | undefined;
+  getWidgetsForMode(mode: string): readonly ExtensionRegistration[] | undefined;
   getWidgetComponent(widgetId: string): unknown;
-  getCategories(): unknown[] | undefined;
+  getCategories(): readonly ExtensionRegistration[] | undefined;
   isAddonWidget(widgetId: string): boolean;
   getAddonDisplayName(widgetId: string): string;
   unregisterByAddon(addonId: string): number;
 }
+
+export declare const addonWidgetRegistry: AddonWidgetRegistry;

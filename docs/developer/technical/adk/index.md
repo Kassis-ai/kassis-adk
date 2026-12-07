@@ -42,7 +42,7 @@ flowchart LR
   mcp --> caps
 ```
 
-Tier 1 addons run in the host process. Tier 2 addons run in a child process and do not need their own entry file. The host forwards their HTTP routes and MCP tools. In-repo addon pages load from the host bundle through `/runtime-addons.json`. An addon built outside the repository leaves `@kassis/host-sdk` and `@kassis/addon-ui` external, and the host serves those modules from `/host-sdk/`. Agent principals call MCP tools through the agent registry, which can turn a final decision into an approval request. Approving that request does not run the tool.
+Tier 1 addons run in the host process. Tier 2 addons run in a child process and do not need their own entry file. The host forwards their HTTP routes and MCP tools. In-repo addon pages load from the host bundle through `/runtime-addons.json`. An addon built outside the repository leaves `@kassis/host-sdk` and `@kassis/addon-ui` external, and the host serves those modules from `/host-sdk/`. Those two names are the host runtime, not packages the addon installs. The addon installs `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`. Agent principals call MCP tools through the agent registry, which can turn a final decision into an approval request. Approving that request does not run the tool.
 
 ## Reading order
 
@@ -72,4 +72,5 @@ Related pages that this guide does not copy:
 
 | Date       | Change                                                                                              |
 | ---------- | --------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Addon installs are the four kit packages. `@kassis/host-sdk` and `@kassis/addon-ui` stay host runtime imports. |
 | 2026-11-19 | Named **Platform Engineering (ADK)** as technical owner. Client pages avoid repository paths (S3.11). |

@@ -1,23 +1,40 @@
-/**
- * Changes-since-start comparison. The dropped diff modal is not part of this contract.
- */
-import type { ReactElement } from 'react';
+import type { ReactNode } from 'react';
 
-export type EchoComparisonStatus =
+export type BuildEchoTrackingResourceId = (contextId: string | number, subjectId: string | number) => string;
+
+export declare const buildEchoTrackingResourceId: BuildEchoTrackingResourceId;
+
+export type EchoDiffComparisonStatus =
   | 'compared'
   | 'baseline_unavailable'
   | 'source_unavailable'
   | 'comparison_failed';
 
 export interface EchoStartComparison {
-  status: EchoComparisonStatus;
+  status: EchoDiffComparisonStatus;
   baseline: { version: number; created_at: string | null } | null;
   currentData: Record<string, unknown> | null;
   diff: { summary: Record<string, unknown>; breakingChanges: string[] } | null;
 }
 
+export type ChangesSinceStartEcho = (
+  resourceType: string,
+  resourceId: string | number,
+  context?: Record<string, unknown>
+) => Promise<EchoStartComparison>;
+
+export declare const changesSinceStartEcho: ChangesSinceStartEcho;
+
+export type StartTrackingEcho = (
+  resourceType: string,
+  resourceId: string | number,
+  context?: Record<string, unknown>
+) => Promise<{ created: boolean; baseline: Record<string, unknown> }>;
+
+export declare const startTrackingEcho: StartTrackingEcho;
+
 export interface EchoDiffPreview {
-  status?: EchoComparisonStatus;
+  status?: EchoDiffComparisonStatus;
   baseline?: { version: number; created_at: string | null } | null;
   currentData?: Record<string, unknown> | null;
   diff?: Record<string, unknown> | null;
@@ -25,67 +42,45 @@ export interface EchoDiffPreview {
 }
 
 export interface EchoDiffTemplate {
-  layout?: { widgets?: unknown[] };
-  [key: string]: unknown;
+  title?: string;
+  empty?: string;
 }
 
 export interface EchoDiffRendererProps {
   loading: boolean;
   diffData: EchoDiffPreview | null;
-  template?: EchoDiffTemplate | null;
+  template?: EchoDiffTemplate;
 }
 
 export interface EchoDiffRenderer {
-  render(props: EchoDiffRendererProps): ReactElement;
-  statusDescription(status: EchoComparisonStatus): string | null;
+  render: (props: EchoDiffRendererProps) => ReactNode;
+  statusDescription: (status: EchoDiffComparisonStatus) => string | null;
 }
 
-export interface RegisterEchoDiffRenderer {
-  (resourceType: string, renderer: EchoDiffRenderer): () => void;
-}
+export type RegisterEchoDiffRenderer = (resourceType: string, renderer: EchoDiffRenderer) => () => void;
 
-export interface BuildEchoTrackingResourceId {
-  (contextId: string | number, subjectId: string | number): string;
-}
+export declare const registerEchoDiffRenderer: RegisterEchoDiffRenderer;
 
-export interface ChangesSinceStartEcho {
-  (
-    resourceType: string,
-    resourceId: string | number,
-    context?: Record<string, unknown>
-  ): Promise<EchoStartComparison>;
-}
-
-export interface EchoTrackingStart {
-  created: boolean;
-  baseline: Record<string, unknown>;
-}
-
-export interface StartTrackingEcho {
-  (
-    resourceType: string,
-    resourceId: string | number,
-    context?: Record<string, unknown>
-  ): Promise<EchoTrackingStart>;
-}
-
-export interface OpenEchoChangesParams {
+export interface OpenEchoChangesSinceStartParams {
   resourceType: string;
   resourceId: string | number;
-  context?: Record<string, unknown>;
 }
 
-export interface EchoDiffController {
+export interface UseEchoDiffResult {
   showDiffModal: boolean;
   diffLoading: boolean;
   diffData: EchoDiffPreview | null;
-  openChangesSinceStart(params: OpenEchoChangesParams): Promise<void>;
-  openChangesSinceStartForCaseLink(caseLinkId: number | string): Promise<void>;
-  openChangesSinceStartForEntity(entityId: string | number): Promise<void>;
-  closeModal(): void;
-  setShowDiffModal(open: boolean | ((current: boolean) => boolean)): void;
+  openChangesSinceStart: (params: OpenEchoChangesSinceStartParams) => Promise<void>;
+  openChangesSinceStartForCaseLink: (caseLinkId: number | string) => Promise<void>;
+  openChangesSinceStartForEntity: (entityId: string | number) => Promise<void>;
+  closeModal: () => void;
+  setShowDiffModal: (open: boolean) => void;
 }
 
-export interface UseEchoDiff {
-  (options?: { investigationId?: number | string | null }): EchoDiffController;
+export interface UseEchoDiffOptions {
+  resourceType?: string;
 }
+
+export type UseEchoDiff = (input?: UseEchoDiffOptions) => UseEchoDiffResult;
+
+export declare const useEchoDiff: UseEchoDiff;

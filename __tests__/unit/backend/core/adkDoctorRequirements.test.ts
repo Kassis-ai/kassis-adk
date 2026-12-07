@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { checkAddonTierRefusals } from '@kassis/addon-testkit';
-import { doctorProject } from '../../../../packages/adk-core/src/doctor.ts';
+import { doctorProject } from '../../../../packages/addon-cli/src/kit/doctor.ts';
 
 function writeManifest(dir: string, body: Record<string, unknown>): void {
   fs.writeFileSync(

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { startDevHost } from '../../../../packages/adk-core/src/devHost.ts';
+import { startDevHost } from '../../../../packages/addon-cli/src/kit/devHost.ts';
 
 /** The CLI reports the version in packages/addon-cli/package.json. */
 const CLI_VERSION: string = JSON.parse(

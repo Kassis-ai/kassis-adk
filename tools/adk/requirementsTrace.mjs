@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/requirementsTrace.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/requirementsTrace.mjs';

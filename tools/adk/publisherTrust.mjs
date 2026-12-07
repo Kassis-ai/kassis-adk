@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/publisherTrust.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/publisherTrust.mjs';

@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   findPackageBoundaryViolations,
+  PUBLIC_KEY_COPIES,
+  SYNCED_COPIES,
   publicKeyCopyDrift,
   stripLiteralBodiesForImportScan,
 } from '../../../../../tools/ci/check-addon-sdk-boundary.mjs';
@@ -47,6 +49,7 @@ describe('ci:packages:addon-sdk-boundary', () => {
     ['packages/addon-sdk', {}],
     ['packages/addon-testkit', { allowNodeBuiltins: true }],
     ['packages/adk-protocol', { allowNodeBuiltins: true }],
+    ['packages/addon-cli', { allowNodeBuiltins: true, sourceDir: path.resolve('packages/addon-cli/src') }],
     ['packages/adk-core', { allowNodeBuiltins: true }],
     ['packages/mcp-contract', { allowNodeBuiltins: true }],
   ] as const)('passes the real package at %s', (rel, options) => {
@@ -66,8 +69,9 @@ describe('ci:packages:addon-sdk-boundary', () => {
     expect(stripLiteralBodiesForImportScan(url)).toContain('from "../../server/index.js"');
   });
 
-  // kassis-adk has no host copy to compare against; the host repository runs this check.
-  it.skipIf(!fs.existsSync(path.resolve('server/keys/addon_verification_public.key')))('keeps the vendored public key identical to the host copy', () => {
+  it('does not keep a second public key or trust copy in sync', () => {
+    expect(PUBLIC_KEY_COPIES).toEqual([]);
+    expect(SYNCED_COPIES).toEqual([]);
     expect(publicKeyCopyDrift()).toBe('');
   });
 

@@ -2,19 +2,19 @@
   "name": "@kassis/addon-api",
   "version": "0.2.0",
   "type": "module",
-  "description": "Protocol hashing, signatures, publisher trust, deployment evidence, and MCP tool contracts for the Kassis addon kit.",
+  "description": "Addon contract: protocol, the MCP tool contract, and the host interfaces addon frontends compile against. Ships the verification public key and the publisher trust seed.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
     "directory": "packages/addon-api"
   },
-  "main": "./src/index.mjs",
-  "types": "./src/index.d.ts",
+  "main": "./src/protocol/index.mjs",
+  "types": "./src/protocol/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.mjs"
+      "types": "./src/protocol/index.d.ts",
+      "default": "./src/protocol/index.mjs"
     },
     "./protocol": {
       "types": "./src/protocol/index.d.ts",
@@ -25,12 +25,32 @@
       "default": "./src/mcp/index.ts"
     },
     "./keys/addon_verification_public.key": "./keys/addon_verification_public.key",
-    "./trust/publisher-trust.json": "./trust/publisher-trust.json"
+    "./trust/publisher-trust.json": "./trust/publisher-trust.json",
+    "./mandatory-contract": {
+      "types": "./src/mandatory-contract/mandatoryContract.d.mts",
+      "default": "./src/mandatory-contract/mandatoryContract.mjs"
+    },
+    "./host": {
+      "types": "./src/host/index.ts",
+      "default": "./src/host/index.ts"
+    },
+    "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
+    "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
+    "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "files": [
     "LICENSE",
     "dist",
     "keys",
+    "profiles",
     "trust"
   ],
   "scripts": {
@@ -41,13 +61,13 @@
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public",
-    "main": "./dist/index.js",
-    "types": "./dist/index.d.ts",
+    "main": "./dist/protocol/index.js",
+    "types": "./dist/protocol/index.d.ts",
     "exports": {
       ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js",
-        "default": "./dist/index.js"
+        "types": "./dist/protocol/index.d.ts",
+        "import": "./dist/protocol/index.js",
+        "default": "./dist/protocol/index.js"
       },
       "./protocol": {
         "types": "./dist/protocol/index.d.ts",
@@ -60,7 +80,20 @@
         "default": "./dist/mcp/index.js"
       },
       "./keys/addon_verification_public.key": "./keys/addon_verification_public.key",
-      "./trust/publisher-trust.json": "./trust/publisher-trust.json"
+      "./trust/publisher-trust.json": "./trust/publisher-trust.json",
+      "./mandatory-contract": {
+        "types": "./dist/mandatory-contract/mandatoryContract.d.mts",
+        "import": "./dist/mandatory-contract/mandatoryContract.mjs",
+        "default": "./dist/mandatory-contract/mandatoryContract.mjs"
+      },
+      "./host": {
+        "types": "./dist/host/index.d.ts",
+        "import": "./dist/host/index.js",
+        "default": "./dist/host/index.js"
+      },
+      "./profiles/addon-coding-agent.json": "./profiles/addon-coding-agent.json",
+      "./profiles/addon-coding-agent.v1.json": "./profiles/addon-coding-agent.v1.json",
+      "./profiles/addon-coding-agent.v3.draft.json": "./profiles/addon-coding-agent.v3.draft.json"
     }
   }
 }

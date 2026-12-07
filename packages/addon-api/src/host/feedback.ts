@@ -1,90 +1,69 @@
-/**
- * Confirm, toast, and clipboard helpers addon screens call beside the primitives.
- */
-import type { ReactNode } from 'react';
-
-export type ConfirmDialogVariant = 'default' | 'destructive' | 'warning';
-
 export interface ConfirmDialogOptions {
   title?: string;
   description?: string;
-  confirmText?: string;
-  cancelText?: string;
-  variant?: ConfirmDialogVariant;
+  confirmLabel?: string;
+  cancelLabel?: string;
 }
 
-export interface ConfirmDialog {
-  (options?: ConfirmDialogOptions | string): Promise<boolean>;
-}
+export type ConfirmDialog = (options?: ConfirmDialogOptions | string) => Promise<boolean>;
 
-export interface Confirm {
-  (options: ConfirmDialogOptions | string): Promise<boolean>;
-}
+export declare const confirmDialog: ConfirmDialog;
 
-export interface ConfirmRequest {
-  (options?: ConfirmDialogOptions | string): Promise<boolean>;
-}
+export type Confirm = ConfirmDialog;
 
-export interface UseConfirm {
-  (): ConfirmRequest;
-}
+export declare const confirm: Confirm;
 
-export interface UseConfirmContext {
-  (): ConfirmRequest | null;
-}
+export type UseConfirm = () => ConfirmDialog;
 
-export interface PromptDialogOptions {
+export declare const useConfirm: UseConfirm;
+
+export type UseConfirmContext = () => ConfirmDialog | null;
+
+export declare const useConfirmContext: UseConfirmContext;
+
+export interface PromptDialogInput {
   title?: string;
   description?: string;
-  label?: string;
-  placeholder?: string;
   defaultValue?: string;
-  confirmText?: string;
-  cancelText?: string;
-  multiline?: boolean;
-  rows?: number;
-  required?: boolean;
-  requiredMessage?: string;
-  trim?: boolean;
-  validate?: (value: string) => string | null | undefined;
+  confirmLabel?: string;
+  cancelLabel?: string;
 }
 
-export interface PromptDialog {
-  (options?: PromptDialogOptions | string): Promise<string | null>;
-}
+export type PromptDialog = (options?: PromptDialogInput) => Promise<string | null>;
 
-export interface ToastOptions {
-  title?: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
+export declare const promptDialog: PromptDialog;
+
+export interface ToastInput {
+  title?: string;
+  description?: string;
   variant?: 'default' | 'destructive';
-  duration?: number;
 }
 
 export interface ToastHandle {
   id: string;
-  dismiss(): void;
-  update(next: Partial<ToastOptions>): void;
+  dismiss: () => void;
+  update: (next: Partial<ToastInput>) => void;
 }
 
-export interface Toast {
-  (options: ToastOptions): ToastHandle;
-}
+export type Toast = (props: ToastInput) => ToastHandle;
+
+export declare const toast: Toast;
 
 export interface ToastState {
-  toasts: ToastOptions[];
+  toasts: readonly ToastHandle[];
+}
+
+export interface UseToast extends ToastState {
   toast: Toast;
-  dismiss(toastId?: string): void;
+  dismiss: (toastId?: string) => void;
 }
 
-export interface UseToast {
-  (): ToastState;
-}
+export declare const useToast: () => UseToast;
 
-export interface CopyToClipboard {
-  (text: string): Promise<boolean>;
-}
+export type CopyToClipboard = (text: string) => Promise<boolean>;
 
-export interface DownloadBlob {
-  (blob: Blob, filename: string): void;
-}
+export declare const copyToClipboard: CopyToClipboard;
+
+export type DownloadBlob = (blob: Blob, filename: string) => void;
+
+export declare const downloadBlob: DownloadBlob;

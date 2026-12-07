@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/scaffold.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/scaffold.mjs';

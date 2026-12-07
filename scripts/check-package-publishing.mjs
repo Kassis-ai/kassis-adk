@@ -117,12 +117,15 @@ function failures() {
       fs.mkdirSync(staging);
       extractTarball(tarball, staging);
       const packedManifest = JSON.parse(fs.readFileSync(path.join(staging, 'package', 'package.json'), 'utf8'));
-      const files = Array.isArray(packedManifest.files) ? packedManifest.files.filter((item) => typeof item === 'string') : [];
-      if (!coveredByFiles('LICENSE', files)) {
-        found.push(`${manifest.name} packed manifest files omits LICENSE`);
-      }
       if (!fs.existsSync(path.join(staging, 'package', 'LICENSE'))) {
-        found.push(`${manifest.name} tarball omits LICENSE`);
+        found.push(`${manifest.name} tarball does not contain LICENSE`);
+      }
+      if (packedManifest.license !== 'SEE LICENSE IN LICENSE') {
+        found.push(`${manifest.name} packed license is ${packedManifest.license ?? 'missing'} (expected SEE LICENSE IN LICENSE)`);
+      }
+      const files = Array.isArray(packedManifest.files) ? packedManifest.files.filter((item) => typeof item === 'string') : [];
+      if (!files.includes('LICENSE')) {
+        found.push(`${manifest.name} files does not include LICENSE`);
       }
       const entries = [];
       collectEntries(packedManifest.main, entries);
@@ -150,15 +153,6 @@ function failures() {
     const committed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     if (typeof committed.name !== 'string' || !committed.name.startsWith('@kassis/')) continue;
     if (committed.private === true) continue;
-    const committedFiles = Array.isArray(committed.files)
-      ? committed.files.filter((item) => typeof item === 'string')
-      : [];
-    if (!coveredByFiles('LICENSE', committedFiles)) {
-      found.push(`${committed.name} committed package.json files omits LICENSE`);
-    }
-    if (!fs.existsSync(path.join(packagesDir, name, 'LICENSE'))) {
-      found.push(`${committed.name} is missing LICENSE beside package.json`);
-    }
     const entries = [];
     collectEntries(committed.main, entries);
     collectEntries(committed.types, entries);

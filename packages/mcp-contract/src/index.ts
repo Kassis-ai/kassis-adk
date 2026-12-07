@@ -1,6 +1,11 @@
 /**
- * @deprecated Import from `@kassis/addon-api` or `@kassis/addon-api/mcp`. This entry point is removed in the next major kit release.
+ * @deprecated Import from `@kassis/addon-api/mcp` instead.
+ * This package re-exports that contract for one minor release.
  */
+export {
+  MCP_AGENT_RUN_ID_ARGUMENT,
+  defineMcpTool,
+} from '@kassis/addon-api/mcp';
 export type {
   McpApiClient,
   McpContext,
@@ -13,5 +18,3 @@ export type {
   McpToolDefinition,
   McpToolOutcome,
 } from '@kassis/addon-api/mcp';
-
-export { defineMcpTool, MCP_AGENT_RUN_ID_ARGUMENT } from '@kassis/addon-api/mcp';

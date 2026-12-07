@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/publisherKeys.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/publisherKeys.mjs';

@@ -1,5 +1,4 @@
-/**
- * Marker the clean-room script reads from the host package.
- * The host owns the current value; callers treat it as text.
- */
-export type HostSdkVersion = string;
+/** Marker the clean-room script imports from `@kassis/host-sdk`. */
+export type HostSdkVersion = '0.1.0';
+
+export declare const HOST_SDK_VERSION: HostSdkVersion;

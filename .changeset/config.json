@@ -4,6 +4,7 @@
   "commit": false,
   "fixed": [
     [
+      "@kassis/addon-api",
       "@kassis/addon-sdk",
       "@kassis/adk-core",
       "@kassis/adk-protocol",

@@ -1,5 +1,5 @@
 /**
- * Mirror client ADK markdown into packages/adk-core/src/client-docs for offline
+ * Mirror client ADK markdown into packages/addon-cli/src/kit/client-docs for offline
  * search_docs and addon-cli prepack (lib/client-docs). maintainers.md is excluded.
  *
  *   node tools/adk/sync-client-docs.mjs          # write mirror
@@ -11,8 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const INDEX_PATH = path.join(repoRoot, 'packages/adk-core/src/discovery/docs-index.json');
-const MIRROR_DIR = path.join(repoRoot, 'packages/adk-core/src/client-docs');
+const INDEX_PATH = path.join(repoRoot, 'packages/addon-cli/src/kit/discovery/docs-index.json');
+const MIRROR_DIR = path.join(repoRoot, 'packages/addon-cli/src/kit/client-docs');
 const MAINTAINERS = 'maintainers.md';
 const checkOnly = process.argv.includes('--check');
 
@@ -20,12 +20,28 @@ function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-function loadIndex() {
+function loadIndexFile() {
   const parsed = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
   if (!parsed || !Array.isArray(parsed.documents)) {
     throw new Error(`Invalid docs index: ${INDEX_PATH}`);
   }
-  return parsed.documents;
+  return parsed;
+}
+
+function loadIndex() {
+  return loadIndexFile().documents;
+}
+
+/** Copy each source page into the search_docs excerpt. */
+function writeIndexExcerpts() {
+  const parsed = loadIndexFile();
+  for (const document of parsed.documents) {
+    if (!document || document.path.endsWith(`/${MAINTAINERS}`)) continue;
+    const sourcePath = sourceFile(document);
+    if (!fs.existsSync(sourcePath)) continue;
+    document.text = fs.readFileSync(sourcePath, 'utf8');
+  }
+  fs.writeFileSync(INDEX_PATH, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
 /**
@@ -79,6 +95,7 @@ function sync() {
       fs.writeFileSync(destPath, sourceText);
     }
   }
+  if (!checkOnly) writeIndexExcerpts();
 
   if (fs.existsSync(MIRROR_DIR)) {
     for (const name of fs.readdirSync(MIRROR_DIR)) {
@@ -106,7 +123,7 @@ function main() {
   console.log(
     checkOnly
       ? `sync-client-docs OK (${count} mirrored client pages)`
-      : `sync-client-docs wrote ${count} pages to packages/adk-core/src/client-docs`
+      : `sync-client-docs wrote ${count} pages to packages/addon-cli/src/kit/client-docs`
   );
 }
 

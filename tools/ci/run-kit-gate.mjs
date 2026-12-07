@@ -10,7 +10,7 @@ const node = process.execPath;
 const STEPS = [
   ['lockfile platform packages', node, ['tools/ci/check-lockfile-platforms.mjs', 'package-lock.json']],
   ['build every package', npm, ['run', 'build']],
-  ['API extractor reports', node, ['tools/ci/check-kit-api-reports.mjs']],
+  ['API reports', node, ['tools/ci/check-kit-api-reports.mjs']],
   ['kit boundary', node, ['tools/ci/check-addon-sdk-boundary.mjs']],
   ['guardrail catalogue', node, ['tools/ci/check-guardrail-catalog.mjs']],
   ['client docs mirror', node, ['tools/adk/sync-client-docs.mjs', '--check']],

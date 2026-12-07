@@ -47,6 +47,7 @@ describe('kassis-addon init', () => {
       expect(manifest.signing).toBeUndefined();
       expect(fs.existsSync(path.join(dir, 'src/server/index.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'src/ui/index.ts'))).toBe(false);
+      expect(fs.existsSync(path.join(dir, 'src/ui/host-modules.d.ts'))).toBe(false);
       expect(fs.existsSync(path.join(dir, 'migrations'))).toBe(false);
       expect(fs.existsSync(path.join(dir, 'test/server.test.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, '.gitignore'))).toBe(true);
@@ -57,7 +58,15 @@ describe('kassis-addon init', () => {
       expect(pkg.scripts['build:server']).toContain('--only=server');
       expect(pkg.scripts['build:ui']).toContain('--only=ui');
       expect(pkg.scripts.test).toContain('test/server.test.ts');
+      expect(pkg.dependencies['@kassis/addon-api']).toMatch(/^file:/);
       expect(pkg.dependencies['@kassis/addon-sdk']).toMatch(/^file:/);
+      expect(pkg.dependencies['@kassis/mcp-contract']).toBeUndefined();
+      const template = fs.readFileSync(
+        path.join(repo, 'templates/kassis-addon/package.json'),
+        'utf8'
+      );
+      expect(template).toContain('__KIT_VERSION__');
+      expect(template).not.toMatch(/"@kassis\/addon-sdk": "\^[0-9]/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -73,6 +82,7 @@ describe('kassis-addon init', () => {
       expect(manifest.permissions[0].name).toBe('acme-widget.view');
       expect(manifest.ui.entryFile).toBe('index.js');
       expect(fs.existsSync(path.join(dir, 'src/ui/index.ts'))).toBe(true);
+      expect(fs.existsSync(path.join(dir, 'src/ui/host-modules.d.ts'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'vite.config.mjs'))).toBe(true);
       expect(fs.existsSync(path.join(dir, 'migrations'))).toBe(false);
     } finally {

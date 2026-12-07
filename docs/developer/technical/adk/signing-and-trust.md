@@ -3,11 +3,11 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-12-07
+**Last reviewed:** 2026-11-19
 
 ## Publisher keys
 
-The instance trust store is the database (`platform_addon_publishers` and `platform_addon_publisher_keys`), merged with `server/core/addon-platform/trust/publisher-trust.json`. That file seeds publisher `kassis` so boot and unit tests can verify first-party addons before the database is up.
+The instance trust store is the database (`platform_addon_publishers` and `platform_addon_publisher_keys`), merged with the publisher trust seed shipped in `@kassis/addon-api` (`@kassis/addon-api/trust/publisher-trust.json`). That file seeds publisher `kassis` so boot and unit tests can verify first-party addons before the database is up. The host reads it from the installed package. There is no separate host copy of the seed.
 
 `KASSIS_PUBLISHER_TRUST_FILE`, when set, is a read-only JSON file in the same shape: `publishers` and `keys`, with key status `pending`, `current`, `previous`, or `revoked`. It is merged with the seeded file and the database. A `revoked` key in any source is revoked. A `suspended` publisher in any source is suspended.
 
@@ -29,20 +29,9 @@ Addon load, deploy verification, and the MCP contribution loader call the same t
 
 `kassis-addon sbom` writes a CycloneDX document for the libraries this addon ships. `package` includes `sbom.json` in the `.addon` zip and in the content hash scope.
 
-Signing npm kit tarballs is documented in [Maintainers](./maintainers.md).
+Signing npm kit tarballs is documented in [Maintainers](./maintainers.md). The kit release signs those tarballs, the checksum file, and the air-gap zip with the release key. The public key in that zip is the release key. It is not an addon publisher key, and this change does not replace it.
 
-## Kit release cosign key
-
-The kit signs release tarballs, `checksums.txt`, and the air-gap zip with its own cosign key. The public half committed in this repository is `deploy/release/cosign.pub`. Its SHA-256 is `30a665245983624b173167326be07b8d05dfba830e1c11e0632fef5a303a660c`.
-
-Releases before 2026-12-07 were signed with the previous shared key. Check those assets with this public key. Its SHA-256 is `2b65f3b60e9cebbf81da5419286dd105c79801d29e33aff47cd252285f34aad5`.
-
-```
------BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEA90WbqJ7RYO2GT7kzumwJXTWlW2r
-Zr79Lef4jqeapSF7aIxH/wNqpmG5LNrrHmPa2TmoMRrXkehRLrFjtM4Mxg==
------END PUBLIC KEY-----
-```
+The same release signs the `addon-coding-agent` profile with the kit publisher key and ships that signature in `@kassis/addon-api`. That key is not the release key. Until the new publisher key exists, the release stops and does not invent a signature.
 
 ## Content hash and runtime UI
 
@@ -58,7 +47,9 @@ The runtime UI catalog entry carries `contentHash`. The loader appends it as a q
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | The kit cosign public key changed. The previous public key stays on this page for releases signed before this date.                                                                                                                                                                                                                |
+| 2026-12-07 | The kit release signs the `addon-coding-agent` profile with the kit publisher key. That key is not the release key. |
+| 2026-12-07 | The publisher trust seed ships in `@kassis/addon-api`. The host reads that package. The old host seed file is gone.                                                                                                                                                                                                                 |
+| 2026-12-07 | Kit release signatures stay on the existing release public key. Addon publisher keys on this page are unchanged.                                                                                                                                                                                                                    |
 | 2026-11-19 | Content-hash scope is the kit scope. The file path lives on [Maintainers](./maintainers.md).                                                                                                                                                                                                                                         |
 | 2026-11-19 | Client docs use `kassis-addon sbom`; kit tarball signing moved to [Maintainers](./maintainers.md).                                                                                                                                                                                                                                    |
 | 2026-11-11 | The signature and `contentHash` gate runs before any host registration when an addon loads; a failed load disposes the addon's registrations. Install and update run the same gate on the staged package before promotion.                                                                                                          |

@@ -1,78 +1,27 @@
-/**
- * Questionnaire client the control room calls.
- */
-
 export interface QuestionnaireDomain {
-  domain: string;
-  label: string;
-  subjectTypes: string[];
+  id: string;
+  label?: string;
 }
 
 export interface QuestionnaireTag {
   id: string;
-  domain: string;
   label: string;
-  is_active: boolean;
+  is_active?: boolean;
 }
 
 export interface QuestionnaireTemplate {
   id: string;
-  domain: string;
-  name: string;
-  description: string | null;
-  kind: string | null;
-  version: number;
-  is_published: boolean;
-  is_active: boolean;
-  requires_completion_approval: boolean;
-  section_count: number;
-  question_count: number;
-  rule_count: number;
-  has_risk_score: boolean;
+  domain?: string;
+  name?: string;
 }
 
 export interface QuestionnaireSection {
   id: string;
-  template_id: string;
-  name: string;
-  description: string | null;
-  sort_order: number;
+  name?: string;
 }
 
 export interface QuestionnaireQuestion {
   id: string;
-  library_id: string;
-  template_id: string | null;
-  domain: string;
-  version: number;
-  question_type: string;
-  text: string;
-  description: string | null;
-  required: boolean;
-  reconfirm_on_review: boolean;
-  score: number | null;
-  tag_ids: string[];
-  options: unknown[];
-  links: unknown[];
-  extensions: unknown;
-  sort_order: number;
-  is_library: boolean;
-  section_id: string | null;
-}
-
-export interface QuestionnaireAnswer {
-  id: string;
-  question_id: string;
-  question_version: number;
-  value: string | number | boolean | null;
-  selected_option_ids: string[];
-  score: number | null;
-  tags: unknown[];
-  commit_state: 'draft' | 'committed';
-  carried_from_response_id: string | null;
-  value_source?: 'party' | 'respondent' | 'carried' | null;
-  evidence_note?: string | null;
-  evidence_document_id?: string | null;
 }
 
 export interface QuestionnaireSubject {
@@ -82,81 +31,7 @@ export interface QuestionnaireSubject {
 
 export interface QuestionnaireResponse {
   id: string;
-  domain: string;
-  subject_type: string;
-  subject_id: string;
-  questionnaire_id: string | null;
-  status: 'draft' | 'in_progress' | 'pending_approval' | 'completed' | 'superseded';
-  running_score: number;
-  completed_by: string | null;
-  completed_at: string | null;
-  document_id: string | null;
-  assignee_email?: string | null;
-  due_at?: string | null;
-  template_version_ids: string[];
-  answers: QuestionnaireAnswer[];
-  questions: QuestionnaireQuestion[];
-  sections: QuestionnaireSection[];
-  visible_question_ids: string[];
-  next_review_at: string | null;
-}
-
-export interface QuestionnaireDeleted {
-  id: string;
-  deleted: boolean;
-}
-
-export interface QuestionnaireTemplateDraft {
-  domain: string;
-  name: string;
-  description?: string | null;
-  kind?: string | null;
-}
-
-export interface QuestionnaireTemplatePatch {
-  name?: string;
-  description?: string | null;
-  kind?: string | null;
-  is_published?: boolean;
-  is_active?: boolean;
-  requires_completion_approval?: boolean;
-}
-
-export interface QuestionnaireAnswerDraft {
-  value?: string | number | boolean | null;
-  selected_option_ids?: string[];
-  commit_state: 'draft' | 'committed';
-  evidence_note?: string | null;
-  evidence_document_id?: string | null;
-}
-
-export interface QuestionnaireExplain {
-  visibility: Array<{
-    question_id: string;
-    visible: boolean;
-    code: string;
-    source_question_id: string | null;
-  }>;
-  adapter: Array<{ code: string; detail: string | null }>;
-}
-
-export interface QuestionnaireAnalytics {
-  responses_by_status: Array<{ status: string; count: number }>;
-  committed_by_question: Array<{ question_id: string; bucket: string; count: number }>;
-  drop_off: Array<{ question_id: string; committed: number; responses: number }>;
-}
-
-export interface QuestionnaireCampaignInput {
-  template_id: string;
-  name: string;
-  assignee_email?: string | null;
-  due_at?: string | null;
-  subjects: QuestionnaireSubject[];
-}
-
-export interface QuestionnaireCampaignResult {
-  id: string;
-  subjects: Array<{ subject_id: string; outcome: string; message: string | null }>;
+  status?: string;
 }
 
 export interface QuestionnaireApi {
@@ -165,25 +40,37 @@ export interface QuestionnaireApi {
   createTag(domain: string, label: string): Promise<QuestionnaireTag>;
   updateTag(id: string, patch: { label?: string; is_active?: boolean }): Promise<QuestionnaireTag>;
   listTemplates(domain: string): Promise<QuestionnaireTemplate[]>;
-  createTemplate(input: QuestionnaireTemplateDraft): Promise<QuestionnaireTemplate>;
-  updateTemplate(id: string, patch: QuestionnaireTemplatePatch): Promise<QuestionnaireTemplate>;
-  deleteTemplate(id: string): Promise<QuestionnaireDeleted>;
+  createTemplate(input: {
+    domain: string;
+    name: string;
+    description?: string | null;
+    kind?: string | null;
+  }): Promise<QuestionnaireTemplate>;
+  updateTemplate(
+    id: string,
+    patch: {
+      name?: string;
+      description?: string | null;
+      kind?: string | null;
+      is_published?: boolean;
+      is_active?: boolean;
+      requires_completion_approval?: boolean;
+    }
+  ): Promise<QuestionnaireTemplate>;
+  deleteTemplate(id: string): Promise<{ id: string; deleted: boolean }>;
   getTemplate(id: string): Promise<QuestionnaireTemplate>;
   listSections(templateId: string): Promise<QuestionnaireSection[]>;
   createSection(
     templateId: string,
     input: { name: string; description?: string | null }
   ): Promise<QuestionnaireSection>;
-  updateSection(
-    id: string,
-    patch: { name?: string; description?: string | null }
-  ): Promise<QuestionnaireSection>;
-  deleteSection(id: string): Promise<QuestionnaireDeleted>;
+  updateSection(id: string, patch: { name?: string; description?: string | null }): Promise<QuestionnaireSection>;
+  deleteSection(id: string): Promise<{ id: string; deleted: boolean }>;
   listLibraryQuestions(domain: string): Promise<QuestionnaireQuestion[]>;
   listPackQuestions(domain: string, templateId: string): Promise<QuestionnaireQuestion[]>;
   createQuestion(input: Record<string, unknown>): Promise<QuestionnaireQuestion>;
   updateQuestion(id: string, input: Record<string, unknown>): Promise<QuestionnaireQuestion>;
-  deleteQuestion(id: string): Promise<QuestionnaireDeleted>;
+  deleteQuestion(id: string): Promise<{ id: string; deleted: boolean }>;
   reorderQuestions(orderedIds: string[]): Promise<QuestionnaireQuestion[]>;
   addLibraryQuestionToPack(
     templateId: string,
@@ -205,15 +92,44 @@ export interface QuestionnaireApi {
   saveAnswer(
     responseId: string,
     questionId: string,
-    input: QuestionnaireAnswerDraft
+    input: {
+      value?: string | number | boolean | null;
+      selected_option_ids?: string[];
+      commit_state: 'draft' | 'committed';
+      evidence_note?: string | null;
+      evidence_document_id?: string | null;
+    }
   ): Promise<QuestionnaireResponse>;
   completeResponse(responseId: string): Promise<QuestionnaireResponse>;
   reopenResponse(responseId: string, reason: string): Promise<QuestionnaireResponse>;
   approveResponse(responseId: string): Promise<QuestionnaireResponse>;
   generateEvidence(responseId: string): Promise<QuestionnaireResponse>;
-  explainResponse(responseId: string): Promise<QuestionnaireExplain>;
+  explainResponse(responseId: string): Promise<{
+    visibility: Array<{
+      question_id: string;
+      visible: boolean;
+      code: string;
+      source_question_id: string | null;
+    }>;
+    adapter: Array<{ code: string; detail: string | null }>;
+  }>;
   listPartyFields(domain: string): Promise<Array<{ id: string; label: string }>>;
-  templateAnalytics(templateId: string): Promise<QuestionnaireAnalytics>;
-  createCampaign(input: QuestionnaireCampaignInput): Promise<QuestionnaireCampaignResult>;
+  templateAnalytics(templateId: string): Promise<{
+    responses_by_status: Array<{ status: string; count: number }>;
+    committed_by_question: Array<{ question_id: string; bucket: string; count: number }>;
+    drop_off: Array<{ question_id: string; committed: number; responses: number }>;
+  }>;
+  createCampaign(input: {
+    template_id: string;
+    name: string;
+    assignee_email?: string | null;
+    due_at?: string | null;
+    subjects: Array<{ subject_type: string; subject_id: string }>;
+  }): Promise<{
+    id: string;
+    subjects: Array<{ subject_id: string; outcome: string; message: string | null }>;
+  }>;
   attachDocument(responseId: string, documentId: string): Promise<QuestionnaireResponse>;
 }
+
+export declare const questionnaireApi: QuestionnaireApi;

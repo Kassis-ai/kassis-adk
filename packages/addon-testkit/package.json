@@ -16,14 +16,13 @@
   },
   "main": "./src/index.mjs",
   "types": "./index.d.ts",
+  "bin": {
+    "kassis-host-conformance": "./src/conformance/cli.mjs"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
       "default": "./src/index.mjs"
-    },
-    "./conformance": {
-      "types": "./src/conformance/hostConformance.d.ts",
-      "default": "./src/conformance/runHostConformance.mjs"
     }
   },
   "files": [
@@ -40,16 +39,14 @@
     "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
+    "bin": {
+      "kassis-host-conformance": "./dist/conformance/cli.mjs"
+    },
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js",
         "default": "./dist/index.js"
-      },
-      "./conformance": {
-        "types": "./dist/conformance/hostConformance.d.ts",
-        "import": "./dist/conformance/runHostConformance.mjs",
-        "default": "./dist/conformance/runHostConformance.mjs"
       }
     }
   }

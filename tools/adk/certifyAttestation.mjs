@@ -1,1 +1,1 @@
-export * from '../../packages/adk-core/src/engine/certifyAttestation.mjs';
+export * from '../../packages/addon-cli/src/kit/engine/certifyAttestation.mjs';
