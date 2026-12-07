@@ -25,7 +25,3 @@ fs.rmSync(publishedIndex, { force: true });
 fs.renameSync(emittedIndex, publishedIndex);
 fs.copyFileSync(path.join(pkgRoot, 'src/index.d.ts'), path.join(dist, 'index.d.ts'));
 fs.rmSync(path.join(dist, 'index.d.mts'), { force: true });
-fs.copyFileSync(
-  path.join(pkgRoot, 'src/addonContentHash.config.json'),
-  path.join(dist, 'addonContentHash.config.json')
-);

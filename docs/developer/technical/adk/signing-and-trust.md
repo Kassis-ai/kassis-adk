@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-07
 
 ## Publisher keys
 
@@ -31,6 +31,19 @@ Addon load, deploy verification, and the MCP contribution loader call the same t
 
 Signing npm kit tarballs is documented in [Maintainers](./maintainers.md).
 
+## Kit release cosign key
+
+The kit signs release tarballs, `checksums.txt`, and the air-gap zip with its own cosign key. The public half committed in this repository is `deploy/release/cosign.pub`. Its SHA-256 is `30a665245983624b173167326be07b8d05dfba830e1c11e0632fef5a303a660c`.
+
+Releases before 2026-12-07 were signed with the previous shared key. Check those assets with this public key. Its SHA-256 is `2b65f3b60e9cebbf81da5419286dd105c79801d29e33aff47cd252285f34aad5`.
+
+```
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEA90WbqJ7RYO2GT7kzumwJXTWlW2r
+Zr79Lef4jqeapSF7aIxH/wNqpmG5LNrrHmPa2TmoMRrXkehRLrFjtM4Mxg==
+-----END PUBLIC KEY-----
+```
+
 ## Content hash and runtime UI
 
 `contentHash` covers the addon files in the kit content-hash scope. `frontend/dist/**` is outside that hash. A client publisher (not first-party: `kassis`, `kassis-corp`, or empty) with a `ui` block also signs `uiContentHash` over `frontend/dist/**`. The host refuses the package when that field is missing or no longer matches, and does not serve the UI. First-party addons build that folder in the server image after the manifest is signed, so they do not carry `uiContentHash`. `frontend/src/**`, `frontend/node_modules/**`, `.kassis/**`, `.cursor/**`, `.claude/**`, `.github/**`, `evidence/**` and `test/**` are outside the hash too. A scope change changes every hash. Re-sign with `npm run sign:addons`.
@@ -45,6 +58,7 @@ The runtime UI catalog entry carries `contentHash`. The loader appends it as a q
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | The kit cosign public key changed. The previous public key stays on this page for releases signed before this date.                                                                                                                                                                                                                |
 | 2026-11-19 | Content-hash scope is the kit scope. The file path lives on [Maintainers](./maintainers.md).                                                                                                                                                                                                                                         |
 | 2026-11-19 | Client docs use `kassis-addon sbom`; kit tarball signing moved to [Maintainers](./maintainers.md).                                                                                                                                                                                                                                    |
 | 2026-11-11 | The signature and `contentHash` gate runs before any host registration when an addon loads; a failed load disposes the addon's registrations. Install and update run the same gate on the staged package before promotion.                                                                                                          |

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { canonicalJsonStringify, diffManifestSurface } from '@kassis/adk-protocol';
+import { canonicalJsonStringify, diffManifestSurface } from '@kassis/addon-api/protocol';
 import { cliPackageVersion, recordMachineChecks } from './certifyChecks.mjs';
 import { certifyAttestation } from './certifyAttestation.mjs';
 

@@ -8,6 +8,7 @@
     "node": ">=20"
   },
   "workspaces": [
+    "packages/addon-api",
     "packages/addon-sdk",
     "packages/adk-protocol",
     "packages/mcp-contract",
@@ -16,7 +17,7 @@
     "packages/addon-cli"
   ],
   "scripts": {
-    "build": "npm run build -w packages/addon-sdk -w packages/adk-protocol -w packages/mcp-contract -w packages/addon-testkit -w packages/adk-core -w packages/addon-cli",
+    "build": "npm run build -w packages/addon-api -w packages/addon-sdk -w packages/adk-protocol -w packages/mcp-contract -w packages/addon-testkit -w packages/adk-core -w packages/addon-cli",
     "test": "vitest run",
     "gate": "node tools/ci/run-kit-gate.mjs",
     "adk:api-extract": "node tools/adk/api-surface.mjs",

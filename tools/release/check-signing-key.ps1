@@ -4,7 +4,7 @@
   secrets in Kassis-ai/kassis-adk. Double-click check-signing-key.bat next to this file.
 
 .DESCRIPTION
-  Reads %USERPROFILE%\kassis-release-keys\cosign.key. For each password you type
+  Reads %USERPROFILE%\kassis-kit-keys\cosign.key. For each password you type
   (hidden), cosign derives the public key; a match with cosign.pub proves the
   password. The key and password never reach the screen or a file.
   With a correct password it offers to set COSIGN_PRIVATE_KEY and COSIGN_PASSWORD
@@ -12,7 +12,7 @@
 #>
 $ErrorActionPreference = 'Stop'
 $repo = 'Kassis-ai/kassis-adk'
-$keys = Join-Path $env:USERPROFILE 'kassis-release-keys'
+$keys = Join-Path $env:USERPROFILE 'kassis-kit-keys'
 $private = Join-Path $keys 'cosign.key'
 $public = Join-Path $keys 'cosign.pub'
 $repoPub = Join-Path (Resolve-Path "$PSScriptRoot\..\..").Path 'deploy\release\cosign.pub'
@@ -27,7 +27,7 @@ if (-not (Get-Command cosign -ErrorAction SilentlyContinue)) { throw 'cosign is 
 if (-not (Test-Path $private) -or -not (Test-Path $public)) { throw "cosign.key or cosign.pub is missing in $keys" }
 $expected = Normalize (Get-Content $public -Raw)
 if ((Test-Path $repoPub) -and ((Normalize (Get-Content $repoPub -Raw)) -ne $expected)) {
-  Write-Host 'Warning: deploy\release\cosign.pub in kassis-adk is not the public key in kassis-release-keys.' -ForegroundColor Yellow
+  Write-Host 'Warning: deploy\release\cosign.pub in kassis-adk is not the public key in kassis-kit-keys.' -ForegroundColor Yellow
 }
 
 $password = $null

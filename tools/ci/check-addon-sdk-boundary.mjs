@@ -20,13 +20,13 @@ const ROOT = process.cwd();
 
 /** Public verification key copies. Bytes must match. The kit copy is the one prepack and the air-gap bundle read. */
 export const PUBLIC_KEY_COPIES = [
-  'packages/adk-core/keys/addon_verification_public.key',
+  'packages/addon-api/keys/addon_verification_public.key',
   'server/keys/addon_verification_public.key',
 ];
 
 /** Kit-owned copy first, host copy second. Each pair must stay byte-identical. */
 export const SYNCED_COPIES = [
-  ['packages/adk-core/trust/publisher-trust.json', 'server/core/addon-platform/trust/publisher-trust.json'],
+  ['packages/addon-api/trust/publisher-trust.json', 'server/core/addon-platform/trust/publisher-trust.json'],
   ['tools/adk/pack-publish-fields.mjs', 'scripts/pack-publish-fields.mjs'],
 ];
 
@@ -71,6 +71,7 @@ const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '
 const SKIP_DIR_NAMES = new Set(['node_modules', 'dist', 'coverage', '.git']);
 /** @kassis/* packages verified to import nothing outside themselves (dependency order). */
 const SELF_CONTAINED_KASSIS_PACKAGES = new Set([
+  '@kassis/addon-api',
   '@kassis/addon-sdk',
   '@kassis/adk-protocol',
   '@kassis/mcp-contract',
@@ -81,6 +82,7 @@ const NODE_BUILTINS = new Set(builtinModules);
 
 /** @type {Array<{ dir: string, label: string, allowNodeBuiltins: boolean }>} */
 const KIT_PACKAGE_SCANS = [
+  { dir: path.join(ROOT, 'packages', 'addon-api'), label: '@kassis/addon-api', allowNodeBuiltins: true },
   { dir: path.join(ROOT, 'packages', 'addon-sdk'), label: '@kassis/addon-sdk', allowNodeBuiltins: false },
   {
     dir: path.join(ROOT, 'packages', 'addon-testkit'),

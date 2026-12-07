@@ -1,4 +1,8 @@
 Copyright (c) 2026 Kassis (kassis.ai). All rights reserved.
 
-This software is proprietary and confidential. It may only be used under a
-written licence agreement with Kassis.
+Proprietary software. These packages are published on the public npm registry
+for installation convenience; publication does not grant any open-source licence.
+
+If you have a valid Kassis licence, you may use this software to build, test,
+and deploy addons for your own Kassis deployment. Any other use, copying,
+modification, or distribution requires written permission from Kassis.

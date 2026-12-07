@@ -43,9 +43,10 @@ function packageRoot(name) {
 
 const coreRoot = packageRoot('@kassis/adk-core');
 const coreSrc = path.dirname(packageEntry('@kassis/adk-core'));
-const protocolSrc = path.dirname(packageEntry('@kassis/adk-protocol'));
-const kitRoots = [coreRoot, packageRoot('@kassis/adk-protocol'), packageRoot('@kassis/addon-sdk')].map(
-  (root) => path.resolve(root)
+const addonApiRoot = packageRoot('@kassis/addon-api');
+const protocolSrc = path.join(addonApiRoot, 'src', 'protocol');
+const kitRoots = [coreRoot, addonApiRoot, packageRoot('@kassis/addon-sdk')].map((root) =>
+  path.resolve(root)
 );
 // Module keys in the bundle are relative to this directory. The repo root would
 // label inlined kit files packages/..., which the installed CLI must not name.
@@ -160,9 +161,9 @@ function copyIntoLib(source, name) {
 copyIntoLib(path.join(protocolSrc, 'canonicalJson.mjs'), 'canonicalJson.mjs');
 copyIntoLib(path.join(protocolSrc, 'addonContentHash.mjs'), 'addonContentHash.mjs');
 copyIntoLib(path.join(protocolSrc, 'addonContentHash.config.json'), 'addonContentHash.config.json');
-copyIntoLib(path.join(coreRoot, 'trust', 'publisher-trust.json'), 'publisher-trust.json');
+copyIntoLib(path.join(addonApiRoot, 'trust', 'publisher-trust.json'), 'publisher-trust.json');
 copyIntoLib(
-  path.join(coreRoot, 'keys', 'addon_verification_public.key'),
+  path.join(addonApiRoot, 'keys', 'addon_verification_public.key'),
   'addon_verification_public.key'
 );
 copyIntoLib(packageEntry('@kassis/addon-sdk/codes/kadk-codes.json'), 'kadk-codes.json');

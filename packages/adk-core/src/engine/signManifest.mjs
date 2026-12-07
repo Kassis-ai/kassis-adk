@@ -15,7 +15,7 @@ async function loadSignerModule(fileName) {
   if (globalThis.__KASSIS_ADK_PACKED__ === true) {
     throw new Error(`${fileName} is missing from the CLI package`);
   }
-  return import('@kassis/adk-protocol');
+  return import('@kassis/addon-api/protocol');
 }
 
 async function canonicalString(body) {

@@ -43,6 +43,7 @@ afterEach(() => {
 
 describe('ci:packages:addon-sdk-boundary', () => {
   it.each([
+    ['packages/addon-api', { allowNodeBuiltins: true }],
     ['packages/addon-sdk', {}],
     ['packages/addon-testkit', { allowNodeBuiltins: true }],
     ['packages/adk-protocol', { allowNodeBuiltins: true }],

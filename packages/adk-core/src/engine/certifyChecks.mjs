@@ -106,10 +106,10 @@ export function cliPackageVersion() {
 function contentHashOf(addonDir) {
   const beside = path.join(here, 'addonContentHash.mjs');
   // The packed CLI copies the hasher beside the bundle and does not install
-  // @kassis/adk-protocol. Resolve the package only when that copy is absent.
+  // @kassis/addon-api/protocol. Resolve the package only when that copy is absent.
   const specifier = fs.existsSync(beside)
     ? beside
-    : createRequire(import.meta.url).resolve('@kassis/adk-protocol');
+    : createRequire(import.meta.url).resolve('@kassis/addon-api/protocol');
   const script = [
     "import { pathToFileURL } from 'node:url';",
     `const loaded = await import(pathToFileURL(${JSON.stringify(specifier)}).href);`,

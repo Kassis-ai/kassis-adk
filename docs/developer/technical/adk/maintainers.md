@@ -3,13 +3,13 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-07
 
 This page is for people who build, verify, and ship the Addon Development Kit from the **kassis** repository. Addon developers who install `@kassis/addon-cli` from the registry should use the other ADK pages and [Install](./install.md).
 
 ## Workspace packages and CLI entry
 
-Inside the kassis checkout, `kassis-addon` is `tools/adk/kassis-addon.mjs`. `npm run create-addon` forwards to `init`. The MCP server entry is `tools/adk/kassis-adk-mcp.mjs`. Those two files are wrappers. `@kassis/addon-cli` bin and prepack load `@kassis/adk-core/cli/kassis-addon` and `@kassis/adk-core/cli/kassis-adk-mcp`. They do not resolve `tools/adk`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack also copies `server/core/addon-platform/trust/publisher-trust.json` and `templates/kassis-addon` from the checkout, and the public key from `packages/adk-core/keys/addon_verification_public.key`. That file must stay byte-identical to `server/keys/addon_verification_public.key` (`npm run ci:packages:addon-sdk-boundary`). `npm run ci:adk:extraction-manifest` lists every relative import into a moving path and every checkout file the kit still opens (`docs/plans/remediation/adk-extraction-manifest.json`). It does not scan `packages/addon-cli/lib`. That folder is gitignored prepack output, and the same reads are already recorded from the source files.
+Inside the kassis checkout, `kassis-addon` is `tools/adk/kassis-addon.mjs`. `npm run create-addon` forwards to `init`. The MCP server entry is `tools/adk/kassis-adk-mcp.mjs`. Those two files are wrappers. `@kassis/addon-cli` bin and prepack load `@kassis/adk-core/cli/kassis-addon` and `@kassis/adk-core/cli/kassis-adk-mcp`. They do not resolve `tools/adk`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack also copies `server/core/addon-platform/trust/publisher-trust.json` and `templates/kassis-addon` from the checkout, and the public key from `packages/addon-api/keys/addon_verification_public.key`. That file must stay byte-identical to `server/keys/addon_verification_public.key` (`npm run ci:packages:addon-sdk-boundary`). `npm run ci:adk:extraction-manifest` lists every relative import into a moving path and every checkout file the kit still opens (`docs/plans/remediation/adk-extraction-manifest.json`). It does not scan `packages/addon-cli/lib`. That folder is gitignored prepack output, and the same reads are already recorded from the source files.
 
 Public workspaces live under `packages/`. Offline maintainer pack:
 
@@ -68,19 +68,22 @@ The script builds the six dist packages, packs them, and installs those tarballs
 
 ## Kit release
 
-A tag `adk/vX.Y.Z` runs `.github/workflows/adk-release.yml`. The version after `adk/v` must match every package in the single changesets `fixed` group. The workflow reads that group from `.changeset/config.json`. It does not keep a second package list, so a package added to the group is built, tested, and published with the rest.
+A push to `main` runs `.github/workflows/release.yml`. When a changeset is present, the changesets action opens or updates one pull request titled **Version Packages**. Merging that pull request is the release. The workflow reads the package list from the single changesets `fixed` group in `.changeset/config.json`. It does not keep a second package list.
 
-The workflow builds those packages, runs the kit unit tests (not the full monorepo suite), packs each one, writes a CycloneDX SBOM (`sbom.cdx.json`), and signs the tarballs and `checksums.txt` with the Stage A cosign key. It then stages those exact tarballs on npmjs.com under the `@kassis` org (`npm stage publish --access public`). Nothing is live until a maintainer approves each staged version with 2FA on npmjs.com (Staged Packages) or with `npm stage approve`. It adds `--provenance` only when the repository is public and the runner is GitHub-hosted, because npm refuses provenance from a private repository. It then attaches `kassis-adk-X.Y.Z-airgap.zip`, its `.sha256`, and its `.sig` to the GitHub release for the tag. `verify.sh` inside the zip checks `checksums.txt` with the bundled `cosign.pub`. Compare that public key with the copy distributed on a separate channel before trusting the bundle. The workflow does not create or push the tag.
+The publish job runs in the GitHub environment `npm-publish`. Add a required reviewer on that environment before the first real publish. The job builds the fixed group, runs the kit unit tests, runs `publint` and `are-the-types-wrong` in each package, packs each one, writes a CycloneDX SBOM (`sbom.cdx.json`), and signs the tarballs, `checksums.txt`, and the air-gap zip with the kit cosign key. It publishes any packed version that is not already on npm (`npm publish`, not staged publish) through npm Trusted Publishing. `--provenance` stays off until this repository is public. It then checks `npm view` for every package version and attaches `kassis-adk-X.Y.Z-airgap.zip`, its `.sha256`, and its `.sig` to the GitHub release `adk/vX.Y.Z` when that release does not already exist. `verify.sh` inside the zip checks `checksums.txt` with the bundled `cosign.pub`. Compare that public key with the copy distributed on a separate channel before trusting the bundle.
+
+A manual run of the same workflow publishes missing versions without a new changeset. Leave **dry_run** on to pack and check without uploading. Turn it off to publish. The first real run publishes `mcp-contract` `0.2.0`, which missed the earlier release, and skips the packages already at `0.2.0`.
+
+Before that run, on npmjs.com, add a trusted publisher for each package in the fixed group: this repository, workflow `release.yml`. The first publish of a new package name may need one manual `npm publish` before Trusted Publishing applies.
 
 Repository secrets, set in GitHub and not committed:
 
 | Secret | Role |
 | --- | --- |
-| `NPM_TOKEN` | npmjs.com granular access token, **Read and write (stage only)**, on the `@kassis` packages. The workflow passes it as `NODE_AUTH_TOKEN` for `https://registry.npmjs.org`. After the first release, add a stage-only trusted publisher (this repository, `adk-release.yml`) to each package and delete the token. |
-| `COSIGN_PRIVATE_KEY` | Same key as the [client release pipeline](../deployment/release-pipeline.md). |
+| `COSIGN_PRIVATE_KEY` | Kit cosign key. Signs release tarballs and the air-gap zip. Not the Kassis host-image key. |
 | `COSIGN_PASSWORD` | Password for that key. |
 
-`deploy/release/cosign.pub` is the matching public key. The first publish is a person pushing the tag. Do not publish from a workstation with a copied token in the repo.
+`deploy/release/cosign.pub` is the matching public key. The workflow does not read `NPM_TOKEN`. Delete that secret after the first Trusted Publishing run succeeds. Do not publish from a workstation with a copied token in the repo.
 
 ## Reference addon (repository CI)
 
@@ -114,6 +117,7 @@ The signed profile is `packages/adk-core/profiles/addon-coding-agent.json` (vers
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | One release workflow. Merging the Version Packages pull request publishes through Trusted Publishing after approval on the `npm-publish` environment. Provenance stays off. The kit cosign key is no longer the host-image key. |
 | 2026-11-19 | The extraction manifest check skips `packages/addon-cli/lib`. A local `npm pack` of the CLI no longer fails the gate on reads the source files already list. |
 | 2026-11-19 | Prepack and the air-gap bundle read the public key from `packages/adk-core/keys`. CI fails if those bytes differ from `server/keys`. The extraction manifest lists the checkout files the kit still opens, including `publisher-trust.json` and `templates/kassis-addon`. |
 | 2026-11-19 | Coding profiles live only in `packages/adk-core/profiles`. The package build copies that directory into dist. Packed `init` writes the `kassis-addon` command. |

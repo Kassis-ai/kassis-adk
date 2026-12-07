@@ -12,7 +12,7 @@ import {
   computeAddonContentHash,
   isContentHash,
   listAddonContentFiles,
-} from '@kassis/adk-protocol';
+} from '@kassis/addon-api/protocol';
 import type { CommandResult, JsonObject, JsonValue } from './types.ts';
 import { commandResult, failure, isRecordValue, readJson } from './issues.ts';
 

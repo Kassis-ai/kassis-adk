@@ -2,8 +2,8 @@
   "name": "@kassis/mcp-contract",
   "version": "0.2.0",
   "type": "module",
-  "description": "Typed MCP tool contract shared by the host, core MCP server, and addons.",
-  "license": "UNLICENSED",
+  "description": "Deprecated re-export of @kassis/addon-api MCP surfaces. Prefer @kassis/addon-api.",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kassis-ai/kassis-adk.git",
@@ -17,7 +17,11 @@
       "default": "./src/index.ts"
     }
   },
+  "dependencies": {
+    "@kassis/addon-api": "0.2.0"
+  },
   "files": [
+    "LICENSE",
     "dist"
   ],
   "scripts": {

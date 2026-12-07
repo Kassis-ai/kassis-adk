@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildCanonicalManifestString } from '@kassis/adk-protocol';
+import { buildCanonicalManifestString } from '@kassis/addon-api/protocol';
 import { keyIsTrusted, loadPublisherTrustPolicy } from './publisherTrust.mjs';
 import { besideThenCheckout } from './kitPaths.mjs';
 
@@ -19,7 +19,7 @@ const publicKeyPath = besideThenCheckout(
   import.meta.url,
   'addon_verification_public.key',
   'packages',
-  'adk-core',
+  'addon-api',
   'keys',
   'addon_verification_public.key'
 );

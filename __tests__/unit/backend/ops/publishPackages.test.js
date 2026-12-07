@@ -80,12 +80,13 @@ describe('publish-packages helpers', () => {
     }
   });
 
-  it('documents the manual publish workflow', () => {
+  it('documents the release workflow', () => {
     const doc = fs.readFileSync(path.join(repoRoot, 'docs/publishing.md'), 'utf8');
-    const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/publish.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
     expect(doc).toContain('Bypass two-factor authentication');
     expect(doc).toContain('publish:packages:dry');
+    expect(doc).toContain('release.yml');
     expect(workflow).toContain('workflow_dispatch');
-    expect(workflow).not.toMatch(/push:/);
+    expect(workflow).toContain('Trusted Publishing');
   });
 });

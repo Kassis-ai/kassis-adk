@@ -29,3 +29,6 @@ function move(fromName, toName) {
 
 move('index.mjs', 'index.js');
 move('index.d.mts', 'index.d.ts');
+fs.cpSync(path.join(pkgRoot, 'src', 'conformance'), path.join(dist, 'conformance'), {
+  recursive: true,
+});

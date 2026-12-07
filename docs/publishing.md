@@ -66,18 +66,13 @@ If you prefer OTP instead of a bypass token (one code for the whole run; codes e
 node tools/release/publish-packages.mjs --otp=123456
 ```
 
-## 5. GitHub Actions (optional)
+## 5. GitHub Actions
 
-Workflow [`.github/workflows/publish.yml`](../.github/workflows/publish.yml) runs on **workflow_dispatch** only (no automatic publish on push or tag).
+Workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) opens the Version Packages pull request on every push to `main` that has a changeset. Merging that pull request publishes. A manual run publishes any fixed-group version that is not on npm yet.
 
-1. Add repository secret **`NPM_TOKEN`** with the same granular token, **or**
-2. On npmjs.com, configure **Trusted Publishing** for each package (GitHub Actions, this repo, workflow `publish.yml`) and you can remove the token after OIDC is proven.
+npm auth is Trusted Publishing for this repository and workflow `release.yml`. The publish job waits for approval on the GitHub environment `npm-publish`. **dry_run** packs and checks without uploading.
 
-In the GitHub UI: **Actions** → **Publish @kassis packages** → **Run workflow**. You can turn on **dry_run** to validate without uploading.
-
-## 6. Tag-based kit release (separate path)
-
-Pushing `adk/vX.Y.Z` still runs [`.github/workflows/adk-release.yml`](../.github/workflows/adk-release.yml), which stages signed tarballs for the air-gap bundle. That path is unrelated to `npm run publish:packages`. Use the command in this doc when you want direct registry publish without staged approval.
+`npm run publish:packages` remains the workstation path in the sections above. The workflow does not read `NPM_TOKEN`.
 
 ## Troubleshooting
 

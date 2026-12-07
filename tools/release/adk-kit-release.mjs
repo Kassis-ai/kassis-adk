@@ -1,10 +1,11 @@
 /**
- * ADK kit release commands used by .github/workflows/adk-release.yml.
+ * ADK kit release commands used by .github/workflows/release.yml.
  * Does not push tags. publish runs only when ADK_KIT_PUBLISH=1.
  *
  *   node tools/release/adk-kit-release.mjs check-tag --tag=adk/v0.1.0
  *   node tools/release/adk-kit-release.mjs build
  *   node tools/release/adk-kit-release.mjs test
+ *   node tools/release/adk-kit-release.mjs check-packs
  *   node tools/release/adk-kit-release.mjs pack --out=dist/adk-airgap --source-sha=<sha>
  *   node tools/release/adk-kit-release.mjs checksums --dir=dist/adk-airgap
  *   node tools/release/adk-kit-release.mjs archive --dir=dist/adk-airgap
@@ -22,7 +23,6 @@ import {
   SBOM_FILE,
   airgapZipName,
   assertGroupVersion,
-  assertPublishAllowed,
   buildKitSbom,
   kitFixedGroup,
   packFilename,
@@ -32,6 +32,8 @@ import {
   verifyChecksums,
   writeChecksums,
 } from './adkKitReleaseLib.mjs';
+import { checkKitPackages } from './checkPackedPackages.mjs';
+import { publishPackedKits } from './publishKitPacks.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // The kit's own vitest config at the repository root.
@@ -128,7 +130,7 @@ function pack() {
     `Kassis ADK kit ${index.version}`,
     '',
     'Air-gap bundle for the changesets fixed group.',
-    'packs/ holds the tarballs published with npm provenance.',
+    'packs/ holds the tarballs published to npm. Provenance is off until the repository is public.',
     `${SBOM_FILE} is the CycloneDX SBOM for that group.`,
     'checksums.txt lists every file here except itself and checksums.txt.sig.',
     'Each tarball has a sibling .sig from cosign (key-based, no transparency log).',
@@ -207,31 +209,26 @@ function archive() {
   process.stdout.write(`${zipPath}\n`);
 }
 
-function publish() {
-  assertPublishAllowed(process.env);
-  const requested = flag('dir');
-  if (!requested) throw new Error('publish requires --dir=<dir>');
-  const dir = assertInsideRepo(requested);
-  const index = JSON.parse(fs.readFileSync(path.join(dir, INDEX_FILE), 'utf8'));
-  if (!index || !Array.isArray(index.packages)) throw new Error('index.json has no packages');
-  for (const item of index.packages) {
-    if (!item || typeof item.file !== 'string' || typeof item.name !== 'string') {
-      throw new Error('index.json entry is not a package');
-    }
-    if (item.file.includes('..') || path.isAbsolute(item.file)) {
-      throw new Error(`refusing tarball path ${item.file}`);
-    }
-    const tarball = path.join(dir, item.file);
-    if (!fs.existsSync(tarball)) throw new Error(`tarball is missing: ${item.file}`);
-    process.stdout.write(`stage ${item.name}\n`);
-    // npm provenance needs a public source repository on a GitHub-hosted runner.
-    const provenance = process.env.ADK_KIT_PROVENANCE === '1' ? ['--provenance'] : [];
-    // Staged: a maintainer approves each version with 2FA on npmjs.com before it goes live.
-    runNpm(['stage', 'publish', tarball, ...provenance, '--access', 'public'], repoRoot, 'inherit');
-  }
+function checkPacks() {
+  checkKitPackages(loadPackages());
 }
 
-const commands = { 'check-tag': checkTag, build, test, pack, checksums, archive, publish };
+function publish() {
+  const requested = flag('dir');
+  if (!requested) throw new Error('publish requires --dir=<dir>');
+  publishPackedKits(assertInsideRepo(requested), process.env, repoRoot);
+}
+
+const commands = {
+  'check-tag': checkTag,
+  build,
+  test,
+  'check-packs': checkPacks,
+  pack,
+  checksums,
+  archive,
+  publish,
+};
 const command = process.argv[2];
 if (!command || !(command in commands)) {
   process.stderr.write(`Usage: node tools/release/adk-kit-release.mjs <${Object.keys(commands).join('|')}>\n`);

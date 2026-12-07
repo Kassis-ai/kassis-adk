@@ -118,6 +118,12 @@ function failures() {
       extractTarball(tarball, staging);
       const packedManifest = JSON.parse(fs.readFileSync(path.join(staging, 'package', 'package.json'), 'utf8'));
       const files = Array.isArray(packedManifest.files) ? packedManifest.files.filter((item) => typeof item === 'string') : [];
+      if (!coveredByFiles('LICENSE', files)) {
+        found.push(`${manifest.name} packed manifest files omits LICENSE`);
+      }
+      if (!fs.existsSync(path.join(staging, 'package', 'LICENSE'))) {
+        found.push(`${manifest.name} tarball omits LICENSE`);
+      }
       const entries = [];
       collectEntries(packedManifest.main, entries);
       collectEntries(packedManifest.types, entries);
@@ -144,6 +150,15 @@ function failures() {
     const committed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     if (typeof committed.name !== 'string' || !committed.name.startsWith('@kassis/')) continue;
     if (committed.private === true) continue;
+    const committedFiles = Array.isArray(committed.files)
+      ? committed.files.filter((item) => typeof item === 'string')
+      : [];
+    if (!coveredByFiles('LICENSE', committedFiles)) {
+      found.push(`${committed.name} committed package.json files omits LICENSE`);
+    }
+    if (!fs.existsSync(path.join(packagesDir, name, 'LICENSE'))) {
+      found.push(`${committed.name} is missing LICENSE beside package.json`);
+    }
     const entries = [];
     collectEntries(committed.main, entries);
     collectEntries(committed.types, entries);
