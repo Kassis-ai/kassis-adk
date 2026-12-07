@@ -32,9 +32,7 @@
   },
   "files": [
     "dist",
-    "keys",
-    "profiles",
-    "trust"
+    "profiles"
   ],
   "scripts": {
     "build": "node build.mjs",

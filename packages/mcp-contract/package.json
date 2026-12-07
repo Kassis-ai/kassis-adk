@@ -2,7 +2,7 @@
   "name": "@kassis/mcp-contract",
   "version": "0.2.0",
   "type": "module",
-  "description": "Typed MCP tool contract shared by the host, core MCP server, and addons.",
+  "description": "Deprecated. Import from @kassis/addon-api/mcp. This package re-exports that contract for one minor release.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
@@ -24,6 +24,9 @@
     "build": "node build.mjs",
     "prepack": "node ../../tools/adk/pack-session.mjs begin \"npm run build && node ../../tools/adk/pack-publish-fields.mjs apply\"",
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
+  },
+  "dependencies": {
+    "@kassis/addon-api": "0.2.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

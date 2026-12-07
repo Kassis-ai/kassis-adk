@@ -19,7 +19,7 @@ const publicKeyPath = besideThenCheckout(
   import.meta.url,
   'addon_verification_public.key',
   'packages',
-  'adk-core',
+  'addon-api',
   'keys',
   'addon_verification_public.key'
 );

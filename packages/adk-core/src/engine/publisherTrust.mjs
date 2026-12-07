@@ -1,12 +1,16 @@
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { configurePublisherTrustSeed } from '@kassis/adk-protocol';
-import { isPacked } from './kitPaths.mjs';
+import { checkoutFile, isPacked } from './kitPaths.mjs';
 
-// The kit owns its seed copy (packages/adk-core/trust). The packed CLI reads the copy beside lib/.
+// The seed lives in @kassis/addon-api. The packed CLI reads the copy beside lib/.
 if (!isPacked()) {
-  const seed = fileURLToPath(new URL('../../trust/publisher-trust.json', import.meta.url));
-  if (fs.existsSync(seed)) configurePublisherTrustSeed(seed);
+  const seed = checkoutFile(
+    import.meta.url,
+    'packages',
+    'addon-api',
+    'trust',
+    'publisher-trust.json'
+  );
+  if (seed) configurePublisherTrustSeed(seed);
 }
 
 export {
