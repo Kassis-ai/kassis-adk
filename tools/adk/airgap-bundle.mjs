@@ -44,7 +44,7 @@ export const PUBLIC_PACKAGE_NAMES = [
   '@kassis/addon-testkit',
 ];
 
-/** Names an offline addon build installs from the bundle, in addition to the six. */
+/** Names an offline addon build installs from the bundle, in addition to the four public packages. */
 export const AIRGAP_TOOLCHAIN = ['esbuild', 'typescript', 'vite'];
 
 const CLI_RELATIVE = 'tools/adk/kassis-addon.mjs';
@@ -217,26 +217,6 @@ export function packPublicPackages(root, destination) {
     throw new Error(`expected ${PUBLIC_PACKAGE_NAMES.length} tarballs, found ${packed.length}`);
   }
   return packed;
-}
-
-/**
- * Pack @kassis/mcp-contract. prepack compiles dist and points the tarball at it.
- * @param {string} root
- * @param {string} destination
- * @returns {PackedTarball}
- */
-export function packMcpContractTarball(root, destination) {
-  fs.mkdirSync(destination, { recursive: true });
-  const pkgDir = path.join(root, 'packages', 'mcp-contract');
-  const distDir = path.join(pkgDir, 'dist');
-  process.stdout.write('pack mcp-contract\n');
-  try {
-    const stdout = runNpm(['pack', '--json', '--pack-destination', destination], pkgDir, 'pipe');
-    const file = packedFile(destination, packFilename(stdout));
-    return { name: '@kassis/mcp-contract', file };
-  } finally {
-    if (fs.existsSync(distDir)) fs.rmSync(distDir, { recursive: true, force: true });
-  }
 }
 
 /**
