@@ -2,14 +2,17 @@
  * Air-gap bundle: the four kit packages, the template, the public verification
  * key, SBOM, adk-core sources, the CLI entry tools/adk/kassis-addon.mjs, and
  * checksums.txt. The packed tarballs are @kassis/addon-api, addon-sdk,
- * addon-cli, and addon-testkit. npm pack ships dist.
+ * addon-cli, and addon-testkit, plus every fixed-group package those four
+ * depend on (so install does not fetch the current version from the registry).
+ * npm pack ships dist.
  * This bundle still copies sources so the CLI entry can run without a build.
  * There is no separate CLI binary. The private signing key is not included.
  *
  *   node tools/adk/airgap-bundle.mjs --out=<dir>
  *
- * That command builds and packs the four kit packages (network is allowed)
- * and fills npm-cache so a later offline install can refuse the registry.
+ * That command builds and packs the four kit packages and their fixed-group
+ * dependencies (network is allowed) and fills npm-cache so a later offline
+ * install can refuse the registry.
  * Passing tarballs to writeAirgapBundle skips that build.
  */
 import { DEFAULT_DEVHOST_IMAGE } from '../../packages/addon-cli/src/kit/engine/devHostImage.mjs';
@@ -21,6 +24,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSbom } from './package-sbom.mjs';
+import {
+  appendWorkspaceTarballs,
+  installClosure,
+  installLocalTarballs,
+  packFilename,
+  packedFile,
+} from './pack-install.mjs';
+import { runNpm } from './run-npm.mjs';
+
+export { runNpm };
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -55,112 +68,6 @@ const CLI_RELATIVE = 'tools/adk/kassis-addon.mjs';
  */
 
 /**
- * Runs npm by executing its cli script with node. Spawning npm.cmd on Windows
- * fails with EINVAL, and a shell would split paths that contain spaces.
- * @param {string[]} args
- * @param {string} cwd
- * @param {'pipe' | 'inherit'} [stdio]
- * @param {Record<string, string | undefined>} [env]
- * @returns {string}
- */
-function npmInvocation() {
-  const fromEnv = process.env.npm_execpath;
-  if (fromEnv && fs.existsSync(fromEnv)) return { command: process.execPath, prefix: [fromEnv] };
-  const lookup = spawnSync(process.platform === 'win32' ? 'where.exe' : 'which', ['npm'], {
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  const hit = (lookup.stdout ?? '')
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .find((line) => line.length > 0 && fs.existsSync(line));
-  if (hit) {
-    const sibling = path.join(path.dirname(hit), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-    if (fs.existsSync(sibling)) return { command: process.execPath, prefix: [sibling] };
-    if (!hit.endsWith('.cmd') && !hit.endsWith('.ps1')) return { command: hit, prefix: [] };
-  }
-  const beside = path.join(
-    path.dirname(process.execPath),
-    'node_modules',
-    'npm',
-    'bin',
-    'npm-cli.js'
-  );
-  if (fs.existsSync(beside)) return { command: process.execPath, prefix: [beside] };
-  throw new Error('npm was not found on PATH or next to node');
-}
-
-export function runNpm(args, cwd, stdio = 'pipe', env) {
-  const npm = npmInvocation();
-  const result = spawnSync(npm.command, [...npm.prefix, ...args], {
-    cwd,
-    encoding: 'utf8',
-    windowsHide: true,
-    maxBuffer: 32 * 1024 * 1024,
-    stdio,
-    env: env ? { ...process.env, ...env } : process.env,
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    const detail = stdio === 'pipe' ? `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim() : '';
-    throw new Error(
-      `npm ${args.join(' ')} failed (${result.status ?? 'signal'})${detail ? `\n${detail}` : ''}`
-    );
-  }
-  return result.stdout ?? '';
-}
-
-/**
- * @param {string} stdout
- * @returns {string}
- */
-function packFilename(stdout) {
-  let end = stdout.lastIndexOf(']');
-  let parsed = null;
-  while (end >= 0 && parsed === null) {
-    let start = stdout.lastIndexOf('[', end);
-    while (start >= 0) {
-      try {
-        const candidate = JSON.parse(stdout.slice(start, end + 1));
-        if (Array.isArray(candidate) && candidate.length > 0) {
-          parsed = candidate;
-          break;
-        }
-      } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
-      }
-      start = stdout.lastIndexOf('[', start - 1);
-    }
-    end = stdout.lastIndexOf(']', end - 1);
-  }
-  if (!Array.isArray(parsed) || parsed.length === 0)
-    throw new Error(`npm pack did not return JSON\n${stdout}`);
-  const first = parsed[0];
-  if (
-    first === null ||
-    typeof first !== 'object' ||
-    !('filename' in first) ||
-    typeof first.filename !== 'string'
-  ) {
-    throw new Error('npm pack JSON has no filename');
-  }
-  return first.filename;
-}
-
-/**
- * @param {string} destination
- * @param {string} filename
- * @returns {string}
- */
-function packedFile(destination, filename) {
-  const base = path.basename(filename);
-  const inDest = path.join(destination, base);
-  if (fs.existsSync(inDest)) return inDest;
-  if (fs.existsSync(filename)) return filename;
-  throw new Error(`npm pack did not write ${base}`);
-}
-
-/**
  * @param {string} pkgDir
  * @returns {string}
  */
@@ -186,7 +93,7 @@ function packageNameFromSpec(spec) {
 }
 
 /**
- * Build and npm pack the four kit packages. Deprecated re-exports are not packed here.
+ * Build and npm pack the four kit packages, then any fixed-group package they depend on.
  * @param {string} root
  * @param {string} destination
  * @returns {PackedTarball[]}
@@ -216,7 +123,7 @@ export function packPublicPackages(root, destination) {
   if (packed.length !== PUBLIC_PACKAGE_NAMES.length) {
     throw new Error(`expected ${PUBLIC_PACKAGE_NAMES.length} tarballs, found ${packed.length}`);
   }
-  return packed;
+  return appendWorkspaceTarballs(root, destination, packed);
 }
 
 /**
@@ -267,32 +174,28 @@ function packSpec(spec, destination) {
  * @param {string} outDir
  * @param {Record<string, string>} index
  */
+const SCAFFOLD_SPECS = ['react@^19.3.1', 'react-dom@^19.3.1', '@types/react@^19.2.0', 'express@^5.3.0'];
+
 function primeNpmCache(outDir, index) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'kassis-airgap-prime-'));
   try {
-    const specs = Object.values(index).map((rel) => {
-      const absolute = path.resolve(outDir, rel).split(path.sep).join('/');
-      return `file:${absolute}`;
-    });
+    const tarballs = Object.entries(index).map(([name, rel]) => ({
+      name,
+      file: path.resolve(outDir, rel),
+    }));
+    /** @type {Record<string, string>} */
+    const extraDependencies = {};
+    for (const spec of SCAFFOLD_SPECS) {
+      const at = spec.lastIndexOf('@');
+      extraDependencies[spec.slice(0, at)] = spec.slice(at + 1);
+    }
     fs.rmSync(path.join(outDir, 'npm-cache'), { recursive: true, force: true });
     process.stdout.write('prime air-gap npm cache\n');
-    runNpm(
-      [
-        'install',
-        '--no-package-lock',
-        '--no-audit',
-        '--no-fund',
-        '--cache',
-        path.join(outDir, 'npm-cache'),
-        'react@^19.3.1',
-        'react-dom@^19.3.1',
-        '@types/react@^19.2.0',
-        'express@^5.3.0',
-        ...specs,
-      ],
-      work,
-      'inherit'
-    );
+    installLocalTarballs(work, tarballs, {
+      extraDependencies,
+      cacheDir: path.join(outDir, 'npm-cache'),
+      stdio: 'inherit',
+    });
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
@@ -497,7 +400,8 @@ export function assertPopulatedAirgapBundle(bundleDir) {
     }
   }
   const index = readPackIndex(bundleDir);
-  for (const name of [...PUBLIC_PACKAGE_NAMES, ...AIRGAP_TOOLCHAIN]) {
+  const kitNames = installClosure(repoRoot, PUBLIC_PACKAGE_NAMES).map((pkg) => pkg.name);
+  for (const name of [...kitNames, ...AIRGAP_TOOLCHAIN]) {
     const rel = index[name];
     if (typeof rel !== 'string' || !rel.startsWith('packs/') || rel.includes('..')) {
       throw new Error(`Air-gap bundle is not populated: missing tarball for ${name}`);

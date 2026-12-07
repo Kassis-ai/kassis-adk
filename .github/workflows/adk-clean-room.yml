@@ -1,4 +1,5 @@
-# ADK clean room. Packs the four public packages and runs the installed CLI
+# ADK clean room. Packs the four public packages and the fixed-group packages
+# they depend on, then runs the installed CLI
 # outside this checkout. It signs with a generated key and does not deploy.
 # The dev step and the nightly conformance job use
 # ghcr.io/kassis-ai/kassis-devhost:latest, the same default as kassis-addon dev.

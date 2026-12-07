@@ -9,7 +9,7 @@ Version rules are in the [semver policy](../addons/semver-policy.md). Do not bum
 
 ## npm registry (kit packages)
 
-`@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit` share one kit version. `@kassis/adk-core`, `@kassis/adk-protocol`, and `@kassis/mcp-contract` stay on that line for one minor as deprecated re-exports. All of them publish publicly to npmjs.com under the `@kassis` scope. Provenance is on when the source repository is public. `manifest.hostApi` stays `^1.0.0`. A push to `main` also publishes a `next` snapshot and does not move the `latest` dist-tag. The stable publish is the Version Packages merge, from `.github/workflows/release.yml`. API Extractor reports, changesets, and air-gap bundling are described in [Maintainers](./maintainers.md). Use `@kassis/addon-cli` for commands.
+`@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit` share one kit version. `@kassis/adk-core`, `@kassis/adk-protocol`, and `@kassis/mcp-contract` stay on that line for one minor as deprecated re-exports. All of them publish publicly to npmjs.com under the `@kassis` scope. Provenance is on when the source repository is public. `manifest.hostApi` stays `^1.0.0`. A push to `main` also publishes a `next` snapshot and does not move the `latest` dist-tag. The stable publish is the Version Packages merge, from `.github/workflows/release.yml`. A maintainer can run that workflow by hand to publish the current version; a version already on npm is skipped. API Extractor reports, changesets, and air-gap bundling are described in [Maintainers](./maintainers.md). Use `@kassis/addon-cli` for commands.
 
 ## Addon package
 
@@ -27,6 +27,7 @@ The install path is `addons-installed/<id>/<version>/`. The version must be high
 
 | Date       | Change                                                                                                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | A manual run of `release.yml` publishes the current kit version and skips a version already on npm.                                                                                            |
 | 2026-12-07 | The kit line is `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, plus three deprecated re-exports. `release.yml` publishes `latest` and the `next` channel. |
 | 2026-11-19 | Kit packages publish publicly to npmjs.com under `@kassis`. Provenance is added when the source repository is public.                                                                       |
 | 2026-11-19 | `@kassis/adk-core` npm pack ships compiled JavaScript in `dist`. `hostApi` stays `^1.0.0`.                                                                                                    |

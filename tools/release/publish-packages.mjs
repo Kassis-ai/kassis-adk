@@ -18,9 +18,12 @@ import {
   formatSummaryTable,
   githubActionsProvenance,
   latestTagRepair,
+  npmPublishFailure,
+  npmShowsVersion,
   parsePublishArgs,
   resolveAuth,
   selectPackages,
+  waitForRegistryVersion,
   writeTempNpmUserconfig,
 } from './publishPackagesLib.mjs';
 
@@ -32,8 +35,14 @@ function npmEnv(userconfig, extra) {
   return { ...process.env, ...extra };
 }
 
-/** @param {string[]} args @param {string} cwd @param {string | null} userconfig @param {Record<string, string | undefined>} extra */
-function npm(args, cwd, userconfig, extra = {}) {
+/**
+ * @param {string[]} args
+ * @param {string} cwd
+ * @param {string | null} userconfig
+ * @param {Record<string, string | undefined>} extra
+ * @param {boolean} [stdoutOnly]
+ */
+function npm(args, cwd, userconfig, extra = {}, stdoutOnly = false) {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const result = spawnSync(npm, args, {
     cwd,
@@ -49,6 +58,7 @@ function npm(args, cwd, userconfig, extra = {}) {
     const detail = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim();
     throw new Error(`npm ${args.join(' ')} failed (${result.status ?? 'signal'})${detail ? `\n${detail}` : ''}`);
   }
+  if (stdoutOnly) return result.stdout ?? '';
   return `${result.stdout ?? ''}${result.stderr ?? ''}`;
 }
 
@@ -58,19 +68,17 @@ function npm(args, cwd, userconfig, extra = {}) {
  * @param {string | null} userconfig
  */
 function versionOnRegistry(name, version, userconfig) {
-  try {
-    const out = npm(['view', `${name}@${version}`, 'version'], repoRoot, userconfig).trim();
-    const seen = out.split('\n').pop()?.trim() ?? '';
-    return seen === version;
-  } catch {
-    return false;
-  }
+  return npmShowsVersion((args) => npm(args, repoRoot, userconfig, {}, true), name, version);
 }
 
-/** @param {string} name @param {string | null} userconfig @returns {string} */
-function latestDistTag(name, userconfig) {
+/** @param {string} name @param {string | null} userconfig @param {boolean} [fresh] @returns {string} */
+function latestDistTag(name, userconfig, fresh = false) {
+  const cache = fresh ? fs.mkdtempSync(path.join(os.tmpdir(), 'kassis-npm-view-')) : '';
   try {
-    const out = npm(['view', name, 'dist-tags', '--json'], repoRoot, userconfig);
+    /** @type {string[]} */
+    const args = ['view', name, 'dist-tags', '--json', '--prefer-online'];
+    if (cache) args.push('--cache', cache);
+    const out = npm(args, repoRoot, userconfig, {}, true);
     const start = out.indexOf('{');
     const end = out.lastIndexOf('}');
     if (start < 0 || end < start) return '';
@@ -78,6 +86,8 @@ function latestDistTag(name, userconfig) {
     return parsed && typeof parsed.latest === 'string' ? parsed.latest : '';
   } catch {
     return '';
+  } finally {
+    if (cache) fs.rmSync(cache, { recursive: true, force: true });
   }
 }
 
@@ -89,7 +99,7 @@ function latestDistTag(name, userconfig) {
  * @param {string | null} userconfig
  */
 function repairLatestTag(name, version, tag, beforeLatest, userconfig) {
-  const repair = latestTagRepair(beforeLatest, latestDistTag(name, userconfig), version, tag);
+  const repair = latestTagRepair(beforeLatest, latestDistTag(name, userconfig, true), version, tag);
   if (repair.action === 'restore') {
     process.stdout.write(`restore latest ${name}@${repair.version}\n`);
     npm(['dist-tag', 'add', `${name}@${repair.version}`, 'latest'], repoRoot, userconfig);
@@ -103,9 +113,9 @@ function repairLatestTag(name, version, tag, beforeLatest, userconfig) {
 
 /** @param {string} name @param {string} version @param {string | null} userconfig */
 function assertPublished(name, version, userconfig) {
-  if (!versionOnRegistry(name, version, userconfig)) {
-    throw new Error(`npm registry does not show ${name}@${version} after publish`);
-  }
+  const label = `${name}@${version}`;
+  const visible = waitForRegistryVersion(label, () => versionOnRegistry(name, version, userconfig));
+  if (!visible) throw new Error(`npm registry does not show ${label} after publish`);
 }
 
 function runRootScript(scriptName) {
@@ -131,11 +141,33 @@ function packCheck(dir, dryRun, userconfig) {
 }
 
 /**
- * @param {{ name: string, dir: string, version: string }} pkg
- * @param {import('./publishPackagesLib.mjs').PublishOptions} options
+ * Prints npm's stdout, stderr, and exit code. A non-zero exit is the failure.
+ * @param {string[]} args
+ * @param {string} cwd
  * @param {string | null} userconfig
- * @param {boolean} useProvenance
  */
+function runPublish(args, cwd, userconfig) {
+  const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const result = spawnSync(npmBin, args, {
+    cwd,
+    encoding: 'utf8',
+    windowsHide: true,
+    maxBuffer: 32 * 1024 * 1024,
+    stdio: 'pipe',
+    shell: process.platform === 'win32',
+    env: npmEnv(userconfig, {}),
+  });
+  const stdout = result.stdout ?? '';
+  const stderr = result.stderr ?? '';
+  if (stdout.length > 0) process.stdout.write(stdout.endsWith('\n') ? stdout : `${stdout}\n`);
+  if (stderr.length > 0) process.stderr.write(stderr.endsWith('\n') ? stderr : `${stderr}\n`);
+  const code = result.status === null || result.status === undefined ? 'signal' : String(result.status);
+  process.stdout.write(`npm publish exit ${code}\n`);
+  if (result.error) throw result.error;
+  const failure = npmPublishFailure(result.status, stdout, stderr);
+  if (failure) throw new Error(failure);
+}
+
 function publishOne(pkg, options, userconfig, useProvenance) {
   /** @type {string[]} */
   const args = ['publish', '--access', 'public', `--tag=${options.tag}`];
@@ -143,7 +175,7 @@ function publishOne(pkg, options, userconfig, useProvenance) {
   if (useProvenance && !options.dryRun) args.push('--provenance');
   if (options.otp) args.push(`--otp=${options.otp}`);
   if (userconfig) args.push(`--userconfig=${userconfig}`);
-  npm(args, pkg.dir, userconfig);
+  runPublish(args, pkg.dir, userconfig);
 }
 
 function main() {

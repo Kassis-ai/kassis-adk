@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runNpm } from '../adk/airgap-bundle.mjs';
+import { npmShowsVersion, waitForRegistryVersion } from './publishPackagesLib.mjs';
 import {
   INDEX_FILE,
   KIT_UNIT_GLOBS,
@@ -75,14 +76,9 @@ function groupVersion() {
   process.stdout.write(`${version}\n`);
 }
 
-/** @param {string} name @param {string} version @returns {string} */
-function publishedVersion(name, version) {
-  try {
-    const out = runNpm(['view', `${name}@${version}`, 'version'], repoRoot, 'pipe').trim();
-    return out.split('\n').pop()?.trim() ?? '';
-  } catch {
-    return '';
-  }
+/** @param {string} name @param {string} version */
+function registryShows(name, version) {
+  return npmShowsVersion((args) => runNpm(args, repoRoot, 'pipe'), name, version);
 }
 
 function build() {
@@ -244,7 +240,7 @@ function publish() {
     }
     const tarball = path.join(dir, item.file);
     if (!fs.existsSync(tarball)) throw new Error(`tarball is missing: ${item.file}`);
-    if (publishedVersion(item.name, item.version) === item.version) {
+    if (registryShows(item.name, item.version)) {
       process.stdout.write(`skip ${item.name}@${item.version} (already on npm)\n`);
       continue;
     }
@@ -252,7 +248,10 @@ function publish() {
     // Provenance needs a public source repository on a GitHub-hosted runner.
     const provenance = process.env.ADK_KIT_PROVENANCE === '1' ? ['--provenance'] : [];
     runNpm(['publish', tarball, ...provenance, '--access', 'public'], repoRoot, 'inherit');
-    if (publishedVersion(item.name, item.version) !== item.version) {
+    const visible = waitForRegistryVersion(`${item.name}@${item.version}`, () =>
+      registryShows(item.name, item.version)
+    );
+    if (!visible) {
       throw new Error(`npm registry does not show ${item.name}@${item.version} after publish`);
     }
   }
