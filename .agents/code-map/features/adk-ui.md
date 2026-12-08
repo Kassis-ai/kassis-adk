@@ -32,7 +32,7 @@ verified: 2026-12-08
 - Sections: `packages/adk-ui/src/pageSections.tsx`, `pageSteps.tsx`, `pageList.tsx`.
 - Actions: `brdActions.ts`, `shipActions.ts`, `addonListActions.ts`. Questions: `questionThread.tsx` and `questionGuard.ts`.
 - Browser bundle: `packages/adk-ui/build.mjs` writes `dist/browser/`. Assets: `packages/adk-ui/assets/logo.png`.
-- Plan notes: `docs/plans/roadmap/`.
+- Plan notes: `docs/plans/completed/ADK-ui.md`. Trial record: `docs/plans/first-addon-trial.md`.
 
 ## Gotchas
 
