@@ -9,7 +9,7 @@ This page is for people who build, verify, and ship the Addon Development Kit fr
 
 ## Workspace packages and CLI entry
 
-Inside this checkout, `tools/adk/kassis-addon.mjs` and `tools/adk/kassis-adk-mcp.mjs` are wrappers. They load `packages/addon-cli/src/kit/cli/`. The published bins are `packages/addon-cli/bin/kassis-addon.mjs` and `packages/addon-cli/bin/kassis-adk-mcp.mjs`. After prepack they load `lib/`; before that they load the same `src/kit/cli` files. They do not load `@kassis/adk-core`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack copies `templates/kassis-addon`, `packages/addon-api/trust/publisher-trust.json`, and `packages/addon-api/keys/addon_verification_public.key`. Those two files ship in `@kassis/addon-api`. The host reads the trust seed from the installed package. There is no host copy, and `npm run ci:packages:addon-sdk-boundary` keeps the sync lists empty. `packages/addon-cli/lib` is gitignored prepack output.
+Inside this checkout, `tools/adk/kassis-addon.mjs` and `tools/adk/kassis-adk-mcp.mjs` are wrappers. They load `packages/addon-cli/src/kit/cli/`. Start and stop the local addon page with [Open the local ADK page](./ui-page.md). The published bins are `packages/addon-cli/bin/kassis-addon.mjs` and `packages/addon-cli/bin/kassis-adk-mcp.mjs`. After prepack they load `lib/`; before that they load the same `src/kit/cli` files. They do not load `@kassis/adk-core`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack copies `templates/kassis-addon`, `packages/addon-api/trust/publisher-trust.json`, and `packages/addon-api/keys/addon_verification_public.key`. Those two files ship in `@kassis/addon-api`. The host reads the trust seed from the installed package. There is no host copy, and `npm run ci:packages:addon-sdk-boundary` keeps the sync lists empty. `packages/addon-cli/lib` is gitignored prepack output.
 
 Public workspaces live under `packages/`. Offline maintainer pack:
 
@@ -113,10 +113,21 @@ The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (ver
 
 `node tools/release/signCodingProfiles.mjs` reads `KIT_PUBLISHER_PRIVATE_KEY`, signs the version 3 draft, and writes `addon-coding-agent.v3.json` and the default `addon-coding-agent.json` only after the signature verifies against `packages/addon-api/keys/addon_verification_public.key`. The draft file stays unsigned. The release workflow runs this before the CLI build and before the `next` publish, so the packed tarball carries the signed profile. It does not create a key. **Needs Joe: P28** — mint the kit publisher key, set that secret, and confirm the committed public key is its pair. Until then the step fails and writes nothing. Kassis `tools/signing/sign-coding-profile.mjs` must stop signing into a sibling kit checkout.
 
+## Code quality
+
+`npm run hooks:install` points Git at `.githooks` for this clone. The commit hook runs `npm run ci:size:files`, `npm run ci:code-map`, and `npm run ci:skills:copies`. The push hook runs `npm run gate:local`: those three, the kit import boundary, the client-doc mirror, and the lockfile platform check. It does not build the packages and does not run Vitest. `npm run gate` does, and `.github/workflows/ci.yml` runs that gate. The full gate also runs the guardrail catalogue, the client-doc path check, and the CLI pack check.
+
+A production file under `packages/`, `tools/`, `scripts/`, or `templates/` stays at or under 300 lines. Files already over that limit are listed in `tools/ci/file-size-baseline.json`. A new file over the limit, or a listed file that grows, fails the check. When a file shrinks, run `npm run ci:size:files:update` so the baseline follows it down.
+
+The code map is `.agents/code-map/`. Cards in `features/` are hand-written. `npm run code-map:build` rewrites `INDEX.md` and `layers/`. Grep the index before a wide search, and update the owning card in the same change. `npm run code-map:which -- <file>` names the card for a file.
+
+Agent skills for this repo are installed three times, with the same bytes: `.cursor/skills/`, `.agents/skills/`, and `.github/skills/`. Edit the Cursor copy and copy it to the other two. `npm run ci:skills:copies` fails when they differ. `kassis-skills/` is a different set: those skills are copied into addon projects.
+
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Commit and push hooks, a code map, a 300-line ratchet, and three copies of the kit agent skills. `npm run gate:local` is the fast check. `npm run gate` still builds and tests. |
 | 2026-12-07 | Packed installs include fixed-group dependencies such as `@kassis/adk-protocol`, so the kit gate does not need that version on npm. `workflow_dispatch` publishes the current stable version. npm publish output is printed, and the registry check retries for about three minutes. |
 | 2026-12-07 | The next and publish jobs build the fixed group before publint. The air-gap npm cache is primed with the scaffold dependency ranges. `changesets/action` v2 is called with `version-script`, `pr-title`, and `commit-message`. |
 | 2026-12-07 | The release signs `acme-swift-approval` with `KIT_LAB_FIXTURE_PRIVATE_KEY` and ships `dist/fixtures/acme-swift-approval.addon` plus `dist/fixtures/lab-publisher.pub` in `@kassis/addon-testkit`. A missing secret prints `blocked` and does not stop the release. The production trust file does not list that key. |

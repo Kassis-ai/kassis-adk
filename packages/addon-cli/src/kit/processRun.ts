@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 
 export interface ProcessOutput {
   readonly status: number | null;
@@ -11,6 +12,12 @@ export interface ProcessOutput {
 export interface ProcessOptions {
   readonly input?: string;
   readonly cwd?: string;
+}
+
+function needsShell(command: string): boolean {
+  if (process.platform !== 'win32') return false;
+  const base = path.win32.basename(command).toLowerCase();
+  return base === 'npm' || base === 'npm.cmd';
 }
 
 function errorCode(error: Error | undefined): string {
@@ -32,6 +39,7 @@ export function runProcess(
     windowsHide: true,
     cwd: options.cwd,
     input: options.input,
+    shell: needsShell(command),
   });
   const code = errorCode(result.error);
   return {

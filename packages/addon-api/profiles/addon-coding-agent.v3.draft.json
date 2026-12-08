@@ -166,6 +166,18 @@
       "title": "Add an MCP tool",
       "description": "Declare an MCP tool contribution with kassis-addon scaffold mcp-tool. Use when agents must call this addon through the host MCP surface.",
       "body": "# Add an MCP tool\n\n## When to use\n\nA Must requirement needs a tool agents can call through MCP. The contribution is gated by enablement and signatures; keep the handler thin and permission-aware.\n\n## Steps\n\n1. From the addon root: `kassis-addon scaffold --kind=mcp-tool --name=<kebab-case>`.\n2. Confirm `contributions.mcp` points at `dist/mcp/contribution.js` and `src/mcp/tools/<name>.ts` uses `@kassis/mcp-contract`.\n3. Implement the handler; refuse when the caller lacks the declared permission.\n4. Keep `test/mcp/<name>.mcp.test.ts` green and name the requirement id.\n5. Ensure the build emits `dist/mcp/contribution.js` before deploy (default `kassis-addon build` may only bundle `src/server/index.ts` — extend the build when needed).\n6. Run `kassis-addon check`, `kassis-addon requirements`, then `kassis-addon certify`.\n\n## Do not\n\n- Register a tool outside the addon id namespace.\n- Skip the offline MCP test scaffold writes.\n- Assume a disabled addon still exposes the tool — the host fails closed on toggle.\n"
+    },
+    {
+      "key": "adk.brd-questions",
+      "title": "Ask the BRD questions",
+      "description": "Read brd/order.json and the documents in that order. Where a BRD is silent, ask the end user on the page and wait. Do not invent a Must.",
+      "body": "# BRD questions\n\nRead `brd/order.json` and the documents in that order. Where a BRD is silent, ask the end user on the page and wait. Do not invent a Must.\n\nAsk only what the documents do not already answer about the business and where the data comes from. Kassis already knows permissions, screens, login, and case storage. Look those up with find_core_feature and get_facade. Do not ask the user to explain them.\n\n- Where does this data live today, and who owns it?\n- What must be kept, for how long, and what is only temporary?\n- What can a person reject, and what happens to the business result?\n- Which system outside Kassis sends or receives this data?\n\nAsk these together. A follow-up goes under the question it continues. Do not repeat a question. Show each question beside the passage that prompted it. Keep the answer. A later document replaces an earlier requirement. The surviving text is what goes into REQUIREMENTS.md. The replaced text does not get its own FR- id."
+    },
+    {
+      "key": "adk.identify-feature",
+      "title": "Identify a feature",
+      "description": "Turn each surviving behavior into one FR- or NFR- row. Call find_core_feature and get_facade before choosing a rung. Do not scaffold in this skill.",
+      "body": "# Identify a feature\n\nTurn each surviving behavior into one `FR-` or `NFR-` row. Call `find_core_feature` and `get_facade` before choosing a rung. Do not scaffold in this skill.\n\nRungs, lowest first: `configuration`, `extension-point`, `facade`, `own-code`, `gap`.\n\n- `configuration`: Studio, Weave, a rule, or a prompt already does this.\n- `extension-point`: an existing contribution point does this.\n- `facade`: an existing facade does this. The addon calls it. Ask for approval is `facade`.\n- `own-code`: the addon has to own a table, a screen, an external call, or a job. A vendor HTTP API with no facade is `own-code`, and the plan names the egress host.\n- `gap`: the ADK cannot do this. The row also goes in `GAPS.md`.\n\nA packaged need becomes `configuration`, `extension-point`, or `facade`. Split a sentence that needs two rungs. Use `own-code` only when the tools do not cover a table, screen, host, or job."
     }
   ],
   "previousVersion": {

@@ -3,6 +3,7 @@
  * kassis-addon command line. Argument parsing and printing live here.
  * Command work is in this package. It does not print or exit.
  */
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { cliVersion } from '../issues.ts';
 import { helpText } from './cliHelp.mjs';
@@ -34,6 +35,7 @@ const COMMANDS = [
   'sync',
   'rules',
   'scaffold',
+  'ui',
 ];
 
 
@@ -211,6 +213,13 @@ try {
   if (!COMMANDS.includes(command)) {
     process.stderr.write(helpText(''));
     process.exit(1);
+  }
+  if (command === 'ui') {
+    const requested = textValue(parsed.values, 'dir') || parsed.positionals[1] || '';
+    const { startProjectUi } = await import('../uiHost.ts');
+    const started = await startProjectUi(path.resolve(process.cwd(), requested || '.'));
+    process.stdout.write(`${started.url}\n`);
+    await new Promise(() => {});
   }
 
   const json = parsed.values.json === true;

@@ -471,13 +471,43 @@ export async function buildProject(
   }
 }
 
+function testFailureMessage(stderr: string, stdout: string): string {
+  const line = `${stderr}\n${stdout}`
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .find((item) => item.length > 0 && !item.startsWith('at ') && !item.startsWith('#'));
+  if (!line) return 'node --test failed';
+  return line.length > 180 ? `${line.slice(0, 177)}...` : line;
+}
+
+function installAddonDependencies(dir: string): CommandResult | null {
+  if (fs.existsSync(path.join(dir, 'node_modules'))) return null;
+  if (!fs.existsSync(path.join(dir, 'package.json'))) return null;
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const result = runProcess(npm, ['install', '--no-audit', '--no-fund'], 180_000, { cwd: dir });
+  if ((result.status ?? 1) === 0) return null;
+  return commandResult(
+    [
+      operationalIssue(
+        'ADK-TEST',
+        'error',
+        testFailureMessage(result.stderr, result.stdout),
+        'Run npm install in the addon folder, then accept the plan again.'
+      ),
+    ],
+    { status: result.status ?? 1 }
+  );
+}
+
 export function testProject(dir: string, onLog?: LogListener): CommandResult {
   const tests = path.join(dir, 'test');
   if (!fs.existsSync(tests)) {
     onLog?.({ stream: 'stdout', text: 'No test directory\n' });
     return commandResult([], { status: 0 });
   }
-  const result = runProcess(process.execPath, ['--test'], 0, { cwd: tests });
+  const installed = installAddonDependencies(dir);
+  if (installed) return installed;
+  const result = runProcess(process.execPath, ['--experimental-strip-types', '--test'], 0, { cwd: tests });
   if (result.stdout) onLog?.({ stream: 'stdout', text: result.stdout });
   if (result.stderr) onLog?.({ stream: 'stderr', text: result.stderr });
   const status = result.status ?? 1;
@@ -487,7 +517,7 @@ export function testProject(dir: string, onLog?: LogListener): CommandResult {
       operationalIssue(
         'ADK-TEST',
         'error',
-        'node --test failed',
+        testFailureMessage(result.stderr, result.stdout),
         'Fix the tests in ./test and run test again.'
       ),
     ],

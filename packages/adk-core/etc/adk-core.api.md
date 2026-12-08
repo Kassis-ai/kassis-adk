@@ -5,15 +5,19 @@
 ```ts
 
 import { AdkIssue } from '@kassis/addon-cli';
+import { agentInstructionText } from '@kassis/addon-cli';
 import { auditMandatoryContract } from '@kassis/addon-api/mandatory-contract';
+import { buildAcceptedPlan } from '@kassis/addon-cli';
 import { buildAddon } from '@kassis/addon-cli/testing';
 import { checkProject } from '@kassis/addon-cli';
+import { chooseRequirementRung } from '@kassis/addon-cli';
 import { cliVersion } from '@kassis/addon-cli';
 import { CommandFlags } from '@kassis/addon-cli';
 import { CommandRequest } from '@kassis/addon-cli';
 import { CommandResult } from '@kassis/addon-cli';
 import { commandResult } from '@kassis/addon-cli';
 import { configuredDevImage } from '@kassis/addon-cli';
+import { confirmBrdOrder } from '@kassis/addon-cli';
 import { conformanceIssues } from '@kassis/addon-cli/testing';
 import { conformanceProject } from '@kassis/addon-cli';
 import { deployProject } from '@kassis/addon-cli';
@@ -24,6 +28,7 @@ import { doctorProject } from '@kassis/addon-cli';
 import { explainProject } from '@kassis/addon-cli';
 import { hostApiSatisfies } from '@kassis/addon-cli';
 import { initProject } from '@kassis/addon-cli';
+import { inspectBrdOrder } from '@kassis/addon-cli';
 import { IssueSeverity } from '@kassis/addon-cli';
 import { JsonObject } from '@kassis/addon-cli';
 import { JsonValue } from '@kassis/addon-cli';
@@ -38,6 +43,7 @@ import { mandatoryContractRefusal } from '@kassis/addon-api/mandatory-contract';
 import { migrateProject } from '@kassis/addon-cli';
 import { migrateWithRunner } from '@kassis/addon-cli/testing';
 import { migrationChecksum } from '@kassis/addon-cli/testing';
+import { openBrdQuestions } from '@kassis/addon-cli';
 import { packageProject } from '@kassis/addon-cli';
 import { parseSemVer } from '@kassis/addon-cli';
 import { planTransaction } from '@kassis/addon-cli/testing';
@@ -48,6 +54,7 @@ import { scaffoldProject } from '@kassis/addon-cli';
 import { signManifestFile } from '@kassis/addon-cli/testing';
 import { splitPsqlScript } from '@kassis/addon-cli/testing';
 import { SqlRunner } from '@kassis/addon-cli/testing';
+import { stageBrdFiles } from '@kassis/addon-cli';
 import { startAdkMcpServer } from '@kassis/addon-cli';
 import { startDevHost } from '@kassis/addon-cli';
 import { statusProject } from '@kassis/addon-cli';
@@ -57,11 +64,17 @@ import { writeMandatoryContractEvidence } from '@kassis/addon-api/mandatory-cont
 
 export { AdkIssue }
 
+export { agentInstructionText }
+
 export { auditMandatoryContract }
+
+export { buildAcceptedPlan }
 
 export { buildAddon }
 
 export { checkProject }
+
+export { chooseRequirementRung }
 
 export { cliVersion }
 
@@ -74,6 +87,8 @@ export { CommandResult }
 export { commandResult }
 
 export { configuredDevImage }
+
+export { confirmBrdOrder }
 
 export { conformanceIssues }
 
@@ -94,6 +109,8 @@ export { explainProject }
 export { hostApiSatisfies }
 
 export { initProject }
+
+export { inspectBrdOrder }
 
 export { IssueSeverity }
 
@@ -123,6 +140,8 @@ export { migrateWithRunner }
 
 export { migrationChecksum }
 
+export { openBrdQuestions }
+
 export { packageProject }
 
 export { parseSemVer }
@@ -142,6 +161,8 @@ export { signManifestFile }
 export { splitPsqlScript }
 
 export { SqlRunner }
+
+export { stageBrdFiles }
 
 export { startAdkMcpServer }
 

@@ -35,4 +35,11 @@ export {
   rollbackProject,
   statusProject,
   scaffoldProject,
+  agentInstructionText,
+  buildAcceptedPlan,
+  chooseRequirementRung,
+  confirmBrdOrder,
+  inspectBrdOrder,
+  openBrdQuestions,
+  stageBrdFiles,
 } from '@kassis/addon-cli';

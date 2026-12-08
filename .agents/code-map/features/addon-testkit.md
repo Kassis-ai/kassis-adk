@@ -1,0 +1,51 @@
+---
+id: addon-testkit
+title: Addon testkit
+summary: Assertions that an addon pack is complete and that source stays off the host, plus the host conformance CLI
+kind: core
+group: testkit
+aliases:
+  [
+    addon-testkit,
+    @kassis/addon-testkit,
+    conformance,
+    kassis-host-conformance,
+    evidence pack,
+    host conformance,
+  ]
+touches: [packages, tests, docs]
+related: [addon-sdk, reference-addon, clean-room]
+owns:
+  - packages/addon-testkit/**
+verified: 2026-12-08
+---
+
+# Addon testkit
+
+`@kassis/addon-testkit` proves an addon pack and that addon source does not import the host. The Kassis live lab runs the conformance CLI against a host this repo does not build.
+
+## Start here
+
+- `packages/addon-testkit/src/index.mjs`: `assertEvidencePack` and import checks
+- `packages/addon-testkit/src/checkAddonImports.mjs`: source stays off the host
+- `packages/addon-testkit/src/conformance/cli.mjs`: `kassis-host-conformance` bin
+- `packages/addon-testkit/src/conformance/runHostConformance.mjs`: runs the case list
+- `packages/addon-testkit/src/conformance/exportList.mjs`: symbols the host must export
+- `docs/developer/technical/adk/testing.md`: how addon authors run tests
+
+## Where it lives
+
+- Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`).
+- Lab publisher key: `packages/addon-testkit/fixtures/lab-publisher.pub`. The release writes the signed lab addon into `dist/fixtures/`.
+- Docs: `docs/developer/technical/adk/maintainers.md` for the live lab.
+
+## Gotchas
+
+- This repo does not start Postgres and does not build the dev host image. A missing image prints `blocked` and exits 0. See `clean-room`.
+- The lab public key must not be added to `packages/addon-api/trust/publisher-trust.json`.
+- Do not decide in the Kassis host whether a change affects addons. Add the contract here or in `addon-api`, and let this suite judge the host.
+
+## Tests
+
+- `packages/addon-testkit/src/conformance/hostConformance.test.mjs`
+- `__tests__/unit/backend/core/adkTestingExport.test.ts`

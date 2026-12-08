@@ -79,7 +79,9 @@ export async function registerPublisherKey({
   const response = await fetchImpl(url, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token.startsWith('kpk_')
+        ? { 'x-kassis-api-key': token }
+        : { Authorization: `Bearer ${token}` }),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ publicKeyDerHex }),

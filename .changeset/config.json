@@ -9,6 +9,7 @@
       "@kassis/adk-core",
       "@kassis/adk-protocol",
       "@kassis/mcp-contract",
+      "@kassis/adk-ui",
       "@kassis/addon-cli",
       "@kassis/addon-testkit"
     ]

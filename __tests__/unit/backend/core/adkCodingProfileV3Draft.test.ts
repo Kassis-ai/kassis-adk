@@ -16,10 +16,12 @@ const skillKeys = [
   'adk.add-job',
   'adk.add-ui-page',
   'adk.add-mcp-tool',
+  'adk.brd-questions',
+  'adk.identify-feature',
 ] as const;
 
 describe('coding profile v3 draft (S2.40)', () => {
-  it('ships an unsigned draft with requirements-traced and six coding skills', () => {
+  it('ships an unsigned draft with requirements-traced and the coding skills', () => {
     const draft = JSON.parse(fs.readFileSync(draftPath, 'utf8')) as {
       profileId: string;
       version: string;

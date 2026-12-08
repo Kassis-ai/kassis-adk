@@ -23,6 +23,8 @@ An unsigned version 3 draft ships in the CLI package pending sign/publish (decis
 
 `sync --instance=<url>` downloads `GET /api/v1/agent-registry/profiles/published/<id>` instead of the bundled file.
 
+`kassis-addon ui` serves one page on `127.0.0.1` for one addon folder. The end user plugs in an agent endpoint and key. The key stays outside the addon folder. The page loads the same instruction text `rules` writes. That text includes `adk.brd-questions` and `adk.identify-feature` from the unsigned version 3 draft, including when the pinned version 2 profile has no skills of its own. The signed version 2 file is unchanged. The agent may scaffold and run check, conformance, test, and requirements. Sign and deploy run only when the end user clicks Ship.
+
 Group A reuse checks run inside `kassis-addon check`: banned packages are listed in `@kassis/addon-sdk/banned-dependencies.json` (KADK-221), and approval, notification, audit, user, and role tables fail unless `REUSE.md` explains them (KADK-310, warning KADK-311). Each other owned table needs `database.tableNotes` (warning KADK-312).
 
 The guardrail catalogue is `@kassis/addon-sdk/guardrails.json` (group, level, check, KADK code, fix hint). `kassis adk sync` writes catalogue metadata into `AGENTS.md` and related agent rule files. `kassis-addon certify` uses the catalogue fix hint when a guardrail fails with its primary KADK code.
@@ -59,6 +61,7 @@ Autonomy is read from the agent profile. If it cannot be read, the level is the 
 
 | Date       | Change                                                                                                                                        |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | `kassis-addon ui` is the local page. The version 3 draft adds `adk.brd-questions` and `adk.identify-feature`. The signed version 2 profile is unchanged. |
 | 2026-11-19 | Client docs name bundled profiles and `npx kassis-adk-mcp`; repository profile paths are [Maintainers](./maintainers.md).                    |
 | 2026-11-16 | Unsigned v3 draft guardrail `adk.mandatory-contract-intact` (KADK-729–732). Certify and enable refuse return-true, empty, and throw-only record contract handlers. Signing remains D7. |
 | 2026-11-16 | Group D/E machine checks: `kassis-addon budgets` (KADK-723) and `kassis-addon engineering` (KADK-724–728); catalogue rows flipped/added with `inProfile: false` pending D7 profile update. |

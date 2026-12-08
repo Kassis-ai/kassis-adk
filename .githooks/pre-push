@@ -1,0 +1,22 @@
+#!/bin/sh
+# Opt-in: npm run hooks:install
+# Runs the local gate only when a push changes main or adds commits to a branch.
+# Publishing an empty branch, deleting a branch or pushing tags skips it.
+# The full build and test suite is npm run gate. This hook does not run it.
+run=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # branch delete
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac # tags etc.
+  if [ "$remote_ref" = "refs/heads/main" ]; then run=1; break; fi
+  case "$remote_sha" in
+    *[!0]*) [ "$local_sha" = "$remote_sha" ] && continue ;;
+    *) [ "$(git rev-list --count "origin/main..$local_sha" 2>/dev/null)" = "0" ] && continue ;;
+  esac
+  run=1
+  break
+done
+if [ "$run" != 1 ]; then
+  echo "pre-push: no new commits, local gate skipped"
+  exit 0
+fi
+exec node tools/ci/run-local-gate.mjs
