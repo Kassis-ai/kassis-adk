@@ -9,7 +9,15 @@ This page is for people who build, verify, and ship the Addon Development Kit fr
 
 ## Workspace packages and CLI entry
 
-Inside this checkout, `tools/adk/kassis-addon.mjs` and `tools/adk/kassis-adk-mcp.mjs` are wrappers. They load `packages/addon-cli/src/kit/cli/`. Start and stop the local addon page with [Open the local ADK page](./ui-page.md). The published bins are `packages/addon-cli/bin/kassis-addon.mjs` and `packages/addon-cli/bin/kassis-adk-mcp.mjs`. After prepack they load `lib/`; before that they load the same `src/kit/cli` files. They do not load `@kassis/adk-core`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack copies `templates/kassis-addon`, `packages/addon-api/trust/publisher-trust.json`, and `packages/addon-api/keys/addon_verification_public.key`. Those two files ship in `@kassis/addon-api`. The host reads the trust seed from the installed package. There is no host copy, and `npm run ci:packages:addon-sdk-boundary` keeps the sync lists empty. `packages/addon-cli/lib` is gitignored prepack output.
+Inside this checkout, `tools/adk/kassis-addon.mjs` and `tools/adk/kassis-adk-mcp.mjs` are wrappers. They load `packages/addon-cli/src/kit/cli/`. Start and stop the local addon page with [Open the local ADK page](./ui-page.md). From this repository root:
+
+```powershell
+node --experimental-strip-types tools/adk/kassis-addon.mjs ui "C:\path\to\the-addon"
+$env:KASSIS_ADK_TOKEN = "<the key copied from the site>"
+node --experimental-strip-types tools/adk/kassis-addon.mjs ui "C:\path\to\the-addon"
+```
+
+The packed bin `packages/addon-cli/bin/kassis-addon.mjs` loads `packages/addon-cli/lib/` when that folder exists. That copy can omit `ui`. The trial notes are in `docs/plans/first-addon-trial.md`. The published bins are `packages/addon-cli/bin/kassis-addon.mjs` and `packages/addon-cli/bin/kassis-adk-mcp.mjs`. After prepack they load `lib/`; before that they load the same `src/kit/cli` files. They do not load `@kassis/adk-core`. Prepack copies client docs from the package mirror. Refresh that mirror with `node tools/adk/sync-client-docs.mjs` before packing when the client pages changed. Prepack copies `templates/kassis-addon`, `packages/addon-api/trust/publisher-trust.json`, and `packages/addon-api/keys/addon_verification_public.key`. Those two files ship in `@kassis/addon-api`. The host reads the trust seed from the installed package. There is no host copy, and `npm run ci:packages:addon-sdk-boundary` keeps the sync lists empty. `packages/addon-cli/lib` is gitignored prepack output.
 
 Public workspaces live under `packages/`. Offline maintainer pack:
 
@@ -127,6 +135,7 @@ Agent skills for this repo are installed three times, with the same bytes: `.cur
 
 | Date       | Change                                                                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | The local page reads `tier` from the addon manifest. The checkout command for that page stays on this page. The first-addon trial record moved to `docs/plans/first-addon-trial.md`. |
 | 2026-12-08 | Commit and push hooks, a code map, a 300-line ratchet, and three copies of the kit agent skills. `npm run gate:local` is the fast check. `npm run gate` still builds and tests. |
 | 2026-12-07 | Packed installs include fixed-group dependencies such as `@kassis/adk-protocol`, so the kit gate does not need that version on npm. `workflow_dispatch` publishes the current stable version. npm publish output is printed, and the registry check retries for about three minutes. |
 | 2026-12-07 | The next and publish jobs build the fixed group before publint. The air-gap npm cache is primed with the scaffold dependency ranges. `changesets/action` v2 is called with `version-script`, `pr-title`, and `commit-message`. |

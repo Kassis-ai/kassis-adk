@@ -25,7 +25,7 @@ verified: 2026-12-08
 - `packages/adk-ui/src/pageModel.ts`: view model
 - `packages/adk-ui/src/types.ts`: host contract the CLI implements
 - `packages/addon-cli/src/kit/uiHost.ts`: CLI side that satisfies that contract
-- `docs/developer/technical/adk/ui-page.md`: how to open the page
+- `docs/developer/technical/adk/ui-page.md`: how to open the page. The checkout command is on the maintainer page.
 
 ## Where it lives
 

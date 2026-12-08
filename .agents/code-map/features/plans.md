@@ -23,7 +23,7 @@ Notes that are not shipped to addon authors. The client book is `client-docs`.
 
 - `docs/README.md`: how the docs tree is organized
 - `docs/publishing.md`: maintainer publishing notes outside the client page
-- `docs/plans/`: roadmap and feature notes
+- `docs/plans/`: roadmap and feature notes. The first addon trial record is `docs/plans/first-addon-trial.md`.
 - `docs/host-sdk-exports-follow-up.md`: follow-up on host SDK exports
 
 ## Where it lives

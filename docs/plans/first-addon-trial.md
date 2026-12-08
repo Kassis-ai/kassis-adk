@@ -6,7 +6,7 @@
 
 This is an internal record of the first time the local ADK page was used to build, ship, and open a real addon. The addon is **calculator**, publisher `kassis`, now version **0.1.2**, folder `C:\Users\Joe Assaf\Documents\Kassis Addons\calculator`. The page is `http://localhost/calculator`.
 
-It is not a client guide. It names this checkout, the local Kassis site, and the mistakes in the path. Do not add it to the client docs index. [Open the local ADK page](./ui-page.md) is the short start and stop page. This record is the long one: what worked, what failed, what we had to discover by hand, and what is still wrong after the page loads.
+It is not a client guide. It names this checkout, the local Kassis site, and the mistakes in the path. Do not add it to the client docs index. [Open the local ADK page](../developer/technical/adk/ui-page.md) is the short start and stop page. This record is the long one: what worked, what failed, what we had to discover by hand, and what is still wrong after the page loads.
 
 The working guide is [How to use the ADK page](#how-to-use-the-adk-page). The questions, the code the agent produced, and the fields a BRD template has to carry are in [Material for the BRD template](#material-for-the-brd-template). The sections between those two are the trial log.
 
@@ -20,7 +20,7 @@ The business document asked for a new Kassis page, one permission to open it, ba
 
 | Item | State |
 | --- | --- |
-| Local ADK page | Runs from this checkout. Start and stop are in [ui-page.md](./ui-page.md). |
+| Local ADK page | Runs from this checkout. Start and stop are in [ui-page.md](../developer/technical/adk/ui-page.md). |
 | Addon folder | `C:\Users\Joe Assaf\Documents\Kassis Addons\calculator` |
 | Installed version | `0.1.2`, enabled |
 | Address | `http://localhost/calculator` loads and calculates. `12 + 30` shows `42`. |
@@ -46,7 +46,7 @@ The business document asked for a new Kassis page, one permission to open it, ba
 
 These are the steps the page and the docs did not put in one place. Skip one and a later error looks unrelated.
 
-1. Start the page from this checkout, not from the packed `kassis-addon` bin. The command is in [ui-page.md](./ui-page.md). Leave that terminal open. Ctrl+C stops it. A new PowerShell window does not inherit variables from that window.
+1. Start the page from this checkout, not from the packed `kassis-addon` bin. The command is in [ui-page.md](../developer/technical/adk/ui-page.md). Leave that terminal open. Ctrl+C stops it. A new PowerShell window does not inherit variables from that window.
 2. On **Settings**, set the addons folder. The default is `Documents\Kassis Addons`. Configure the agent there, save it, and run the health check. OpenAI Luna is the model id `gpt-6-luna`. There is no model id `gpt-6.2-luna`. Medium is a reasoning effort, not part of the model id. GPT-6 tool calls go to the Responses API. The saved agent file is `~\.kassis\adk-ui-agent.json`.
 3. On **Create New Addon**, enter the addon id and save. That save creates the folder and installs the kit packages. The folder is not created by a separate button on Plan or Checks.
 4. Drop the business documents, confirm their order, answer the business questions, accept the plan once, and run checks until every row is green.
@@ -69,7 +69,7 @@ Each issue is what a person hit, why it happened, what cleared it this time, and
 
 `kassis-addon` is not on the PATH in this checkout. PowerShell will not run a program in the current directory unless the name starts with `.\`. The packed bin `packages/addon-cli/bin/kassis-addon.mjs` prefers `packages/addon-cli/lib/` and can omit `ui`, so it prints the command list and returns.
 
-Use `node --experimental-strip-types tools/adk/kassis-addon.mjs` from the repository root. This is written in [ui-page.md](./ui-page.md). The first attempts still used the bare name.
+Use `node --experimental-strip-types tools/adk/kassis-addon.mjs` from the repository root. This is written in [ui-page.md](../developer/technical/adk/ui-page.md). The first attempts still used the bare name.
 
 ### 2. `kassis-addon dev` is not the local site
 
@@ -83,7 +83,7 @@ Deploy reads `KASSIS_ADK_TOKEN` from the environment of the page process. The sh
 
 The real key is created at `http://localhost/settings/mcp` with write access included, copied once from `KASSIS_PLUGIN_API_KEY`. A new terminal does not have the variable. The Docker secret of the same name, for the `mcp@local` plugin user, is a different key with a smaller scope. Deploy needs `system.admin` on the key and on the owner.
 
-The page still cannot show the user where to click. The steps live in [ui-page.md](./ui-page.md) only after this trial.
+The page still cannot show the user where to click. The steps live in [ui-page.md](../developer/technical/adk/ui-page.md) only after this trial.
 
 ### 4. A `kpk_` key sent as a Bearer token is rejected
 

@@ -33,6 +33,16 @@ export interface AdkUiHandle {
   close(): Promise<void>;
 }
 
+function manifestTier(dir: string): number {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')) as { tier?: unknown };
+    if (typeof parsed.tier === 'number' && parsed.tier >= 1) return parsed.tier;
+  } catch {
+    // A folder that is not an addon yet has no manifest. New addons from this page are tier 2.
+  }
+  return 2;
+}
+
 export async function startAdkUi(options: StartAdkUiOptions): Promise<AdkUiHandle> {
   const live: LiveUi = {
     dir: path.resolve(options.dir),
@@ -61,7 +71,7 @@ export async function startAdkUi(options: StartAdkUiOptions): Promise<AdkUiHandl
   const view = () => ({
     addonId: live.state.addonId,
     publisher: live.state.publisher,
-    tier: 2,
+    tier: manifestTier(live.dir),
     plugged: live.agent !== null,
     endpoint: live.agent?.endpoint ?? '',
     model: live.agent?.model ?? 'addon-agent',

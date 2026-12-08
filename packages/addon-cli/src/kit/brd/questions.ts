@@ -58,12 +58,10 @@ export interface ListedBrdQuestion extends BrdQuestion {
 function questionStatus(
   id: string,
   corpus: string,
-  answered: ReadonlySet<string>,
-  documentCount: number
+  answered: ReadonlySet<string>
 ): BrdQuestionStatus {
   if (answered.has(id)) return 'answered';
   if (id === 'outside' && outsideAnswered(corpus)) return 'covered';
-  if (id === 'replaces' && (documentCount < 2 || /supersedes|replaces/i.test(corpus))) return 'covered';
   const pattern = PATTERNS[id];
   if (pattern && pattern.test(corpus)) return 'covered';
   return 'open';
@@ -77,14 +75,13 @@ export function listBrdQuestions(
   const corpus = documents.map((doc) => doc.text).join('\n');
   const answered = new Set(answers.filter((item) => item.answer.trim().length > 0).map((item) => item.id));
   const first = documents[0];
-  const later = documents[1] ?? first;
-  if (!first || !later) return [];
+  if (!first) return [];
   return BRD_QUESTIONS.map((item) => ({
     id: item.id,
     question: item.question,
-    passage: passageFrom(item.id === 'replaces' ? later.text : first.text),
-    documentId: item.id === 'replaces' ? later.id : first.id,
-    status: questionStatus(item.id, corpus, answered, documents.length),
+    passage: passageFrom(first.text),
+    documentId: first.id,
+    status: questionStatus(item.id, corpus, answered),
   }));
 }
 
@@ -98,8 +95,7 @@ export function openBrdQuestions(
     answers.filter((item) => item.answer.trim().length > 0).map((item) => item.id)
   );
   const first = documents[0];
-  const later = documents[1] ?? first;
-  if (!first || !later) return [];
+  if (!first) return [];
   const open: BrdQuestion[] = [];
   for (const item of BRD_QUESTIONS) {
     if (answered.has(item.id)) continue;
@@ -110,16 +106,6 @@ export function openBrdQuestions(
         question: item.question,
         passage: passageFrom(first.text),
         documentId: first.id,
-      });
-      continue;
-    }
-    if (item.id === 'replaces') {
-      if (documents.length < 2 || /supersedes|replaces/i.test(corpus)) continue;
-      open.push({
-        id: item.id,
-        question: item.question,
-        passage: passageFrom(later.text),
-        documentId: later.id,
       });
       continue;
     }

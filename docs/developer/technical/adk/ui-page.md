@@ -4,17 +4,11 @@
 **Technical owner:** Platform Engineering (ADK)
 **Last reviewed:** 2026-12-08
 
-This page is for this **kassis-adk** checkout on Windows. `kassis-addon` is not on the PATH here. PowerShell will not run a program from the current folder unless the name starts with `.\`. The file `packages/addon-cli/bin/kassis-addon.mjs` loads `packages/addon-cli/lib/` when that folder exists. That packed copy can be older than this checkout and can omit `ui`, so it prints the command list and returns to the prompt.
+This page is for a checkout of the kit on Windows. `kassis-addon` is not on the PATH here. PowerShell will not run a program from the current folder unless the name starts with `.\`. The installed command can load an older packed copy that omits `ui`, so it prints the command list and returns to the prompt. Use the checkout command on the maintainer page.
 
 ## Start
 
-From the repository root `C:\Users\Joe Assaf\Documents\GitHub\kassis-adk`:
-
-```powershell
-node --experimental-strip-types tools/adk/kassis-addon.mjs ui "C:\path\to\the-addon"
-```
-
-Replace `C:\path\to\the-addon` with the addon folder. That folder is the one that contains `brd\` and `.kassis\`. Omit the path only when the shell is already inside that addon folder. Do not use the `kassis-adk` folder itself, and do not use `packages\addon-cli\bin`.
+Run the checkout command from the maintainer page. Pass the addon folder, the one that contains `brd\` and `.kassis\`. Omit the path only when the shell is already inside that addon folder. Do not start the page from the kit folder itself, and do not use the packed command.
 
 The command prints one line, `http://127.0.0.1:<port>/`, and then waits. The prompt does not come back. Open that address in the browser. Leave this terminal open.
 
@@ -55,10 +49,7 @@ On the local site (`http://localhost` while `kassis-nginx` is on port 80):
 
 Stop the ADK page, then in that same PowerShell window:
 
-```powershell
-$env:KASSIS_ADK_TOKEN = "<the copied key>"
-node --experimental-strip-types tools/adk/kassis-addon.mjs ui "C:\Users\Joe Assaf\Documents\Kassis Addons\calculator"
-```
+Set `KASSIS_ADK_TOKEN` to the copied key in that same window, then start the page again with the checkout command on the maintainer page. Pass the addon folder.
 
 `kassis-addon dev` is a different host image. It is not required when `kassis-nginx` is already serving port 80. **Instance URL** is `http://localhost`.
 
