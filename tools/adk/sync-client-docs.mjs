@@ -20,6 +20,11 @@ function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
+/** Git stores LF. A Windows checkout can hand the same file back with CRLF. */
+function normalizeNewlines(text) {
+  return text.replace(/\r\n/g, '\n');
+}
+
 function loadIndexFile() {
   const parsed = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
   if (!parsed || !Array.isArray(parsed.documents)) {
@@ -39,7 +44,7 @@ function writeIndexExcerpts() {
     if (!document || document.path.endsWith(`/${MAINTAINERS}`)) continue;
     const sourcePath = sourceFile(document);
     if (!fs.existsSync(sourcePath)) continue;
-    document.text = fs.readFileSync(sourcePath, 'utf8');
+    document.text = normalizeNewlines(fs.readFileSync(sourcePath, 'utf8'));
   }
   fs.writeFileSync(INDEX_PATH, `${JSON.stringify(parsed, null, 2)}\n`);
 }
@@ -73,7 +78,7 @@ function sync() {
       failures.push(`Missing source doc for ${document.id}: ${document.path}`);
       continue;
     }
-    const sourceText = fs.readFileSync(sourcePath, 'utf8');
+    const sourceText = normalizeNewlines(fs.readFileSync(sourcePath, 'utf8'));
     expectedIds.add(document.id);
     const destPath = path.join(MIRROR_DIR, `${document.id}.md`);
     if (checkOnly) {
@@ -81,13 +86,13 @@ function sync() {
         failures.push(`Missing mirrored doc: ${path.relative(repoRoot, destPath)}`);
         continue;
       }
-      const mirrorText = fs.readFileSync(destPath, 'utf8');
+      const mirrorText = normalizeNewlines(fs.readFileSync(destPath, 'utf8'));
       if (mirrorText !== sourceText) {
         failures.push(
           `Drift ${document.id}: run node tools/adk/sync-client-docs.mjs (source ${sha256(sourceText).slice(0, 8)}, mirror ${sha256(mirrorText).slice(0, 8)})`
         );
       }
-      if (typeof document.text === 'string' && document.text !== sourceText) {
+      if (typeof document.text === 'string' && normalizeNewlines(document.text) !== sourceText) {
         failures.push(`docs-index text drift for ${document.id} (rebuild docs-index excerpts from source)`);
       }
     } else {
