@@ -1,0 +1,12 @@
+---
+description: Keep kit edits limited to the change that was asked for
+alwaysApply: true
+---
+
+# Minimal safe changes
+
+- Change only the files the task needs. No drive-by renames, cleanup, or a second implementation beside a working one.
+- Edit `packages/addon-cli` or `packages/addon-api`, not a `tools/adk` shim that re-exports them.
+- The local page calls the command library. Do not reimplement a command inside `packages/adk-ui`.
+- Do not edit the publisher trust seed or the verification public key.
+- A public package change needs a changeset. Skill: `.cursor/skills/minimal-safe-changes/SKILL.md`.

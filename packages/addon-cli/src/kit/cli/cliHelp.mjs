@@ -33,6 +33,7 @@ Commands:
   sync          Pin an agent profile
   rules         Rewrite rule files from the lock
   scaffold      Add a route, capability, event, job, migration, or UI slot
+  ui            Open the local page for one addon
 
 Flags:
   --help        Show help and exit 0
@@ -134,6 +135,10 @@ Writes .kassis/attestation.json with null outcomes when it is missing.
   rules: `Usage: kassis-addon rules [--json]
 `,
   scaffold: `Usage: kassis-addon scaffold --kind <addon|route|capability|event|job|migration|ui-slot|ui-page|mcp-tool|record-type> [--id <addon-id>] [--name <kebab>] [--dir <path>] [--json]
+`,
+  ui: `Usage: kassis-addon ui [dir] [--dir <path>]
+
+Serves one page on 127.0.0.1 for that addon folder. The page asks for the addon id and publisher, stores BRDs in brd/, and writes brd/order.json when the order checks. Plug in an agent endpoint and key. The key stays outside the addon folder. Ship runs sign, then deploy. The agent cannot run those commands.
 `,
 };
 

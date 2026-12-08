@@ -8,12 +8,12 @@ An end user does most of the work for one addon on one page. They plug in an age
 | ---------------- | --------------- | ---------- | ------------------------------ | ---------------- |
 | U0 Package commands | `@kassis/adk-core` 0.1.1 already exports plan, requirements, scaffold, check, conformance, test, sign, package, and deploy. | 🟢 Completed | Delivered in kassis-adk. No upload page and no agent session. | [Kit closure](../../completed/adk/ADK-kit-extraction.md) |
 | U2 Instance catalog | `GET /api/v1/adk/version` returns `hostApi`. `GET /api/v1/adk/catalog` returns facades, capabilities, events, slots, deep links, sources, and reserved namespaces. | 🟡 In Progress | Host follow-on. Examples, Studio and Weave targets, and `adk.read` are still missing. Not in the UI build order. | [Catalog](../../../../server/features/platform/routes/adkCatalog.ts); [Version](../../../../server/features/platform/routes/adkVersion.ts) |
-| B1 Text intake | One local page drops markdown and text BRDs for one addon and confirms their order. | 🔴 Not Started | `kassis-addon ui` writes `brd/` and `brd/order.json`. Ask for the addon id and publisher. | U0 |
-| B2 Office documents | The same drop accepts pdf and docx. | 🔴 Not Started | Extract text or stop with the file marked unreadable. Same order check as B1. | B1 |
-| B3 Agent plug | The end user connects their agent on the page. The session is given the BRD and feature skills. | 🔴 Not Started | Endpoint and key stay outside the addon folder. Same skill text `rules` already writes for Cursor, Claude, and Copilot. | B1 |
-| B4 Requirement plan | The agent asks the skill's questions, then writes `REQUIREMENTS.md` and `PLAN.md`. The end user answers and accepts the plan. | 🔴 Not Started | Use the five package rungs. `plan` must pass. Do not invent a second gap file. | B2; B3 |
-| B5 Green check | The agent scaffolds only the rows that need code, then runs the package checks. | 🔴 Not Started | The page shows the package result. A plan with no code rows does not scaffold. | B4 |
-| B6 Ship | The end user sends a green addon to an instance. | 🔴 Not Started | One button calls the existing sign and deploy commands. The agent cannot call them. | B5 |
+| B1 Text intake | One local page drops markdown and text BRDs for one addon and confirms their order. | 🟢 Completed | `kassis-addon ui` writes `brd/` and `brd/order.json`. Ask for the addon id and publisher. | U0 |
+| B2 Office documents | The same drop accepts pdf and docx. | 🟢 Completed | Extract text or stop with the file marked unreadable. Same order check as B1. | B1 |
+| B3 Agent plug | The end user connects their agent on the page. The session is given the BRD and feature skills. | 🟢 Completed | Endpoint and key stay outside the addon folder. Same skill text `rules` already writes for Cursor, Claude, and Copilot. | B1 |
+| B4 Requirement plan | The agent asks the skill's questions, then writes `REQUIREMENTS.md` and `PLAN.md`. The end user answers and accepts the plan. | 🟢 Completed | Use the five package rungs. `plan` must pass. Do not invent a second gap file. | B2; B3 |
+| B5 Green check | The agent scaffolds only the rows that need code, then runs the package checks. | 🟢 Completed | The page shows the package result. A plan with no code rows does not scaffold. | B4 |
+| B6 Ship | The end user sends a green addon to an instance. | 🟢 Completed | One button calls the existing sign and deploy commands. The agent cannot call them. | B5 |
 
 <!-- feature-tracker:end -->
 

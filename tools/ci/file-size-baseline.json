@@ -1,0 +1,16 @@
+{
+  "packages/addon-cli/src/kit/engine/certifyChecks.mjs": 321,
+  "packages/addon-cli/src/kit/mcpDiscovery.ts": 463,
+  "packages/addon-cli/src/kit/mcpDiscoveryData.ts": 302,
+  "packages/addon-cli/src/kit/migrateCommand.ts": 464,
+  "packages/addon-cli/src/kit/packageCommand.ts": 701,
+  "packages/addon-cli/src/kit/projectCommands.ts": 604,
+  "packages/addon-cli/src/kit/scaffoldFeature.ts": 854,
+  "packages/addon-cli/src/kit/scaffoldRecordType.ts": 324,
+  "packages/addon-sdk/src/extend/extensionContributions.ts": 488,
+  "packages/addon-sdk/src/manifest/manifestV2Rules.ts": 382,
+  "packages/addon-testkit/src/checkAddonImports.mjs": 544,
+  "packages/addon-testkit/src/createTestContext.mjs": 517,
+  "scripts/adk-clean-room.mjs": 558,
+  "tools/adk/airgap-bundle.mjs": 438
+}

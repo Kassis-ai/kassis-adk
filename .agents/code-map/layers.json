@@ -1,0 +1,33 @@
+{
+  "featureRoots": ["packages", "tools", "templates", "kassis-skills"],
+  "layers": {
+    "packages": {
+      "description": "npm workspaces published as @kassis/*. The kit never imports Kassis host code.",
+      "roots": ["packages"]
+    },
+    "contract": {
+      "description": "What an addon compiles against: protocol, MCP, host interfaces, manifest schema, and guardrails.",
+      "roots": ["packages/addon-api", "packages/addon-sdk"]
+    },
+    "cli": {
+      "description": "kassis-addon and kassis-adk-mcp. Command code is in packages/addon-cli. tools/adk holds checkout wrappers and maintainer scripts.",
+      "roots": ["packages/addon-cli", "tools/adk"]
+    },
+    "ui": {
+      "description": "Local page for one addon. kassis-addon ui starts it. The page calls the command library.",
+      "roots": ["packages/adk-ui"]
+    },
+    "tests": {
+      "description": "Vitest suite for the kit, plus the acme-swift-approval reference addon.",
+      "roots": ["__tests__", "vitest.config.mjs"]
+    },
+    "docs": {
+      "description": "Client ADK pages and the maintainer page. Client pages are mirrored into the CLI. maintainers.md is not.",
+      "roots": ["docs", "packages/addon-cli/src/kit/client-docs"]
+    },
+    "release": {
+      "description": "Changesets fixed group, pack, sign, and the GitHub release workflow.",
+      "roots": ["tools/release", ".github/workflows", ".changeset"]
+    }
+  }
+}

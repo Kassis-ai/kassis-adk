@@ -8,6 +8,16 @@ import {
   getGuardrailCatalogEntry,
   loadGuardrailCatalog,
 } from './guardrailCatalog.mjs';
+import { uiProfileSkills } from './uiSkills.mjs';
+
+function withUiSkills(lock) {
+  const skills = Array.isArray(lock.skills) ? [...lock.skills] : [];
+  const keys = new Set(skills.map((skill) => (skill && typeof skill.key === 'string' ? skill.key : '')));
+  for (const skill of uiProfileSkills()) {
+    if (skill && typeof skill.key === 'string' && !keys.has(skill.key)) skills.push(skill);
+  }
+  return { ...lock, skills };
+}
 
 function ruleText(lock) {
   loadGuardrailCatalog();
@@ -48,13 +58,22 @@ function ruleText(lock) {
       lines.push('');
       lines.push(description);
       lines.push('');
+      if (typeof skill.body === 'string' && skill.body.trim()) {
+        lines.push(skill.body.trim());
+        lines.push('');
+      }
     }
   }
   return `${lines.join('\n')}`;
 }
 
+/** Same text `rules` writes into AGENTS.md and the IDE instruction files. */
+export function agentInstructionText(lock) {
+  return ruleText(withUiSkills(lock ?? {}));
+}
+
 export function writeAgentRuleFiles(lock, dir) {
-  const text = ruleText(lock);
+  const text = agentInstructionText(lock);
   const targets = [
     path.join(dir, 'AGENTS.md'),
     path.join(dir, '.cursor', 'rules', 'adk-guardrails.mdc'),

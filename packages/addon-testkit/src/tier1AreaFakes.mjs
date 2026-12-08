@@ -11,7 +11,7 @@ function disposable() {
   };
 }
 
-function middleware(op) {
+function middleware(_op) {
   return function tier1Guard(_request, _response, next) {
     if (typeof next === 'function') next();
   };

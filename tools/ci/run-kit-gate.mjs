@@ -8,6 +8,9 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const node = process.execPath;
 
 const STEPS = [
+  ['file size', node, ['tools/ci/check-file-size.mjs']],
+  ['code map', node, ['tools/ci/check-code-map.mjs']],
+  ['skill copies', node, ['tools/ci/check-skill-copies.mjs']],
   ['lockfile platform packages', node, ['tools/ci/check-lockfile-platforms.mjs', 'package-lock.json']],
   ['build every package', npm, ['run', 'build']],
   ['API reports', node, ['tools/ci/check-kit-api-reports.mjs']],

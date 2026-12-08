@@ -4,6 +4,8 @@
 
 ```ts
 
+import type { AdkUiHost } from '@kassis/adk-ui';
+
 // Warning: (ae-missing-release-tag) "ADDON_CLI_BIN" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -27,6 +29,101 @@ export interface AdkIssue {
     readonly severity: IssueSeverity;
 }
 
+// Warning: (ae-missing-release-tag) "agentInstructionText" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function agentInstructionText(lock: object): string;
+
+// Warning: (ae-missing-release-tag) "BRD_QUESTIONS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const BRD_QUESTIONS: readonly [{
+    readonly id: 'data';
+    readonly question: 'Where does this data live today, and who owns it?';
+}, {
+    readonly id: 'keep';
+    readonly question: 'What must be kept, for how long, and what is only temporary?';
+}, {
+    readonly id: 'decision';
+    readonly question: 'What can a person reject, and what happens to the business result?';
+}, {
+    readonly id: 'outside';
+    readonly question: 'Which system outside Kassis sends or receives this data?';
+}];
+
+// Warning: (ae-missing-release-tag) "BrdFile" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BrdFile {
+    // (undocumented)
+    readonly bytes: Uint8Array;
+    // (undocumented)
+    readonly name: string;
+}
+
+// Warning: (ae-missing-release-tag) "BrdOrderDocument" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BrdOrderDocument {
+    // (undocumented)
+    readonly date: string | null;
+    // (undocumented)
+    readonly file: string;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly role: 'base' | 'amendment';
+    // (undocumented)
+    readonly supersedes: string | null;
+    // (undocumented)
+    readonly version: string | null;
+}
+
+// Warning: (ae-missing-release-tag) "BrdOrderIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BrdOrderIssue {
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly file: string;
+    // (undocumented)
+    readonly message: string;
+}
+
+// Warning: (ae-missing-release-tag) "BrdOrderReport" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface BrdOrderReport {
+    // (undocumented)
+    readonly documents: readonly BrdOrderDocument[];
+    // (undocumented)
+    readonly issues: readonly BrdOrderIssue[];
+    // (undocumented)
+    readonly ok: boolean;
+    // (undocumented)
+    readonly reason: string;
+}
+
+// Warning: (ae-missing-release-tag) "BrdQuestion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface BrdQuestion {
+    // (undocumented)
+    readonly documentId: string;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly passage: string;
+    // (undocumented)
+    readonly question: string;
+}
+
+// Warning: (ae-missing-release-tag) "buildAcceptedPlan" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function buildAcceptedPlan(dir: string, addonId: string, publisher: string): CommandResult;
+
 // Warning: (ae-missing-release-tag) "buildAddon" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -42,6 +139,11 @@ options?: {
 //
 // @public (undocumented)
 export function checkProject(dir: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "chooseRequirementRung" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function chooseRequirementRung(statement: string): RungChoice;
 
 // Warning: (ae-missing-release-tag) "cliVersion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -129,6 +231,11 @@ export function commandResult(issues: readonly AdkIssue[], data?: JsonObject): C
 // @public
 export function configuredDevImage(flag: string | undefined): string;
 
+// Warning: (ae-missing-release-tag) "confirmBrdOrder" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function confirmBrdOrder(dir: string, ids?: readonly string[]): BrdOrderReport;
+
 // Warning: (ae-missing-release-tag) "conformanceIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -138,6 +245,11 @@ export function conformanceIssues(addonDir: string): string[];
 //
 // @public (undocumented)
 export function conformanceProject(dir: string): CommandResult;
+
+// Warning: (ae-missing-release-tag) "createAdkUiHost" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function createAdkUiHost(): AdkUiHost;
 
 // Warning: (ae-missing-release-tag) "deployProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -187,6 +299,11 @@ export function hostApiSatisfies(range: string, version: SemVer): boolean;
 // @public (undocumented)
 export function initProject(id: string, dir: string, publisher: string, tier: string, rung: string): CommandResult;
 
+// Warning: (ae-missing-release-tag) "inspectBrdOrder" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function inspectBrdOrder(dir: string): BrdOrderReport;
+
 // Warning: (ae-missing-release-tag) "IssueSeverity" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -209,6 +326,21 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObj
 //
 // @public (undocumented)
 export function kadkIssue(code: string, file: string, line: number | null, values?: Readonly<Record<string, string>>): AdkIssue;
+
+// Warning: (ae-missing-release-tag) "loadOrderedBrd" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function loadOrderedBrd(dir: string): {
+    ok: true;
+    documents: {
+        id: string;
+        file: string;
+        text: string;
+    }[];
+} | {
+    ok: false;
+    reason: string;
+};
 
 // Warning: (ae-missing-release-tag) "LogEvent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -240,6 +372,17 @@ export function migrateWithRunner(dir: string, action: string, run: SqlRunner, d
 // @public
 export function migrationChecksum(content: string): string;
 
+// Warning: (ae-missing-release-tag) "openBrdQuestions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function openBrdQuestions(documents: readonly {
+    id: string;
+    text: string;
+}[], answers: readonly {
+    id: string;
+    answer: string;
+}[]): BrdQuestion[];
+
 // Warning: (ae-missing-release-tag) "packageProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -249,6 +392,16 @@ export function packageProject(dir: string, out: string, cwd: string): Promise<C
 //
 // @public (undocumented)
 export function parseSemVer(text: string): SemVer | null;
+
+// Warning: (ae-missing-release-tag) "PLAN_RUNG_NAMES" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const PLAN_RUNG_NAMES: readonly ['configuration', 'extension-point', 'facade', 'own-code', 'gap'];
+
+// Warning: (ae-missing-release-tag) "PlanRungName" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type PlanRungName = (typeof PLAN_RUNG_NAMES)[number];
 
 // Warning: (ae-missing-release-tag) "planTransaction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -270,6 +423,22 @@ export function rollbackProject(instance: string, addonId: string, targetVersion
 // @public
 export function runCommand(request: CommandRequest): Promise<CommandResult>;
 
+// Warning: (ae-missing-release-tag) "RungChoice" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface RungChoice {
+    // (undocumented)
+    readonly facade: string;
+    // (undocumented)
+    readonly featureId: string;
+    // (undocumented)
+    readonly host: string;
+    // (undocumented)
+    readonly reason: string;
+    // (undocumented)
+    readonly rung: PlanRungName;
+}
+
 // Warning: (ae-missing-release-tag) "scaffoldProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -282,6 +451,11 @@ export function scaffoldProject(input: {
     readonly tier: string;
     readonly rung: string;
 }): CommandResult;
+
+// Warning: (ae-missing-release-tag) "shipFromUser" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function shipFromUser(dir: string, key: string, instance: string): Promise<CommandResult>;
 
 // Warning: (ae-missing-release-tag) "signManifestFile" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -303,6 +477,11 @@ export type SqlRunner = (sql: string) => {
     stderr: string;
 };
 
+// Warning: (ae-missing-release-tag) "stageBrdFiles" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function stageBrdFiles(dir: string, files: readonly BrdFile[]): BrdOrderReport;
+
 // Warning: (ae-missing-release-tag) "startAdkMcpServer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -312,6 +491,14 @@ export function startAdkMcpServer(): Promise<void>;
 //
 // @public
 export function startDevHost(dir: string, imageFlag: string | undefined, follow: boolean, onLog?: LogListener): Promise<CommandResult>;
+
+// Warning: (ae-missing-release-tag) "startProjectUi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function startProjectUi(dir: string): Promise<{
+    url: string;
+    close(): Promise<void>;
+}>;
 
 // Warning: (ae-missing-release-tag) "statusProject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

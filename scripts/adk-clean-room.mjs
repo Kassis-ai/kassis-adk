@@ -210,74 +210,6 @@ function zipEntryNames(buffer) {
 }
 
 /**
- * @param {string} archive
- * @param {boolean} expectUi
- */
-function assertPackageZip(archive, expectUi) {
-  const names = zipEntryNames(fs.readFileSync(archive));
-  if (!names.includes('manifest.json')) throw new Error('package zip is missing manifest.json');
-  if (expectUi && !names.some((name) => name === 'frontend/dist' || name.startsWith('frontend/dist/'))) {
-    throw new Error(`package zip is missing frontend/dist\n${names.join('\n')}`);
-  }
-}
-
-/**
- * @param {string} installDir
- * @param {string} bundleDir
- * @param {string} rel
- * @returns {string}
- */
-function bundleFileSpecifier(installDir, bundleDir, rel) {
-  if (!rel.startsWith('packs/') || rel.includes('..') || path.isAbsolute(rel)) {
-    throw new Error(`Refusing a bundle path: ${rel}`);
-  }
-  const absolute = path.resolve(bundleDir, rel);
-  const inside = path.relative(path.resolve(bundleDir), absolute);
-  if (inside.startsWith('..') || path.isAbsolute(inside)) {
-    throw new Error(`Refusing a tarball outside the bundle: ${rel}`);
-  }
-  let relative = path.relative(installDir, absolute).split(path.sep).join('/');
-  if (!relative.startsWith('.')) relative = `./${relative}`;
-  return `file:${relative}`;
-}
-
-/**
- * @param {string} installDir
- * @param {readonly string[]} specifiers
- * @param {string} cacheDir
- */
-function installFileTarballs(installDir, specifiers, cacheDir) {
-  for (const spec of specifiers) {
-    if (!spec.startsWith('file:')) throw new Error(`Refusing a registry install of ${spec}`);
-  }
-  fs.mkdirSync(installDir, { recursive: true });
-  const dependencies = { react: '19.3.1', 'react-dom': '19.3.1' };
-  for (const spec of specifiers) {
-    const base = path.basename(spec.slice('file:'.length));
-    dependencies[base.replace(/\.tgz$/, '')] = spec;
-  }
-  fs.writeFileSync(path.join(installDir, 'package.json'), `${JSON.stringify({ dependencies }, null, 2)}\n`);
-  runNpm(
-    [
-      'install',
-      '--no-package-lock',
-      '--offline',
-      '--no-audit',
-      '--no-fund',
-      '--cache',
-      cacheDir,
-    ],
-    installDir,
-    'pipe',
-    {
-      npm_config_offline: 'true',
-      npm_config_audit: 'false',
-      npm_config_fund: 'false',
-    }
-  );
-}
-
-/**
  * @param {string} addonDir
  */
 function jsonResult(stdout) {
@@ -569,51 +501,6 @@ function kassisBundleNames(index) {
     if (name.startsWith('@kassis/')) names.add(name);
   }
   return [...names];
-}
-
-function specifiersFor(bundleDir, index, names, installDir) {
-  return names.map((name) => {
-    const rel = index[name];
-    if (typeof rel !== 'string') throw new Error(`air-gap bundle has no tarball for ${name}`);
-    return bundleFileSpecifier(installDir, bundleDir, rel);
-  });
-}
-
-/**
- * @param {string} addonDir
- * @param {string} bundleDir
- * @param {Record<string, string>} index
- */
-function useBundlePackages(addonDir, bundleDir, index) {
-  const file = path.join(addonDir, 'package.json');
-  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('addon package.json is not an object');
-  }
-  const spec = (name) => {
-    const rel = index[name];
-    if (typeof rel !== 'string') throw new Error(`air-gap bundle has no tarball for ${name}`);
-    return bundleFileSpecifier(addonDir, bundleDir, rel);
-  };
-  parsed.dependencies = {
-    '@kassis/addon-api': spec('@kassis/addon-api'),
-    '@kassis/addon-sdk': spec('@kassis/addon-sdk'),
-    '@kassis/addon-testkit': spec('@kassis/addon-testkit'),
-  };
-  parsed.devDependencies = {
-    '@kassis/addon-cli': spec('@kassis/addon-cli'),
-    esbuild: spec('esbuild'),
-    typescript: spec('typescript'),
-    vite: spec('vite'),
-  };
-  /** @type {Record<string, string>} */
-  const specs = {};
-  for (const name of kassisBundleNames(index)) {
-    specs[name] = spec(name);
-  }
-  for (const name of AIRGAP_TOOLCHAIN) specs[name] = spec(name);
-  pinFileSpecs(parsed, specs);
-  fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
 /**

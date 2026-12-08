@@ -72,6 +72,7 @@ const SELF_CONTAINED_KASSIS_PACKAGES = new Set([
   '@kassis/addon-testkit',
   '@kassis/addon-cli',
   '@kassis/adk-core',
+  '@kassis/adk-ui',
 ]);
 const NODE_BUILTINS = new Set(builtinModules);
 
@@ -102,6 +103,12 @@ const KIT_PACKAGE_SCANS = [
   {
     dir: path.join(ROOT, 'packages', 'adk-core'),
     label: '@kassis/adk-core',
+    allowNodeBuiltins: true,
+  },
+  {
+    dir: path.join(ROOT, 'packages', 'adk-ui'),
+    sourceDir: path.join(ROOT, 'packages', 'adk-ui', 'src'),
+    label: '@kassis/adk-ui',
     allowNodeBuiltins: true,
   },
   {

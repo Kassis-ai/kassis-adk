@@ -1,5 +1,10 @@
+import type { ComponentType } from 'react';
+import { registerAddonLocales } from '@kassis/host-sdk';
+import { AddonHomePage } from './pages/home.js';
+
 interface AddonRoute {
   readonly path: string;
+  readonly component: ComponentType;
   readonly pageKey: string;
   readonly pageName: string;
   readonly guard: { readonly type: 'permission'; readonly permission: string };
@@ -9,6 +14,7 @@ interface AddonRoute {
 export const routes: readonly AddonRoute[] = [
   {
     path: '/__ADDON_ID__',
+    component: AddonHomePage,
     pageKey: '__ADDON_ID__',
     pageName: '__ADDON_NAME__',
     guard: { type: 'permission', permission: '__ADDON_ID__.view' },
@@ -17,5 +23,8 @@ export const routes: readonly AddonRoute[] = [
 ];
 
 export function register(): void {
-  /* Host extensions are registered here. */
+  void registerAddonLocales('__ADDON_ID__', {
+    en: () => import('./locales/en.json'),
+    fr: () => import('./locales/fr.json'),
+  });
 }

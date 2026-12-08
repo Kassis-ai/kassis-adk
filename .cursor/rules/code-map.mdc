@@ -1,0 +1,13 @@
+---
+description: Use the code map to find where kit code lives, and keep the cards correct when files change
+alwaysApply: true
+---
+
+# Code map
+
+- Before searching the repo for where a feature lives, grep `.agents/code-map/INDEX.md` and read the matching card in `.agents/code-map/features/`. Skill: `.cursor/skills/code-map/SKILL.md`.
+- If the index misses the user's keywords, the card did not name the file you edit, or you had to search widely because an alias or gotcha was missing, update the owning card in the same change. Set `verified` to today and run `npm run code-map:build`.
+- Before finishing, run `npm run code-map:which -- <changed files>`, update those cards when paths or gotchas changed, then `npm run code-map:build` and `npm run ci:code-map`.
+- A new file in a mapped folder needs an owner. A new package or tool folder needs a card (`.agents/code-map/_template.md`).
+- Never edit `.agents/code-map/INDEX.md` or `.agents/code-map/layers/`. They are generated.
+- A `tools/adk` file that only re-exports a package is a shim. Edit the package.

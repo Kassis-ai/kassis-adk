@@ -20,6 +20,7 @@ const external = [
   '@modelcontextprotocol/sdk/*',
   'es-module-lexer',
   '@kassis/addon-testkit',
+  '@kassis/adk-ui',
 ];
 
 function packageEntry(specifier) {
@@ -72,7 +73,7 @@ const externalPlugin = {
   name: 'external-cli-deps',
   setup(build) {
     build.onResolve(
-      { filter: /^(ajv|@modelcontextprotocol\/sdk|es-module-lexer|@kassis\/addon-testkit)(\/|$)/ },
+      { filter: /^(ajv|@modelcontextprotocol\/sdk|es-module-lexer|@kassis\/addon-testkit|@kassis\/adk-ui)(\/|$)/ },
       (args) => ({
         path: args.path,
         external: true,

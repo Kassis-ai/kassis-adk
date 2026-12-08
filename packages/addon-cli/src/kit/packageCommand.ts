@@ -13,6 +13,7 @@ import {
   isContentHash,
   listAddonContentFiles,
 } from '@kassis/adk-protocol';
+import { instanceAuthHeaders } from './engine/instanceAuth.mjs';
 import type { CommandResult, JsonObject, JsonValue } from './types.ts';
 import { commandResult, failure, isRecordValue, readJson } from './issues.ts';
 
@@ -472,7 +473,7 @@ async function postPackage(url: URL, token: string, filePath: string): Promise<C
   form.append('archiveSha256', sha256);
   const response = await fetch(url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: instanceAuthHeaders(token),
     body: form,
     redirect: 'manual',
     signal: AbortSignal.timeout(REQUEST_MS),
@@ -611,7 +612,7 @@ export async function rollbackProject(
     const response = await fetch(target, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...instanceAuthHeaders(token),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ targetVersion: version }),
@@ -672,7 +673,7 @@ export async function statusProject(instance: string): Promise<CommandResult> {
     if (isResult(token)) return token;
     const response = await fetch(target, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: instanceAuthHeaders(token),
       redirect: 'manual',
       signal: AbortSignal.timeout(REQUEST_MS),
     });

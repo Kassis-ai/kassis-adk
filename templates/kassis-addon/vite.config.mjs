@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 const externals = createRequire(import.meta.url)('@kassis/addon-sdk/browser-externals.json');
 
 export default defineConfig({
+  esbuild: { jsx: 'automatic' },
   build: {
     outDir: 'frontend/dist',
     emptyOutDir: true,
