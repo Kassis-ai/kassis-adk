@@ -1,0 +1,70 @@
+# Creates @kassis/adk-ui. Trusted publishing cannot create a package that does
+# not exist yet, which is why the next-channel job returned 404. This job uses
+# the repository NPM_TOKEN once, publishes the snapshot the rest of that
+# release already depends on, and links release.yml as a trusted publisher.
+name: Publish adk-ui
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish @kassis/adk-ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      - name: npm 11
+        run: npm install -g npm@^11.15.0
+
+      - name: Set the snapshot version the published CLI already requires
+        working-directory: packages/adk-ui
+        run: npm pkg set version=0.3.0-next-ae81ca6dcf9e
+
+      - name: Publish
+        working-directory: packages/adk-ui
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --tag next
+
+      - name: Keep the prerelease off latest
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          latest="$(npm view @kassis/adk-ui dist-tags.latest 2>/dev/null || true)"
+          if [ "$latest" = "0.3.0-next-ae81ca6dcf9e" ]; then
+            npm dist-tag rm @kassis/adk-ui latest
+          fi
+
+      - name: Link the release workflow as a trusted publisher
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for _ in 1 2 3 4 5 6; do
+            npm view @kassis/adk-ui version && break
+            sleep 10
+          done
+          npm trust github @kassis/adk-ui \
+            --file release.yml \
+            --repository Kassis-ai/kassis-adk \
+            --allow-publish \
+            --yes
+          npm trust github @kassis/adk-ui \
+            --file release.yml \
+            --repository Kassis-ai/kassis-adk \
+            --environment npm-publish \
+            --allow-publish \
+            --yes
