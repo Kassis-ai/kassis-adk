@@ -39,7 +39,7 @@ function commandText(stdout: Buffer | string | null | undefined, status: number 
   if (status !== 0 || stdout == null) return '';
   const raw = Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout);
   const text = raw.includes(0) ? raw.toString('utf16le') : raw.toString('utf8');
-  return text.replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').trim();
+  return text.split(String.fromCharCode(0)).join('').replace(/[ \t]+\n/g, '\n').trim();
 }
 
 function enough(text: string): boolean {

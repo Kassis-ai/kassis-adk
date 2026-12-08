@@ -115,7 +115,7 @@ The signed profile is `packages/addon-api/profiles/addon-coding-agent.json` (ver
 
 ## Code quality
 
-`npm run hooks:install` points Git at `.githooks` for this clone. The commit hook runs `npm run ci:size:files`, `npm run ci:code-map`, and `npm run ci:skills:copies`. The push hook runs `npm run gate:local`: those three, the kit import boundary, the client-doc mirror, and the lockfile platform check. It does not build the packages and does not run Vitest. `npm run gate` does, and `.github/workflows/ci.yml` runs that gate. The full gate also runs the guardrail catalogue, the client-doc path check, and the CLI pack check.
+`npm run hooks:install` points Git at `.githooks` for this clone. The commit hook runs `npm run ci:size:files`, `npm run ci:code-map`, `npm run ci:skills:copies`, and `npm run lint`. The push hook runs `npm run gate:local`: those four, the kit import boundary, the client-doc mirror, and the lockfile platform check. It does not build the packages and does not run Vitest. `npm run gate` does, and `.github/workflows/ci.yml` runs that gate. The full gate also runs the guardrail catalogue, the client-doc path check, and the CLI pack check.
 
 A production file under `packages/`, `tools/`, `scripts/`, or `templates/` stays at or under 300 lines. Files already over that limit are listed in `tools/ci/file-size-baseline.json`. A new file over the limit, or a listed file that grows, fails the check. When a file shrinks, run `npm run ci:size:files:update` so the baseline follows it down.
 

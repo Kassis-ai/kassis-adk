@@ -11,6 +11,7 @@ const FAST_CHECKS = [
   'ci:size:files',
   'ci:code-map',
   'ci:skills:copies',
+  'lint',
   'ci:packages:addon-sdk-boundary',
   'ci:adk:client-docs-mirror',
   'ci:deps:lockfile-platforms',

@@ -42,29 +42,29 @@ function AdkPage() {
     setModel(body.model === 'addon-agent' ? '' : body.model);
     setInstance(body.instance || '');
     setKeyPath(body.keyPath || '');
-    if (typeof body.step === 'number' && body.step > 0) {
-      setStep(Math.min(body.step, STEPS.length - 1));
+    if (!placed.current) {
       placed.current = true;
+      if (typeof body.step === 'number' && body.step > 0) {
+        setStep(Math.min(body.step, STEPS.length - 1));
+      } else {
+        const index = STEPS.findIndex((item) => !stepDone(item.id, body));
+        setStep(index < 0 ? STEPS.length - 1 : index);
+      }
     }
     if (body.error) setError(body.error);
   }
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the first paint reads state from the local server
     void load();
   }, []);
 
-  useEffect(() => {
-    if (!state || placed.current) return;
-    placed.current = true;
-    const index = STEPS.findIndex((item) => !stepDone(item.id, state));
-    setStep(index < 0 ? STEPS.length - 1 : index);
-  }, [state]);
-
   const orderKey = state ? state.order.documents.map((doc) => doc.id).join('|') : '';
-  useEffect(() => {
-    if (!state) return;
-    setOrderIds(state.order.documents.map((doc) => doc.id));
-  }, [orderKey]);
+  const [seenOrderKey, setSeenOrderKey] = useState('');
+  if (orderKey !== seenOrderKey) {
+    setSeenOrderKey(orderKey);
+    setOrderIds(orderKey.length === 0 ? [] : orderKey.split('|'));
+  }
 
   function choose(index: number): void {
     const next = Math.max(0, Math.min(STEPS.length - 1, index));

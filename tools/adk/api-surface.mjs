@@ -10,8 +10,6 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const indexPath = path.join(repoRoot, 'packages/addon-sdk/src/index.ts');
-const reportPath = path.join(repoRoot, 'packages/addon-sdk/etc/addon-sdk.api.md');
 
 export function apiSurfaceNames(source) {
   const names = new Set();

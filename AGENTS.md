@@ -24,8 +24,8 @@ Rules for agents working in kassis-adk.
 - Client docs live in `docs/developer/technical/adk`. After editing one, run
   `node tools/adk/sync-client-docs.mjs` so the CLI copy matches.
 - `npm run hooks:install` once per clone. The commit hook runs the file-size ratchet, the
-  code-map check, and the skill-copy check. The push hook runs `npm run gate:local` (those
-  checks, the kit boundary, the client-doc mirror, and lockfile platforms).
+  code-map check, the skill-copy check, and `npm run lint`. The push hook runs `npm run gate:local`
+  (those checks, the kit boundary, the client-doc mirror, and lockfile platforms).
 - Before a push, run `npm run gate`. That builds, checks API reports, and runs the tests.
   CI runs the same command. The push hook does not.
 - Versions move as one changesets fixed group. Add a changeset for every public change.

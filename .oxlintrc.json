@@ -1,0 +1,13 @@
+{
+  "plugins": ["react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/lib/**",
+    "**/coverage/**",
+    "**/temp/**"
+  ]
+}

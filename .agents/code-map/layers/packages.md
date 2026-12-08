@@ -15,6 +15,6 @@ Features that touch this layer (9):
 - **addon-testkit**: Assertions that an addon pack is complete and that source stays off the host, plus the host conformance CLI (`.agents/code-map/features/addon-testkit.md`)
 - **adk-ui**: Browser page started by kassis-addon ui for one addon project; it calls the command library and does not reimplement it (`.agents/code-map/features/adk-ui.md`)
 - **compat-packages**: Deprecated @kassis/adk-core, @kassis/adk-protocol, and @kassis/mcp-contract re-export the current packages for one minor (`.agents/code-map/features/compat-packages.md`)
-- **kit-quality**: File-size ratchet, code map, skill copies, kit boundary, and the commit and push hooks (`.agents/code-map/features/kit-quality.md`)
+- **kit-quality**: File-size ratchet, code map, skill copies, lint, kit boundary, and the commit and push hooks (`.agents/code-map/features/kit-quality.md`)
 - **kit-release**: Changesets fixed group, npm publish of latest and next, tarball signing, and the air-gap bundle (`.agents/code-map/features/kit-release.md`)
 - **kit-tests**: Vitest suite under __tests__/unit for the CLI, contract, release, and the local page (`.agents/code-map/features/kit-tests.md`)

@@ -11,6 +11,6 @@
   "packages/addon-sdk/src/manifest/manifestV2Rules.ts": 382,
   "packages/addon-testkit/src/checkAddonImports.mjs": 544,
   "packages/addon-testkit/src/createTestContext.mjs": 517,
-  "scripts/adk-clean-room.mjs": 671,
+  "scripts/adk-clean-room.mjs": 558,
   "tools/adk/airgap-bundle.mjs": 438
 }

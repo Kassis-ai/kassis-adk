@@ -20,6 +20,7 @@
   "scripts": {
     "build": "npm run build -w packages/addon-api -w packages/addon-sdk -w packages/adk-protocol -w packages/mcp-contract -w packages/addon-testkit -w packages/adk-ui -w packages/adk-core -w packages/addon-cli",
     "test": "vitest run",
+    "lint": "oxlint",
     "gate": "node tools/ci/run-kit-gate.mjs",
     "gate:local": "node tools/ci/run-local-gate.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
@@ -49,6 +50,7 @@
     "@microsoft/api-extractor": "^7.60.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
+    "oxlint": "^1.97.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

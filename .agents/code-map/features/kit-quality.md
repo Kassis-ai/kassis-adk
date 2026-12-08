@@ -1,7 +1,7 @@
 ---
 id: kit-quality
 title: Kit quality gate
-summary: File-size ratchet, code map, skill copies, kit boundary, and the commit and push hooks
+summary: File-size ratchet, code map, skill copies, lint, kit boundary, and the commit and push hooks
 kind: cross-cutting
 group: quality
 aliases:
@@ -12,6 +12,7 @@ aliases:
     pre-push,
     githooks,
     file size,
+    lint,
     code map,
     300 lines,
     hooks,
@@ -33,6 +34,7 @@ owns:
   - AGENTS.md
   - CLAUDE.md
   - scripts/check-package-publishing.mjs
+  - .oxlintrc.json
 verified: 2026-12-08
 ---
 
@@ -48,7 +50,7 @@ Checks that keep a change small and the map honest. `npm run gate` is the full g
 - `tools/ci/check-code-map.mjs`: card, index, and coverage check
 - `tools/ci/check-addon-sdk-boundary.mjs`: kit packages import only themselves
 - `tools/ci/check-skill-copies.mjs`: three skill trees stay identical
-- `.githooks/pre-commit`: file size, code map, and skill copies
+- `.githooks/pre-commit`: file size, code map, skill copies, and lint
 - `.github/workflows/ci.yml`: runs `npm run gate`
 
 ## Where it lives

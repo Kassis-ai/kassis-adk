@@ -1,7 +1,8 @@
 #!/bin/sh
 # Opt-in: npm run hooks:install
 # Fast cleanliness checks. The push hook runs the wider local gate.
-echo "pre-commit: file size, code map, skill copies"
+echo "pre-commit: file size, code map, skill copies, lint"
 node tools/ci/check-file-size.mjs || exit 1
 node tools/ci/check-code-map.mjs || exit 1
 node tools/ci/check-skill-copies.mjs || exit 1
+npm run lint || exit 1

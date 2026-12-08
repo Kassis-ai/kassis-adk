@@ -73,7 +73,7 @@ function registerRecordTypeFile(
   dir: string,
   addonId: string,
   name: string,
-  qualified: string
+  _qualified: string
 ): string {
   const relative = path.join('src', 'server', 'record-types', `register-${name}.ts`);
   const target = path.join(dir, relative);

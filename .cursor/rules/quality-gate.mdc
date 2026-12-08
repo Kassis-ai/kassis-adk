@@ -7,11 +7,11 @@ alwaysApply: true
 
 Before marking a task complete:
 
-1. Run `npm run ci:size:files` and `npm run ci:code-map`. Split a file that grew past 300 lines. Update the code-map card for every file you changed.
+1. Run `npm run lint`, `npm run ci:size:files`, and `npm run ci:code-map`. Split a file that grew past 300 lines. Update the code-map card for every file you changed.
 2. If a skill under `.cursor/skills/` changed, copy it to `.agents/skills/` and `.github/skills/`, then run `npm run ci:skills:copies`.
 3. If a client page under `docs/developer/technical/adk/` changed, run `node tools/adk/sync-client-docs.mjs`. `maintainers.md` is not mirrored.
 4. Check the diff for a missed null, a broken caller, and a second copy of logic that already lives in `packages/addon-cli` or `packages/addon-api`.
 
-`npm run gate` is the full check (build, API reports, tests). Run it before a push. The commit hook covers file size, the code map, and skill copies. The push hook runs `npm run gate:local`.
+`npm run gate` is the full check (build, API reports, tests). Run it before a push. The commit hook covers file size, the code map, skill copies, and lint. The push hook runs `npm run gate:local`.
 
 Skill: `.cursor/skills/kit-quality/SKILL.md`.
