@@ -21,6 +21,7 @@ import {
   npmPublishFailure,
   npmShowsVersion,
   parsePublishArgs,
+  registryLagLine,
   resolveAuth,
   selectPackages,
   waitForRegistryVersion,
@@ -111,11 +112,17 @@ function repairLatestTag(name, version, tag, beforeLatest, userconfig) {
   }
 }
 
-/** @param {string} name @param {string} version @param {string | null} userconfig */
-function assertPublished(name, version, userconfig) {
+/** @param {string} name @param {string} version @param {string | null} userconfig @param {string} tag */
+function assertPublished(name, version, userconfig, tag) {
   const label = `${name}@${version}`;
   const visible = waitForRegistryVersion(label, () => versionOnRegistry(name, version, userconfig));
-  if (!visible) throw new Error(`npm registry does not show ${label} after publish`);
+  if (visible) return;
+  const lag = registryLagLine(tag, label);
+  if (lag.warning) {
+    process.stdout.write(`${lag.text}\n`);
+    return;
+  }
+  throw new Error(lag.text);
 }
 
 function runRootScript(scriptName) {
@@ -229,7 +236,7 @@ function main() {
           if (options.dryRun) {
             summary.push({ name: pkg.name, status: 'dry-run', detail: pkg.version });
           } else {
-            assertPublished(pkg.name, pkg.version, userconfig);
+            assertPublished(pkg.name, pkg.version, userconfig, options.tag);
             summary.push({ name: pkg.name, status: 'published', detail: pkg.version });
           }
         }
