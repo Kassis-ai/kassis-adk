@@ -35,11 +35,11 @@ jobs:
         working-directory: packages/adk-ui
         run: npm pkg set version=0.3.0-next-ae81ca6dcf9e
 
-      - name: Publish
+      - name: Stage the first publish
         working-directory: packages/adk-ui
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --tag next
+        run: npm stage publish --access public --tag next
 
       - name: Keep the prerelease off latest
         env:
