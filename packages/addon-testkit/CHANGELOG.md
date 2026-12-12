@@ -1,5 +1,16 @@
 # @kassis/addon-testkit
 
+## 0.4.0
+
+### Minor Changes
+
+- 473ea47: `@kassis/host-sdk` declares what an addon-owned Studio widget needs from the host, so widgets can move out of Kassis core. Widget components get `AddonWidgetRenderProps`. Case View context: `useCaseViewActions`, `useCaseViewRedaction`, `useCaseExtractionOptional`, `CaseExtractionOverview` and `CaseNetworkGraphCard`. Directory: `User.me()` and `WatchList.filter()`. Market data: `marketDataAPI`, a read-only client for the Market Data Core routes. UI and helpers: `Slider`, `BufferedInput`, `BufferedTextarea`, `cn`, `getRiskBadgeClass`, `getSeverityBadgeClass`, `sanitizeHttpUrl` and `logger`. `AddonWidgetPropertiesProps` moves to the same module as the render props. Host conformance requires every new runtime name in the `@kassis/host-sdk` export list.
+- 473ea47: Studio widgets can declare Bento layout hints and the process domains they belong to. `AddonWidgetDefinition` adds `layout` (`defaultSpan`, `minSpan`, `aspectRatio`, `placementHint`, `hasOwnHeader`) and `domains`. Both are optional, so existing widgets keep working. `AddonWidgetRegistry.registerWidget` takes an optional third argument, a lazy properties panel component that Studio renders with `AddonWidgetPropertiesProps`. Host conformance adds `ui-registration.widget-layout`: the host catalog must list every layout hint under `widgets.layoutHints` and set `widgets.domains` to `true`.
+
+### Patch Changes
+
+- @kassis/addon-sdk@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
