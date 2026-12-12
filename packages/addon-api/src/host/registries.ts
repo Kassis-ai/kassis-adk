@@ -22,7 +22,8 @@ export declare const extensionRegistry: ExtensionRegistry;
 
 import type { AddonWidgetLayoutHints, ProcessDomain } from './widgetLayout.js';
 
-export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'dataBuilder' | 'pageForge';
+/** Studio designers that accept addon widgets. Data flows are built in Piper, not Studio. */
+export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'pageForge';
 
 export type WidgetStatus = 'functional' | 'beta' | 'placeholder';
 

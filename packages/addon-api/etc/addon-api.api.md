@@ -4408,8 +4408,8 @@ export type StepTextState = Record<string, string>;
 
 // Warning: (ae-missing-release-tag) "StudioMode" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
-export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'dataBuilder' | 'pageForge';
+// @public
+export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'pageForge';
 
 // Warning: (ae-missing-release-tag) "SUBJECT_TYPE_CAPABILITY_ID" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
