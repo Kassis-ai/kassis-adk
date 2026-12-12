@@ -21,7 +21,7 @@ owns:
   - packages/adk-core/**
   - packages/adk-protocol/**
   - packages/mcp-contract/**
-verified: 2026-12-08
+verified: 2026-12-12
 ---
 
 # Compatibility re-exports
@@ -47,6 +47,7 @@ Three packages stay published so existing imports keep working for one minor. Ne
 
 - Do not add features here. Add them in the package these files re-export, then re-export the new name if an old import path must keep it.
 - `packages/adk-core/profiles` and the addon-api profiles are the same files. A second hand-written copy will drift.
+- Without symlink support (`core.symlinks=false`) the link is a text file. `build.mjs` then copies from `packages/addon-api/profiles`; tests that read through the link still fail locally.
 - They share one version with the rest of the fixed group. See `kit-release`.
 
 ## Tests

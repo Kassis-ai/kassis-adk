@@ -42,11 +42,14 @@ export function signatureMap(report) {
 }
 
 /**
- * @param {string} before
- * @param {string} after
+ * @param {string} rawBefore
+ * @param {string} rawAfter
  * @returns {{ changed: boolean, breaking: boolean, breakingNames: string[] }}
  */
-export function classifyApiDiff(before, after) {
+export function classifyApiDiff(rawBefore, rawAfter) {
+  // A Windows checkout with core.autocrlf has CRLF; the base branch stores LF.
+  const before = rawBefore.replace(/\r\n/g, '\n');
+  const after = rawAfter.replace(/\r\n/g, '\n');
   if (before === after) return { changed: false, breaking: false, breakingNames: [] };
   const previous = signatureMap(before);
   const next = signatureMap(after);

@@ -22,7 +22,7 @@ owns:
   - tools/release/**
   - .github/workflows/release.yml
   - .changeset/**
-verified: 2026-12-08
+verified: 2026-12-12
 ---
 
 # Kit release
@@ -53,6 +53,7 @@ One changesets fixed group. A push to `main` publishes the `next` dist-tag. Merg
 
 - Do not write the version number anywhere except the fixed group. `pinTemplateKitVersion.mjs` stamps the template at pack time.
 - A public package change needs a changeset. Internal gate and map edits do not.
+- A new public package goes into `FALLBACK_PUBLISH_ORDER` in `tools/release/publishPackagesLib.mjs`, after the packages it depends on.
 - `KIT_PUBLISHER_PRIVATE_KEY` and `KIT_LAB_FIXTURE_PRIVATE_KEY` are GitHub secrets. Never commit a private key.
 - The air-gap bundle script lives in `tools/adk/airgap-bundle.mjs` (`maintainer-tools`), and the workflow calls it from this release.
 

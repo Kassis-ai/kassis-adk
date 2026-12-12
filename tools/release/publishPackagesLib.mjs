@@ -13,6 +13,7 @@ export const FALLBACK_PUBLISH_ORDER = [
   '@kassis/mcp-contract',
   '@kassis/addon-sdk',
   '@kassis/addon-testkit',
+  '@kassis/adk-ui',
   '@kassis/addon-cli',
   '@kassis/adk-core',
 ];

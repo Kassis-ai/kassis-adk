@@ -24,6 +24,11 @@ describe('kit API report diff', () => {
     expect(signatures.get('Box')).toContain('readonly id: string;');
   });
 
+  it('ignores CRLF line endings from a Windows checkout', () => {
+    const crlf = base.replace(/\n/g, '\r\n');
+    expect(classifyApiDiff(base, crlf)).toMatchObject({ changed: false, breaking: false });
+  });
+
   it('treats a new export as a non-breaking change', () => {
     const next = report(
       `${signatureMap(base).get('keep')}\n\nexport const added = "x";\n\nexport interface Box {\n    readonly id: string;\n}`

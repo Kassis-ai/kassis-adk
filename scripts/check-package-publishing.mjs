@@ -75,7 +75,11 @@ function packJson(stdout) {
 
 /** @param {string} tarball @param {string} destination */
 function extractTarball(tarball, destination) {
-  const extracted = spawnSync('tar', ['-xzf', tarball, '-C', destination], {
+  // Relative paths: GNU tar on Windows reads `C:\...` as a remote host.
+  const cwd = path.dirname(tarball);
+  const target = path.relative(cwd, destination).split(path.sep).join('/') || '.';
+  const extracted = spawnSync('tar', ['-xzf', path.basename(tarball), '-C', target], {
+    cwd,
     encoding: 'utf8',
     windowsHide: true,
   });

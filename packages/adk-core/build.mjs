@@ -22,7 +22,12 @@ if (compiled.status !== 0) process.exit(compiled.status ?? 1);
 
 const profileDest = path.join(dist, 'profiles');
 fs.rmSync(profileDest, { recursive: true, force: true });
-fs.cpSync(path.join(pkgRoot, 'profiles'), profileDest, { recursive: true, dereference: true });
+// A checkout without symlink support (Windows, core.symlinks=false) has a text file here.
+const linked = path.join(pkgRoot, 'profiles');
+const profileSource = fs.statSync(linked).isDirectory()
+  ? linked
+  : path.join(repoRoot, 'packages/addon-api/profiles');
+fs.cpSync(profileSource, profileDest, { recursive: true, dereference: true });
 fs.mkdirSync(path.join(dist, 'cli'), { recursive: true });
 fs.copyFileSync(path.join(pkgRoot, 'src/mandatory-contract.mjs'), path.join(dist, 'mandatory-contract.mjs'));
 fs.copyFileSync(path.join(pkgRoot, 'src/cli/kassis-addon.mjs'), path.join(dist, 'cli/kassis-addon.mjs'));

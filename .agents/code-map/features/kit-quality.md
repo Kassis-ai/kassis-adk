@@ -35,7 +35,7 @@ owns:
   - CLAUDE.md
   - scripts/check-package-publishing.mjs
   - .oxlintrc.json
-verified: 2026-12-08
+verified: 2026-12-12
 ---
 
 # Kit quality gate
@@ -69,6 +69,7 @@ Checks that keep a change small and the map honest. `npm run gate` is the full g
 - Never edit `.agents/code-map/INDEX.md` or `.agents/code-map/layers/`. Run `npm run code-map:build`.
 - Edit a skill in `.cursor/skills/` and copy it to the other two trees. `npm run ci:skills:copies` fails when they differ.
 - `scripts/check-package-publishing.mjs` packs every public package. It is on the full gate, not the push hook.
+- On Windows (`core.autocrlf`) reports have CRLF and the base branch LF; `classifyApiDiff` ignores line endings. The pack check runs `tar` with relative paths because Git's GNU tar reads `C:` as a host.
 
 ## Tests
 
