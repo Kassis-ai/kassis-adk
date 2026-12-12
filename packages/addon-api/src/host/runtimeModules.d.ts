@@ -9,6 +9,10 @@ declare module '@kassis/host-sdk' {
   export { extensionRegistry, addonWidgetRegistry } from './registries.js';
   export type { ExtensionRegistration, ExtensionRegistry, StudioMode } from './registries.js';
   export type { WidgetStatus, AddonWidgetDefinition, AddonWidgetCategory } from './registries.js';
+  export type { AddonWidgetLayoutHints, AddonWidgetLayoutHintKey } from './widgetLayout.js';
+  export type { WidgetPlacementHint, ProcessDomain } from './widgetLayout.js';
+  export type { AddonWidgetInstance, AddonWidgetRenderProps } from './widgetProps.js';
+  export type { AddonWidgetPropertiesProps } from './widgetProps.js';
   export type { AddonWidgetRegistry } from './registries.js';
   export { HOST_SLOTS, settingsTabSlot, getAddonApiBase, getApiErrorMessage } from './slots.js';
   export { registerHostContextNamespace, registerHostListApi } from './slots.js';
@@ -80,6 +84,12 @@ declare module '@kassis/host-sdk' {
   export type { UseOwnerEmails, UseEmailSyncOnMount } from './caseWorkspace.js';
   export type { DiscussionApiClient } from './caseWorkspace.js';
   export type { RegisterCommunicationDiscussionAdapter } from './caseWorkspace.js';
+  export { useCaseViewActions, useCaseViewRedaction, useCaseExtractionOptional } from './caseView.js';
+  export { CaseExtractionOverview, CaseNetworkGraphCard } from './caseView.js';
+  export type { CaseViewActions, UseCaseViewActions, CaseViewRedaction } from './caseView.js';
+  export type { UseCaseViewRedaction, CaseExtractionContext } from './caseView.js';
+  export type { UseCaseExtractionOptional, CaseExtractionOverviewProps } from './caseView.js';
+  export type { CaseNetworkGraphCardProps } from './caseView.js';
   export { Document } from './documents.js';
   export type { DocumentAnnotationBbox, DocumentAnnotationAllowedKinds } from './documents.js';
   export type { DocumentAnnotationRow, DocumentFilterParams, DocumentApi } from './documents.js';
@@ -96,6 +106,8 @@ declare module '@kassis/host-sdk' {
   export type { UseEntityTypesResult, UseEntityTypes } from './entities.js';
   export type { UseEntityTemplatesResult, UseEntityTemplates, FlagRecord } from './entities.js';
   export type { FlagBadgeProps, FlagFilterProps, FlagManagerProps } from './entities.js';
+  export { User, WatchList } from './entities.js';
+  export type { HostUser, UserApi, WatchListRecord, WatchListApi } from './entities.js';
   export type { EntityAuditTabProps } from './entities.js';
   export { SUBJECT_TYPE_CAPABILITY_ID } from './subjectTypes.js';
   export type { SubjectTypeCapabilityId, SubjectActor, SubjectResolution } from './subjectTypes.js';
@@ -126,6 +138,7 @@ declare module '@kassis/host-sdk' {
   export { Switch, Table, TableBody, TableCell, TableHead, TableHeader } from './uiPrimitives.js';
   export { TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from './uiPrimitives.js';
   export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './uiPrimitives.js';
+  export { Slider } from './uiPrimitives.js';
   export type { AlertProps, AlertDescriptionProps, AlertDialogProps } from './uiPrimitives.js';
   export type { AlertDialogActionProps, AlertDialogCancelProps } from './uiPrimitives.js';
   export type { AlertDialogContentProps, AlertDialogDescriptionProps } from './uiPrimitives.js';
@@ -155,14 +168,23 @@ declare module '@kassis/host-sdk' {
   export type { TableRowProps, TabsProps, TabsContentProps } from './uiPrimitives.js';
   export type { TabsListProps, TabsTriggerProps, TextareaProps } from './uiPrimitives.js';
   export type { TooltipProps, TooltipContentProps, TooltipProviderProps } from './uiPrimitives.js';
-  export type { TooltipTriggerProps } from './uiPrimitives.js';
+  export type { TooltipTriggerProps, SliderProps } from './uiPrimitives.js';
   export { CheckCard, PolicyCallout, PolicySection, RadioCards, RadioPills } from './widgets.js';
   export { SearchClearButton, SearchInput, SettingRow, StatePill } from './widgets.js';
   export type { PolicyCalloutLevel, CheckCardProps, PolicyCalloutProps } from './widgets.js';
   export type { PolicySectionProps, RadioCardOption, RadioCardsProps } from './widgets.js';
   export type { RadioPillOption, RadioPillsProps, SearchClearButtonProps } from './widgets.js';
   export type { SearchInputProps, StatePillKind, SettingRowProps } from './widgets.js';
-  export type { StatePillProps } from './widgets.js';
+  export type { StatePillProps, BufferedInputProps, BufferedTextareaProps } from './widgets.js';
+  export { BufferedInput, BufferedTextarea } from './widgets.js';
+  export { cn, getRiskBadgeClass, getSeverityBadgeClass, sanitizeHttpUrl, logger } from './utilities.js';
+  export type { ClassValue, ClassDictionary, Cn, BadgeClassForLevel } from './utilities.js';
+  export type { SanitizeHttpUrl, HostLogLevel, HostLogger } from './utilities.js';
+  export { marketDataAPI } from './marketData.js';
+  export type { MarketDataSearchItem, MarketDataSearchResult } from './marketData.js';
+  export type { MarketDataDateRangeQuery, MarketTechnicalIndicator } from './marketData.js';
+  export type { MarketIndicatorQuery, MarketDataConnectorOption } from './marketData.js';
+  export type { MarketDataConnectorList, MarketDataApi } from './marketData.js';
   export { confirmDialog, confirm, useConfirm, useConfirmContext } from './feedback.js';
   export { promptDialog, toast, useToast, copyToClipboard, downloadBlob } from './feedback.js';
   export type { ConfirmDialogOptions, ConfirmDialog, Confirm, UseConfirm } from './feedback.js';
@@ -176,6 +198,10 @@ declare module '@kassis/host-sdk/registries' {
   export { extensionRegistry, addonWidgetRegistry } from './registries.js';
   export type { ExtensionRegistration, ExtensionRegistry, StudioMode } from './registries.js';
   export type { WidgetStatus, AddonWidgetDefinition, AddonWidgetCategory } from './registries.js';
+  export type { AddonWidgetLayoutHints, AddonWidgetLayoutHintKey } from './widgetLayout.js';
+  export type { WidgetPlacementHint, ProcessDomain } from './widgetLayout.js';
+  export type { AddonWidgetInstance, AddonWidgetRenderProps } from './widgetProps.js';
+  export type { AddonWidgetPropertiesProps } from './widgetProps.js';
   export type { AddonWidgetRegistry } from './registries.js';
 }
 
@@ -202,6 +228,12 @@ declare module '@kassis/host-sdk/caseWorkspace' {
   export type { UseOwnerEmails, UseEmailSyncOnMount } from './caseWorkspace.js';
   export type { DiscussionApiClient } from './caseWorkspace.js';
   export type { RegisterCommunicationDiscussionAdapter } from './caseWorkspace.js';
+  export { useCaseViewActions, useCaseViewRedaction, useCaseExtractionOptional } from './caseView.js';
+  export { CaseExtractionOverview, CaseNetworkGraphCard } from './caseView.js';
+  export type { CaseViewActions, UseCaseViewActions, CaseViewRedaction } from './caseView.js';
+  export type { UseCaseViewRedaction, CaseExtractionContext } from './caseView.js';
+  export type { UseCaseExtractionOptional, CaseExtractionOverviewProps } from './caseView.js';
+  export type { CaseNetworkGraphCardProps } from './caseView.js';
 }
 
 declare module '@kassis/host-sdk/i18n' {

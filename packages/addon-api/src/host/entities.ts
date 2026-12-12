@@ -135,3 +135,33 @@ export interface EntityAuditTabProps {
 }
 
 export declare function EntityAuditTab(input: EntityAuditTabProps): ReactNode;
+
+/** The signed-in user. Extra profile fields can be present. */
+export interface HostUser {
+  id: number;
+  email: string;
+  full_name: string | null;
+  department: string | null;
+  /** Jurisdiction books the user is licensed for, ISO 3166-1 alpha-2. */
+  jurisdiction_codes?: string[];
+  department_ids?: number[];
+  permissions?: string[];
+  [key: string]: unknown;
+}
+
+export interface UserApi {
+  /** The signed-in user's profile, or `null` when the host returns none. */
+  me(): Promise<HostUser | null>;
+}
+
+export declare const User: UserApi;
+
+/** A watch list row from List Management. Field names vary by list source. */
+export type WatchListRecord = Record<string, unknown>;
+
+export interface WatchListApi {
+  /** Watch lists the user can see. Resolves to an empty list when List Management is unavailable. */
+  filter(filterParams?: Record<string, unknown>): Promise<WatchListRecord[]>;
+}
+
+export declare const WatchList: WatchListApi;

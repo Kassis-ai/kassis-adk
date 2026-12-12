@@ -5,12 +5,13 @@ import { browserExternals } from './browserExternals.mjs';
 import { contractSymbols } from './contractSymbols.mjs';
 import { runHostConformance } from './runHostConformance.mjs';
 import { hostSlotIds } from './ui-registration/hostSlots.mjs';
+import { widgetLayoutHintKeys } from './ui-registration/widgetContract.mjs';
 
 const require = createRequire(import.meta.url);
 const tierMatrix = require('@kassis/addon-sdk/tier-matrix.json');
 
 /**
- * @param {{ hostApi?: string, dropImport?: string, productionShim?: boolean, mangleExports?: boolean }} [options]
+ * @param {{ hostApi?: string, dropImport?: string, productionShim?: boolean, mangleExports?: boolean, widgets?: unknown }} [options]
  */
 function startFakeHost(options = {}) {
   const externals = { ...browserExternals() };
@@ -29,6 +30,8 @@ function startFakeHost(options = {}) {
     deepLinks: [],
     sources: [],
     reservedPermissionNamespaces: ['system'],
+    widgets:
+      'widgets' in options ? options.widgets : { layoutHints: widgetLayoutHintKeys, domains: true },
   };
   const moduleText = (specifier) => {
     const names = contractSymbols()
@@ -153,6 +156,7 @@ describe('runHostConformance', () => {
         'mcp.anonymous',
         'mcp.answered',
         'ui-registration.slots',
+        'ui-registration.widget-layout',
       ]) {
         expect(ids).toContain(id);
       }
@@ -210,6 +214,20 @@ describe('runHostConformance', () => {
       const button = report.cases.find((row) => row.id === 'ui-registration.Button');
       expect(button?.status).toBe('fail');
       expect(button?.detail).toContain('export list');
+    } finally {
+      await host.close();
+    }
+  });
+
+  it('fails when the catalog does not advertise every widget layout hint and domains', async () => {
+    const host = await startFakeHost({ widgets: { layoutHints: ['defaultSpan'], domains: false } });
+    try {
+      const report = await runHostConformance({ baseUrl: host.baseUrl, token: 'test-token' });
+      const row = report.cases.find((item) => item.id === 'ui-registration.widget-layout');
+      expect(row?.status).toBe('fail');
+      expect(row?.detail).toContain('aspectRatio');
+      expect(row?.detail).toContain('widgets.domains');
+      expect(report.ok).toBe(false);
     } finally {
       await host.close();
     }

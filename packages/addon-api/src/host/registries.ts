@@ -20,6 +20,8 @@ export interface ExtensionRegistry {
 
 export declare const extensionRegistry: ExtensionRegistry;
 
+import type { AddonWidgetLayoutHints, ProcessDomain } from './widgetLayout.js';
+
 export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'dataBuilder' | 'pageForge';
 
 export type WidgetStatus = 'functional' | 'beta' | 'placeholder';
@@ -35,8 +37,16 @@ export interface AddonWidgetDefinition {
   defaultConfig?: Record<string, unknown>;
   description?: string;
   status?: WidgetStatus;
+  /** Earlier ids saved templates may still use. The host resolves each to `id`. */
   legacyIds?: readonly string[];
   priority?: number;
+  /** Bento layout hints the host reads when it fits a case layout to content. */
+  layout?: AddonWidgetLayoutHints;
+  /**
+   * Process domains whose Studio toolbox and New Case flow offer this widget.
+   * Missing or empty: every domain. Saved templates keep resolving the widget either way.
+   */
+  domains?: readonly ProcessDomain[];
 }
 
 export interface AddonWidgetCategory {
@@ -47,9 +57,17 @@ export interface AddonWidgetCategory {
   priority?: number;
 }
 
-/** Studio widget registration. The lazy component is a React node factory. */
+/**
+ * Studio widget registration. The lazy component is a React node factory.
+ * The optional properties component is a lazy React component the Studio properties
+ * panel renders with `AddonWidgetPropertiesProps`. Without one, Studio shows no settings.
+ */
 export interface AddonWidgetRegistry {
-  registerWidget(definition: AddonWidgetDefinition, lazyComponent: unknown): void;
+  registerWidget(
+    definition: AddonWidgetDefinition,
+    lazyComponent: unknown,
+    lazyPropertiesComponent?: unknown
+  ): void;
   registerCategory(definition: AddonWidgetCategory): void;
   registerShortId(shortId: string, displayName: string): void;
   getWidgetsForMode(mode: string): readonly ExtensionRegistration[] | undefined;

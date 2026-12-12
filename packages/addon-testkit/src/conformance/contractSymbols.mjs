@@ -207,6 +207,25 @@ export const contractSymbolRows = [
   ['useConfirm', 'ui-registration', true, '@kassis/host-sdk'],
   ['useConfirmContext', 'ui-registration', true, '@kassis/host-sdk'],
   ['useToast', 'ui-registration', true, '@kassis/host-sdk'],
+  // Studio S15: what an addon-owned Studio widget needs from the host.
+  ['Slider', 'ui-registration', true, '@kassis/host-sdk'],
+  ['BufferedInput', 'ui-registration', true, '@kassis/host-sdk'],
+  ['BufferedTextarea', 'ui-registration', true, '@kassis/host-sdk'],
+  ['cn', 'ui-registration', true, '@kassis/host-sdk'],
+  ['getRiskBadgeClass', 'ui-registration', true, '@kassis/host-sdk'],
+  ['getSeverityBadgeClass', 'ui-registration', true, '@kassis/host-sdk'],
+  ['sanitizeHttpUrl', 'ui-registration', true, '@kassis/host-sdk'],
+  ['logger', 'ui-registration', true, '@kassis/host-sdk'],
+  ['marketDataAPI', 'ui-registration', true, '@kassis/host-sdk'],
+  ['User', 'ui-registration', true, '@kassis/host-sdk'],
+  ['WatchList', 'ui-registration', true, '@kassis/host-sdk'],
+  ['useCaseViewActions', 'ui-registration', true, '@kassis/host-sdk'],
+  ['useCaseViewRedaction', 'ui-registration', true, '@kassis/host-sdk'],
+  ['useCaseExtractionOptional', 'ui-registration', true, '@kassis/host-sdk'],
+  ['CaseExtractionOverview', 'ui-registration', true, '@kassis/host-sdk'],
+  ['CaseNetworkGraphCard', 'ui-registration', true, '@kassis/host-sdk'],
+  ['AddonWidgetRenderProps', 'ui-registration', false, '@kassis/host-sdk'],
+  ['AddonWidgetPropertiesProps', 'ui-registration', false, '@kassis/host-sdk'],
 ];
 
 /** @typedef {{ name: string, area: string, runtime: boolean, module: string }} ContractSymbol */

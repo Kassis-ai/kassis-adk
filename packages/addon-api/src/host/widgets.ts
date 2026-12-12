@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 
 import type { HostComponent } from './component.js';
 
@@ -110,3 +110,24 @@ export interface StatePillProps {
 }
 
 export declare function StatePill(input: StatePillProps): ReactNode;
+
+/** A text field for properties panels: it keeps typing local and calls `onCommit` after a pause or on blur. */
+export type BufferedInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+  value?: string;
+  onCommit: (value: string) => void;
+  /** Milliseconds to wait after the last keystroke. */
+  debounceTime?: number;
+};
+
+export declare const BufferedInput: HostComponent<BufferedInputProps>;
+
+export type BufferedTextareaProps = Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  'value' | 'onChange'
+> & {
+  value?: string;
+  onCommit: (value: string) => void;
+  debounceTime?: number;
+};
+
+export declare const BufferedTextarea: HostComponent<BufferedTextareaProps>;

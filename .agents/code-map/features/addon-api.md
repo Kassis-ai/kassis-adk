@@ -7,6 +7,12 @@ group: contract
 aliases:
   [
     addon-api,
+    widget layout hints,
+    widget render props,
+    host-sdk exports,
+    marketDataAPI,
+    AddonWidgetDefinition,
+    domains,
     @kassis/addon-api,
     protocol,
     content hash,
@@ -21,7 +27,7 @@ touches: [packages, contract, docs]
 related: [addon-sdk, compat-packages, kit-release]
 owns:
   - packages/addon-api/**
-verified: 2026-12-08
+verified: 2026-12-12
 ---
 
 # Addon contract
@@ -45,6 +51,8 @@ verified: 2026-12-08
 - Trust seed and key: `packages/addon-api/trust/publisher-trust.json` and `packages/addon-api/keys/addon_verification_public.key`.
 - Coding profiles: `packages/addon-api/profiles/`. The signed profile is `addon-coding-agent.json`. The unsigned draft is `addon-coding-agent.v3.draft.json`.
 - Host facades: `packages/addon-api/src/host/`. One file per surface (`approvals.ts`, `documents.ts`, `entities.ts`, and the rest).
+- Studio widget contract: `packages/addon-api/src/host/registries.ts` (`AddonWidgetDefinition`, `legacyIds`) and `widgetLayout.ts` (Bento `layout` hints and `domains`). Host conformance checks them in `packages/addon-testkit/src/conformance/ui-registration/widgetContract.mjs`.
+- Host SDK names for addon-owned widgets: render and properties props in `widgetProps.ts`, Case View context in `caseView.ts`, `marketDataAPI` in `marketData.ts`, helpers (`cn`, badge classes, `sanitizeHttpUrl`, `logger`) in `utilities.ts`, `User` and `WatchList` in `entities.ts`. Every host-sdk name must be listed in `runtimeModules.d.ts` and, for runtime names, in `packages/addon-testkit/src/conformance/contractSymbols.mjs`.
 - Docs: `docs/developer/technical/adk/signing-and-trust.md`.
 
 ## Gotchas

@@ -147,6 +147,19 @@ export type SelectValueProps = HTMLAttributes<HTMLSpanElement>;
 export declare const SelectValue: HostComponent<SelectValueProps>;
 export type SeparatorProps = HTMLAttributes<HTMLDivElement> & { orientation?: 'horizontal' | 'vertical' };
 export declare const Separator: HostComponent<SeparatorProps>;
+export type SliderProps = Omit<HTMLAttributes<HTMLSpanElement>, 'defaultValue' | 'dir'> & {
+  value?: number[];
+  defaultValue?: number[];
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  onValueChange?: (value: number[]) => void;
+  onValueCommit?: (value: number[]) => void;
+};
+/** One thumb per entry in `value`. */
+export declare const Slider: HostComponent<SliderProps>;
 export type SkeletonProps = HTMLAttributes<HTMLDivElement>;
 export declare const Skeleton: HostComponent<SkeletonProps>;
 export type SwitchProps = ButtonHTMLAttributes<HTMLButtonElement> &

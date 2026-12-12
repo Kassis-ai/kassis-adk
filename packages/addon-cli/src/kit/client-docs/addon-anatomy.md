@@ -45,6 +45,51 @@ User-visible chrome goes through the addon i18n helpers. See [Frontend i18n](../
 
 An addon installs `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`. A page still imports `@kassis/host-sdk` and `@kassis/addon-ui` when it needs a component the host draws. Those imports stay external. For rung 2 and 3, `kassis-addon init` copies `vite.config.mjs`. The UI entry is `src/ui/index.ts`. The bundle is `frontend/dist/index.js`. `ui.entryFile` is `index.js`, relative to that folder. The config reads externals from `@kassis/addon-sdk/browser-externals.json`. The host serves those modules from `/host-sdk/`.
 
+## Studio widgets
+
+`register()` adds a widget with `addonWidgetRegistry.registerWidget(definition, lazyComponent, lazyPropertiesComponent)` from `@kassis/host-sdk`. The third argument is optional: a lazy component Studio renders in its properties panel with `AddonWidgetPropertiesProps` (`widgetId`, `config`, and `onChange`, which takes the whole new config). Without it, Studio shows no settings for the widget. The definition is `AddonWidgetDefinition`. Name the id `<addonShortId>:<slug>`. When a widget moves into an addon from somewhere else, list the ids saved templates still use in `legacyIds`. The host resolves each one to the new id.
+
+Two optional fields tell the host how to show the widget. The addon never computes grid positions.
+
+| Field | Meaning |
+| ----- | ------- |
+| `layout.defaultSpan` | Columns the card takes when the host fits a case layout to content, out of 12. The host scales it for narrower screens. |
+| `layout.minSpan` | Fewest columns before the host stacks the card at full width. |
+| `layout.aspectRatio` | Width divided by height. `1` keeps a map or chart square. |
+| `layout.placementHint` | `lead` (beside the case description), `start`, `auto` (the default) or `end`. |
+| `layout.hasOwnHeader` | The widget draws its own title bar, so the host hides the card header. |
+| `domains` | Process domains, such as `fincrime`, whose Studio toolbox and New Case flow offer the widget. Leave it out to offer the widget everywhere. Saved templates resolve the widget in every domain. |
+
+A user's own layout and a position an admin pins win over these hints. `kassis-host-conformance` fails a host whose catalog does not list every layout field under `widgets.layoutHints` and set `widgets.domains` to `true`.
+
+```ts
+addonWidgetRegistry.registerWidget(
+  {
+    id: 'acme:exposure-map',
+    addonId: 'acme-exposure',
+    name: 'Exposure map',
+    icon: MapIcon,
+    category: 'analytics',
+    modes: ['caseForge'],
+    legacyIds: ['exposure-map'],
+    layout: { defaultSpan: 6, aspectRatio: 1 },
+    domains: ['fincrime'],
+  },
+  LazyExposureMap,
+  LazyExposureMapProperties
+);
+```
+
+The widget component receives `AddonWidgetRenderProps`: the placed `widget`, its merged `config`, the case as `caseData` (missing in Studio), and `isEditing` or `isPreview` when Studio renders it. Show sample content when there is no case. Everything else a widget needs comes from `@kassis/host-sdk`, never from Kassis source paths:
+
+| Need | Import |
+| ---- | ------ |
+| Case View context | `useCaseViewActions`, `useCaseViewRedaction` (offer no local actions while `isRedacted`), `useCaseExtractionOptional`, `CaseExtractionOverview`, `CaseNetworkGraphCard` |
+| Signed-in user and watch lists | `User.me()`, `WatchList.filter()` |
+| Market data | `marketDataAPI`, a read-only client for the Market Data Core routes; calls fail when that addon is not installed |
+| Properties panel fields | `BufferedInput`, `BufferedTextarea` (call `onCommit` after a pause or on blur), plus the UI kit, including `Slider` |
+| Helpers | `cn`, `getRiskBadgeClass`, `getSeverityBadgeClass`, `sanitizeHttpUrl` (before rendering a link from data), `logger` |
+
 ## Template
 
 `kassis-addon init` copies `templates/kassis-addon` and fills `publisher`, the addon id, and tier.
@@ -72,6 +117,8 @@ Rung 1, the default, is the server only. Rung 2 adds the UI. Rung 3 adds the UI 
 
 | Date       | Change                                                                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | `AddonWidgetDefinition` adds `layout` (Bento layout hints) and `domains`. `registerWidget` takes an optional properties panel component. Host conformance checks the catalog's `widgets` section (Studio S15). |
+| 2026-12-12 | `@kassis/host-sdk` adds widget render props, Case View context, `User`, `WatchList`, `marketDataAPI`, `Slider`, buffered inputs and helpers, so Studio widgets can live in addons. Host conformance checks each name. |
 | 2026-12-07 | The template depends on `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`. The version token is filled from the kit version. UI runtime imports stay `@kassis/host-sdk` and `@kassis/addon-ui`. |
 | 2026-11-16 | `importQuestionnairePack` keeps its domain-and-kind reuse and now records a disposer. Disable retires a pack that call created and leaves a reused pack in place (S2.26). |
 | 2026-11-16 | Pack update adds a new draft when the body changes and leaves the previous row. Clone clears provenance. Uninstall deletes unused rows and sets `retired_at` on rows a case still uses, with an audit event. Release step `20261116-process-pack-retired`. Studio and Case Lifecycle settings show the addon label and Clone (S2.55). |
