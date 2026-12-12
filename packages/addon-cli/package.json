@@ -1,6 +1,6 @@
 {
   "name": "@kassis/addon-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "kassis-addon command line and the command library behind it. The host supplies the runtime.",
   "license": "SEE LICENSE IN LICENSE",
@@ -41,11 +41,11 @@
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
   },
   "dependencies": {
-    "@kassis/addon-api": "0.3.0",
-    "@kassis/addon-sdk": "0.3.0",
-    "@kassis/adk-protocol": "0.3.0",
-    "@kassis/adk-ui": "0.3.0",
-    "@kassis/addon-testkit": "0.3.0",
+    "@kassis/addon-api": "0.4.0",
+    "@kassis/addon-sdk": "0.4.0",
+    "@kassis/adk-protocol": "0.4.0",
+    "@kassis/adk-ui": "0.4.0",
+    "@kassis/addon-testkit": "0.4.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ajv": "^8.20.0",
     "es-module-lexer": "^2.1.0"

@@ -1,5 +1,14 @@
 # @kassis/mcp-contract
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [1ffef34]
+- Updated dependencies [473ea47]
+- Updated dependencies [473ea47]
+  - @kassis/addon-api@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
