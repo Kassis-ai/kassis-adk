@@ -1,6 +1,6 @@
 {
   "name": "@kassis/adk-protocol",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Deprecated. Import from @kassis/addon-api. This package re-exports that protocol for one minor release.",
   "license": "SEE LICENSE IN LICENSE",
@@ -27,7 +27,7 @@
     "postpack": "node ../../tools/adk/pack-session.mjs end \"node ../../tools/adk/pack-publish-fields.mjs restore\""
   },
   "dependencies": {
-    "@kassis/addon-api": "0.3.0"
+    "@kassis/addon-api": "0.4.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

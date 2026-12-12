@@ -1,6 +1,6 @@
 {
   "name": "@kassis/addon-sdk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Public addon contract: AddonContext types, manifest v2 schema and validator, KADK error codes.",
   "license": "SEE LICENSE IN LICENSE",
