@@ -1,5 +1,6 @@
 import { hostApiCases } from './cases/hostApi.mjs';
 import { importMapCases } from './cases/importMap.mjs';
+import { isolationCases } from './isolation/cases.mjs';
 import { platformCases } from './cases/platform.mjs';
 import { eventAreaCases } from './events/cases.mjs';
 import { jobAreaCases } from './jobs/cases.mjs';
@@ -61,6 +62,7 @@ export async function runHostConformance(options) {
     ...jobAreaCases(snapshot),
     ...tableAreaCases(snapshot),
     ...uiRegistrationCases(snapshot),
+    ...isolationCases(snapshot),
   ];
   return { ok: cases.every((row) => row.status === 'ok'), cases };
 }

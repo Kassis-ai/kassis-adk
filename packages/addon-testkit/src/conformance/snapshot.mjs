@@ -1,6 +1,7 @@
 import { browserExternals } from './browserExternals.mjs';
 import { hostFetch } from './hostFetch.mjs';
 import { readImportMap } from './importMap.mjs';
+import { loadIsolationSnapshot } from './isolation/snapshot.mjs';
 import { moduleExportNames } from './moduleExports.mjs';
 
 export const REFERENCE_ADDON_ID = 'acme-swift-approval';
@@ -18,6 +19,7 @@ export async function loadHostSnapshot(baseUrl, token) {
   const toolPath = `/api/v1/addons/${REFERENCE_ADDON_ID}/_mcp/${REFERENCE_MCP_TOOL}`;
   const mcpTool = await hostFetch(baseUrl, toolPath, { token, method: 'POST', body: {} });
   const anonymousMcp = await hostFetch(baseUrl, toolPath, { method: 'POST', body: {} });
+  const isolation = await loadIsolationSnapshot(baseUrl, token);
   const externals = browserExternals();
   const importMap = page.status === 200 ? readImportMap(page.text) : null;
   /** @type {Record<string, { status: number, text: string, exports: string[] }>} */
@@ -44,6 +46,7 @@ export async function loadHostSnapshot(baseUrl, token) {
     anonymousCatalog,
     mcpTool,
     anonymousMcp,
+    isolation,
     externals,
     importMap,
     modules,

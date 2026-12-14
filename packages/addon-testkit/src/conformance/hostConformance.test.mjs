@@ -3,6 +3,8 @@ import { createRequire } from 'node:module';
 
 import { browserExternals } from './browserExternals.mjs';
 import { contractSymbols } from './contractSymbols.mjs';
+import { answerIsolationProbes } from './isolation/fakeHostAnswers.test-support.mjs';
+import { ISOLATION_PROBE_PATH } from './isolation/probes.mjs';
 import { runHostConformance } from './runHostConformance.mjs';
 import { hostSlotIds } from './ui-registration/hostSlots.mjs';
 import { widgetLayoutHintKeys } from './ui-registration/widgetContract.mjs';
@@ -46,7 +48,7 @@ function startFakeHost(options = {}) {
       .map((symbol) => `${symbol.name} as ${symbol.name}`);
     return `export{${names.join(',')}};\n`;
   };
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     const authed = (req.headers.authorization ?? '') === 'Bearer test-token';
     if (url.pathname === '/api/v1/adk/version') {
@@ -72,6 +74,12 @@ function startFakeHost(options = {}) {
       }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+    if (url.pathname === ISOLATION_PROBE_PATH) {
+      const status = authed ? 200 : 401;
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(authed ? JSON.stringify(await answerIsolationProbes(req)) : 'unauthorized');
       return;
     }
     if (url.pathname === '/') {
@@ -157,6 +165,12 @@ describe('runHostConformance', () => {
         'mcp.answered',
         'ui-registration.slots',
         'ui-registration.widget-layout',
+        'isolation.anonymous',
+        'isolation.mode',
+        'isolation.read-access-write',
+        'isolation.non-owned-ddl',
+        'isolation.undeclared-host-service',
+        'isolation.declared-access',
       ]) {
         expect(ids).toContain(id);
       }
