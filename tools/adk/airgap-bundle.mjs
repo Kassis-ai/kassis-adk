@@ -57,8 +57,8 @@ export const PUBLIC_PACKAGE_NAMES = [
   '@kassis/addon-testkit',
 ];
 
-/** Names an offline addon build installs from the bundle, in addition to the four public packages. */
-export const AIRGAP_TOOLCHAIN = ['esbuild', 'typescript', 'vite'];
+/** Every packed template devDependency: the offline install pins each to its tarball (its range is not cached). */
+export const AIRGAP_TOOLCHAIN = ['esbuild', 'typescript', 'vite', '@types/react'];
 
 const CLI_RELATIVE = 'tools/adk/kassis-addon.mjs';
 
