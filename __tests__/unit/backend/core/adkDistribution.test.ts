@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { apiSurfaceReport } from '../../../../tools/adk/api-surface.mjs';
 import {
+  AIRGAP_TOOLCHAIN,
   assertPopulatedAirgapBundle,
   verifyAirgapChecksums,
   writeAirgapBundle,
@@ -79,6 +80,17 @@ describe('ADK package distribution', () => {
     expect(scaffold).toContain("'react-dom': '^19.3.1'");
     expect(scaffold).toContain("devDeps['@types/react'] = '^19.2.0'");
     expect(scaffold).toContain("deps.express = '^5.3.0'");
+  });
+
+  it('pins every packed template devDependency to its tarball in the offline install', () => {
+    // A packed devDependency is primed from its tarball, so its registry range is not cached.
+    const template = JSON.parse(fs.readFileSync('templates/kassis-addon/package.json', 'utf8')) as {
+      devDependencies: Record<string, string>;
+    };
+    const packed = Object.entries(template.devDependencies)
+      .filter(([name, range]) => !name.startsWith('@kassis/') && !range.startsWith('file:'))
+      .map(([name]) => name);
+    expect([...AIRGAP_TOOLCHAIN].sort()).toEqual(packed.sort());
   });
 
   it('signs a packed tarball with an Ed25519 publisher key', () => {
