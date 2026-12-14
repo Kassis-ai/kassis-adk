@@ -233,8 +233,30 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ownedTables": { "type": "array", "items": { "$ref": "#/$defs/tableName" } },
-        "readAccess": { "type": "array", "items": { "$ref": "#/$defs/tableName" } },
+        "ownedTables": {
+          "description": "Tables the addon owns: read, write, and change in its own migrations.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/tableName" }
+        },
+        "readAccess": {
+          "description": "Tier 1 only. Core tables the addon may read and never write. The host refuses INSERT, UPDATE, DELETE, upsert and DDL on them (KADK-319, KADK-320).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/tableName" }
+        },
+        "writeAccess": {
+          "description": "Tier 1 only. Core tables the addon may read and write (rows only, never DDL), each with a justification the installing admin reviews. Prefer a ctx.core facade; a grant is a declared exception.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["table", "justification"],
+            "additionalProperties": false,
+            "properties": {
+              "table": { "$ref": "#/$defs/tableName" },
+              "justification": { "type": "string", "minLength": 15, "maxLength": 500 },
+              "removalDeadline": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+            }
+          }
+        },
         "tableNotes": {
           "description": "For each owned table, the core record it could not be and why.",
           "type": "array",
@@ -285,6 +307,11 @@
           }
         }
       }
+    },
+    "hostServices": {
+      "description": "Tier 1 only. Host container services the addon resolves by name. The host refuses a name that is not listed (KADK-224). Listing a name does not grant it: the host may still refuse a service it does not offer to addons.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/hostServiceName" }
     },
     "extends": {
       "description": "Extension points the addon registers through ctx.extend; undeclared registration is refused by the host.",
@@ -485,6 +512,12 @@
       "type": "string",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?$",
       "maxLength": 127
+    },
+    "hostServiceName": {
+      "description": "Host DI key, for example caseService, entity.matching or EVENTS.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "maxLength": 128
     },
     "packagePath": {
       "description": "Relative path inside the addon package.",

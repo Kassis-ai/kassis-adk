@@ -258,6 +258,11 @@ export interface AddonIdentity {
     readonly version: string;
 }
 
+// Warning: (ae-missing-release-tag) "AddonIsolationMode" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type AddonIsolationMode = 'enforce' | 'log' | 'off';
+
 // Warning: (ae-missing-release-tag) "AddonJob" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -343,6 +348,7 @@ export interface AddonManifestV2 {
         readonly path: string;
     };
     readonly hostApi: string;
+    readonly hostServices?: readonly string[];
     readonly id: string;
     // (undocumented)
     readonly jobs?: {
@@ -2186,10 +2192,11 @@ export type ManifestConsumedCapabilities<M> = (M extends {
 
 // Warning: (ae-missing-release-tag) "ManifestDatabase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
+// @public
 export interface ManifestDatabase {
     readonly ownedTables?: readonly string[];
     readonly readAccess?: readonly string[];
+    readonly writeAccess?: readonly ManifestWriteGrant[];
 }
 
 // Warning: (ae-missing-release-tag) "ManifestDeepLink" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2227,6 +2234,11 @@ export interface ManifestGroup {
     readonly name: string;
     readonly permissions: readonly string[];
 }
+
+// Warning: (ae-missing-release-tag) "manifestHostServices" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestHostServices(manifest: unknown): readonly string[] | null;
 
 // Warning: (ae-missing-release-tag) "ManifestJobTypes" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2437,6 +2449,20 @@ export type ManifestSubscribedEvents<M> = M extends {
     };
 } ? ItemOf<L> : never;
 
+// Warning: (ae-missing-release-tag) "ManifestTableAccess" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestTableAccess {
+    readonly owned: readonly string[];
+    readonly read: readonly string[];
+    readonly write: readonly string[];
+}
+
+// Warning: (ae-missing-release-tag) "manifestTableAccess" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestTableAccess(manifest: unknown): ManifestTableAccess;
+
 // Warning: (ae-missing-release-tag) "ManifestUi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -2495,6 +2521,16 @@ export interface ManifestValidationResult {
     readonly issues: KadkIssue[];
     // (undocumented)
     readonly ok: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "ManifestWriteGrant" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestWriteGrant {
+    readonly justification: string;
+    readonly removalDeadline?: string;
+    // (undocumented)
+    readonly table: string;
 }
 
 // Warning: (ae-missing-release-tag) "McpContributionDeclaration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)

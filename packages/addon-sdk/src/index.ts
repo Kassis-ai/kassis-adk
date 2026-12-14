@@ -203,6 +203,12 @@ export {
   type ManifestValidationOptions,
 } from './manifest/manifestV2Rules.js';
 export {
+  manifestHostServices,
+  manifestTableAccess,
+  type AddonIsolationMode,
+  type ManifestTableAccess,
+} from './manifest/manifestV2Isolation.js';
+export {
   MANIFEST_V1_FIELD_HOMES,
   validateManifestV2,
   type ManifestValidationResult,

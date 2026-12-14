@@ -70,11 +70,29 @@ export interface ManifestEvents {
   readonly subscribes?: readonly string[];
 }
 
+/**
+ * Tier 1 only: a declared exception that lets the addon write rows of a core table it does not
+ * own. DDL stays refused. The installing admin sees the justification in the approval diff.
+ */
+export interface ManifestWriteGrant {
+  readonly table: string;
+  /** Why no `ctx.core` facade covers the write; 15 to 500 characters. */
+  readonly justification: string;
+  /** `YYYY-MM-DD` by which the addon plans to move the write to a facade. */
+  readonly removalDeadline?: string;
+}
+
+/**
+ * Table access, from widest to narrowest. A table appears in one list only (KADK-322).
+ * Tables in none of them are refused. DDL is allowed only on `ownedTables`.
+ */
 export interface ManifestDatabase {
   /** Tables the addon owns. Tier 2 entries are qualified with `data.schema`. */
   readonly ownedTables?: readonly string[];
-  /** Core tables a tier 1 addon may read during the migration to its own schema. */
+  /** Tier 1 only: core tables the addon reads. Read only: writes are KADK-319, DDL is KADK-320. */
   readonly readAccess?: readonly string[];
+  /** Tier 1 only: core tables the addon reads and writes rows of, each with a justification. */
+  readonly writeAccess?: readonly ManifestWriteGrant[];
 }
 
 /** Uninstall handling for data in `data.schema`. Required when `database.ownedTables` is non-empty. */
@@ -236,6 +254,11 @@ export interface AddonManifestV2 {
   readonly database?: ManifestDatabase;
   readonly legacyTables?: readonly LegacyTableDeclaration[];
   readonly contributions?: { readonly mcp?: McpContributionDeclaration };
+  /**
+   * Tier 1 only: host container services the addon resolves by name. An unlisted name is refused
+   * at run time (KADK-224). Absent means none once the host enforces the list.
+   */
+  readonly hostServices?: readonly string[];
   /** `ctx.extend` registrations the addon uses; undeclared registration is refused at run time. */
   readonly extends?: readonly ManifestExtendPointId[];
   readonly resourceTypes?: readonly ManifestResourceType[];
