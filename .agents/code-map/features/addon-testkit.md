@@ -12,12 +12,13 @@ aliases:
     kassis-host-conformance,
     evidence pack,
     host conformance,
+    isolation probe,
   ]
 touches: [packages, tests, docs]
 related: [addon-sdk, reference-addon, clean-room]
 owns:
   - packages/addon-testkit/**
-verified: 2026-12-08
+verified: 2026-12-15
 ---
 
 # Addon testkit
@@ -35,7 +36,8 @@ verified: 2026-12-08
 
 ## Where it lives
 
-- Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`).
+- Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`, `isolation/`).
+- `isolation/`: probe manifests and operations sent to `POST /api/v1/adk/conformance/isolation`. The host answers with its guard decision and runs nothing. `*.test-support.mjs` is test code and is left out of `dist/` by `tsconfig.json`.
 - Lab publisher key: `packages/addon-testkit/fixtures/lab-publisher.pub`. The release writes the signed lab addon into `dist/fixtures/`.
 - Docs: `docs/developer/technical/adk/maintainers.md` for the live lab.
 
@@ -48,4 +50,5 @@ verified: 2026-12-08
 ## Tests
 
 - `packages/addon-testkit/src/conformance/hostConformance.test.mjs`
+- `packages/addon-testkit/src/conformance/isolation/isolationCases.test.mjs`
 - `__tests__/unit/backend/core/adkTestingExport.test.ts`

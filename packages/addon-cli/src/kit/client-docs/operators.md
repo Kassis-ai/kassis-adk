@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-15
 
 ## Enable and disable
 
@@ -108,10 +108,41 @@ MCP discovery lists a tier 2 tool from `contributions.mcp` on an active installe
 
 Enable and disable reach MCP without a process restart. List and call read `GET /api/v1/addons/status` and keep that result for `MCP_ADDON_STATUS_CACHE_MS` (five seconds when unset). A disabled addon's tools are left off the list, and a call returns `Addon <id> is disabled`. A newly enabled addon's tools are loaded on the next list or call after the cache expires, through the same signature and trust gate as startup. If that status read fails or the body is not a list, addon tools are withheld and a call returns `Addon <id> tools are unavailable because addon state could not be read`. Core tools stay listed. An addon that is not in the status list is still offered.
 
+## Addon isolation (tier 1)
+
+A tier 1 addon declares what it may touch outside its own tables. The kit defines the meaning; the host enforces it. `manifestTableAccess` and `manifestHostServices` in `@kassis/addon-sdk` resolve a manifest into the lists below, so the host and the kit read one meaning.
+
+| Declared in                  | Read | Write rows | DDL | Refusal  |
+| ---------------------------- | ---- | ---------- | --- | -------- |
+| `database.ownedTables`       | yes  | yes        | yes |          |
+| `database.writeAccess[]`     | yes  | yes        | no  | KADK-320 |
+| `database.readAccess`        | yes  | no         | no  | KADK-319, KADK-320 |
+| none of them                 | no   | no         | no  | the host's allow-list refusal |
+
+`legacyTables` names and renames count as owned. A write is a model `create`, `createMany`, `update`, `updateMany`, `upsert`, `delete` or `deleteMany`, or an `INSERT`, `UPDATE`, `DELETE`, `MERGE` or `TRUNCATE` in addon SQL. DDL is `CREATE`, `ALTER`, `DROP`, `CREATE INDEX` or `COMMENT ON`. Each `writeAccess` entry names a table, a `justification` (15 to 500 characters) and optionally a `removalDeadline`. Prefer a `ctx.core` facade. A grant is a declared exception that the installing admin sees in the approval diff as `write:<table>`.
+
+`hostServices` lists the host container keys the addon resolves by name. The host refuses any other key with KADK-224. Services the addon registers itself resolve without a declaration; a service another addon registers must be declared. A declared name is not a grant: the host may still refuse a key it does not offer to addons (its deny list). New `hostServices` entries show in the approval diff.
+
+### Modes
+
+The host reads two modes. Each is `enforce` (the default), `log` (warn and allow, for a soak), or `off`.
+
+| Mode                       | Covers                                   | `enforce`                                     | `log`              |
+| -------------------------- | ---------------------------------------- | --------------------------------------------- | ------------------ |
+| `ADDON_DB_ALLOWLIST_MODE`  | Tables outside every list, readAccess writes, DDL on a table not owned | Refuses with the codes above | Warns once per addon, table and call site |
+| `ADDON_HOST_SERVICES_MODE` | Host container resolution                | Refuses a key missing from `hostServices`. A manifest without `hostServices` declares none | Warns for every undeclared key, including every key of a manifest without the field |
+
+Both fields are optional manifest additions in host API 1. A manifest written before them still validates. Run `log` until each tier 1 manifest lists its write grants and host services, then switch to `enforce`. Host conformance requires `enforce` for both.
+
+### Conformance probe
+
+`kassis-host-conformance` checks the enforcement through `POST /api/v1/adk/conformance/isolation`. It needs `system.admin`, like the catalog. The kit sends `{ addonId, manifest, probes }`. Each probe is `{ id, kind: "model", table, method }`, `{ id, kind: "sql", sql }`, or `{ id, kind: "service", name }`. The host runs each probe through the same checks its addon database client and addon container apply for that manifest. It never runs the statement or resolves the service. It answers `200` with `{ modes: { database, hostServices }, results: [{ id, refused, code }] }`, where `code` is the KADK code of the refusal or `null`. The probe manifests use the core tables `cases` (read) and `entities` (write) and the host service `eventBus` (declared) and `caseService` (undeclared). The cases are `isolation.anonymous`, `isolation.mode`, `isolation.read-access-write`, `isolation.non-owned-ddl`, `isolation.undeclared-host-service`, and `isolation.declared-access`. The last one fails a host that refuses everything.
+
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-15 | Tier 1 isolation: `database.readAccess` is read only, `database.writeAccess[]` declares a justified write grant, `hostServices` lists the host container keys an addon resolves. `ADDON_HOST_SERVICES_MODE` joins `ADDON_DB_ALLOWLIST_MODE`. Host conformance probes both through `POST /api/v1/adk/conformance/isolation`. |
 | 2026-11-19 | `kassis-addon rollback` refuses a non-manifest addon id, a non-`x.y.z` version, and an HTTP redirect. |
 | 2026-11-19 | Documented `kassis-addon rollback` for `POST /api/v1/platform/addons/:id/rollback` (same `KASSIS_ADK_TOKEN` and `system.admin` gate as deploy and status). |
 | 2026-11-19 | Live lab and backend image kit paths moved to [Maintainers](./maintainers.md).                                                                                                                          |
