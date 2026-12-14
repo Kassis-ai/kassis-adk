@@ -59,6 +59,21 @@ describe('deployment evidence summary', () => {
     ]);
   });
 
+  it('shows new write grants and host services as widened access', () => {
+    const widened: ManifestSnapshot = {
+      ...previous,
+      database: {
+        ownedTables: ['sample_items'],
+        readAccess: ['cases'],
+        writeAccess: [{ table: 'entities' }],
+      },
+      hostServices: ['caseService'],
+    };
+    const diff = diffManifestSurface(previous, widened);
+    expect(diff.dataAccess).toEqual({ added: ['write:entities'], removed: [] });
+    expect(diff.hostServices).toEqual({ added: ['caseService'], removed: [] });
+  });
+
   it('matches when the host recomputes the same content hash', () => {
     const summary = summarizeDeploymentEvidence({
       clientContentHash: 'sha256-same',

@@ -47,7 +47,9 @@ export interface ManifestSnapshot {
   readonly database?: {
     readonly ownedTables?: readonly string[];
     readonly readAccess?: readonly string[];
+    readonly writeAccess?: readonly { readonly table?: string }[];
   };
+  readonly hostServices?: readonly string[];
   readonly signing?: { readonly keyId?: string };
 }
 
@@ -62,7 +64,9 @@ export interface ManifestSurfaceDiff {
   readonly egressHosts: NameListDiff;
   readonly events: NameListDiff;
   readonly capabilities: NameListDiff;
+  /** `owned:`, `read:` and `write:` table entries. */
   readonly dataAccess: NameListDiff;
+  readonly hostServices: NameListDiff;
 }
 
 export interface ManifestSurface {
@@ -72,6 +76,7 @@ export interface ManifestSurface {
   readonly events: readonly string[];
   readonly capabilities: readonly string[];
   readonly dataAccess: readonly string[];
+  readonly hostServices: readonly string[];
 }
 
 export function manifestSurface(manifest: unknown): ManifestSurface;
