@@ -175,4 +175,27 @@ describe('certifyAttestation', () => {
     expect(result.issues.map((issue) => issue.code)).toEqual(['KADK-715']);
     expect(result.ok).toBe(true);
   });
+
+  it('fails with KADK-707 when one of several named machine checks did not pass', () => {
+    const checkIds = ['kassis-addon-check', 'kassis-addon-build', 'kassis-addon-test'];
+    const result = certifyAttestation({
+      lock: {
+        version: '2',
+        hash: 'ghi',
+        guardrails: [
+          { key: 'adk.certify', severity: 'blocking', verification: 'machine', checkIds },
+        ],
+      },
+      attestation: {
+        version: '2',
+        lockHash: 'ghi',
+        answers: [{ key: 'adk.certify', outcome: 'followed', note: null, evidence: null }],
+      },
+      checks: {
+        checks: checkIds.map((id) => ({ id, exitCode: id === 'kassis-addon-build' ? 1 : 0 })),
+      },
+    });
+    expect(result.issues.map((issue) => issue.code)).toEqual(['KADK-707']);
+    expect(result.ok).toBe(false);
+  });
 });

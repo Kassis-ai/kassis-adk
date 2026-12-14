@@ -78,6 +78,9 @@ describe('addon CLI', () => {
     try {
       expect(run(['init', '--id=sample-tprm-check', `--dir=${dir}`], repo).status).toBe(0);
       expect(fs.existsSync(path.join(dir, 'manifest.json'))).toBe(true);
+      // `kassis-addon test` runs npm install when node_modules is missing. An empty
+      // node_modules keeps the dependencies uninstalled, so build and test really fail.
+      fs.mkdirSync(path.join(dir, 'node_modules'));
       expect(run(['check'], dir).status).toBe(0);
       expect(run(['conformance'], dir).status).toBe(0);
       expect(run(['sync', '--profile=addon-coding-agent'], dir).status).toBe(0);
@@ -116,6 +119,11 @@ describe('addon CLI', () => {
       fs.writeFileSync(
         path.join(dir, '.kassis/attestation.json'),
         `${JSON.stringify({ version: lock.version, lockHash: lock.hash, runId: 'rehearsal', answers }, null, 2)}\n`
+      );
+      const forgedIds = ['check', 'conformance', 'build', 'test'].map((id) => `kassis-addon-${id}`);
+      fs.writeFileSync(
+        path.join(dir, '.kassis/evidence/checks.json'),
+        `${JSON.stringify({ checks: forgedIds.map((id) => ({ id, exitCode: 0 })) })}\n`
       );
       const certified = run(['certify', '--json'], dir);
       const certifiedBody = JSON.parse(certified.stdout) as {
