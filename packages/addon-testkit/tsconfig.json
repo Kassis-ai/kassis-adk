@@ -12,5 +12,5 @@
     "skipLibCheck": true
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.mjs"]
+  "exclude": ["src/**/*.test.mjs", "src/**/*.test-support.mjs"]
 }

@@ -58,6 +58,7 @@ function emptySurface() {
     events: [],
     capabilities: [],
     dataAccess: [],
+    hostServices: [],
   };
 }
 
@@ -71,6 +72,7 @@ export function manifestSurface(manifest) {
   const subscribes = stringsFrom(events.subscribes).map((name) => `subscribe:${name}`);
   const owned = stringsFrom(database.ownedTables).map((name) => `owned:${name}`);
   const reads = stringsFrom(database.readAccess).map((name) => `read:${name}`);
+  const writes = fieldNames(database.writeAccess, 'table').map((name) => `write:${name}`);
   return {
     tier: typeof manifest.tier === 'number' ? manifest.tier : null,
     permissions: fieldNames(manifest.permissions, 'name'),
@@ -81,7 +83,8 @@ export function manifestSurface(manifest) {
       ...capabilityNames(manifest.requires, 'require', 'range'),
       ...capabilityNames(manifest.optional, 'optional', 'range'),
     ]),
-    dataAccess: uniqueSorted([...owned, ...reads]),
+    dataAccess: uniqueSorted([...owned, ...reads, ...writes]),
+    hostServices: stringsFrom(manifest.hostServices),
   };
 }
 
@@ -104,6 +107,7 @@ export function diffManifestSurface(previous, next) {
     events: diffNames(before.events, after.events),
     capabilities: diffNames(before.capabilities, after.capabilities),
     dataAccess: diffNames(before.dataAccess, after.dataAccess),
+    hostServices: diffNames(before.hostServices, after.hostServices),
   };
 }
 

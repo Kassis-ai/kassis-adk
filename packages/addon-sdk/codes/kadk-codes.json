@@ -470,6 +470,24 @@
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-223"
     },
     {
+      "code": "KADK-224",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Host service is not declared",
+      "message": "Add-on '{id}' resolved host service '{key}', which is not in hostServices",
+      "fix": "Add '{key}' to hostServices in the manifest, or use the AddonContext facade that replaces it.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-224"
+    },
+    {
+      "code": "KADK-225",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Tier 2 addon declares hostServices",
+      "message": "hostServices is allowed only for tier 1 addons",
+      "fix": "Remove hostServices. A tier 2 addon reaches the host through ctx facades only.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-225"
+    },
+    {
       "code": "KADK-301",
       "category": "data",
       "severity": "error",
@@ -621,6 +639,42 @@
       "message": "'{file}' is under process/ but not listed in process.packs",
       "fix": "Add a process.packs entry for '{file}', or remove the file. The list is what the signature approval diff shows.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-318"
+    },
+    {
+      "code": "KADK-319",
+      "category": "data",
+      "severity": "error",
+      "title": "Write to a read-only table",
+      "message": "Add-on '{id}' wrote to '{table}', which is in database.readAccess",
+      "fix": "Write through the ctx.core facade for that record, or move '{table}' to database.writeAccess with a justification.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-319"
+    },
+    {
+      "code": "KADK-320",
+      "category": "data",
+      "severity": "error",
+      "title": "DDL on a table the addon does not own",
+      "message": "Add-on '{id}' ran DDL on '{table}', which is not in database.ownedTables",
+      "fix": "Leave the schema of '{table}' to its owner. Change only tables in database.ownedTables, in a migration.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-320"
+    },
+    {
+      "code": "KADK-321",
+      "category": "data",
+      "severity": "error",
+      "title": "Tier 2 addon writes core tables",
+      "message": "database.writeAccess is allowed only for tier 1 addons",
+      "fix": "Remove database.writeAccess and change core records through ctx.core facades.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-321"
+    },
+    {
+      "code": "KADK-322",
+      "category": "data",
+      "severity": "error",
+      "title": "Table declared at more than one access level",
+      "message": "Table '{value}' at {path} is also listed in {other}",
+      "fix": "List '{value}' once: in database.ownedTables, database.readAccess or database.writeAccess.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-322"
     },
     {
       "code": "KADK-401",

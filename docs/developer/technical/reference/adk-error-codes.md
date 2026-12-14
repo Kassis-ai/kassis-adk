@@ -497,6 +497,24 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Fix: Use a name this add-on owns, or disable the add-on that registered '{value}'.
 - Reported by: tier 2 wave 1, wave 2, wave 4, and wave 5 registration when another addon or a core type already owns the name
 
+<a id="kadk-224"></a>
+
+### KADK-224 Host service is not declared
+
+- Severity: error
+- Message: `Add-on '{id}' resolved host service '{key}', which is not in hostServices`
+- Fix: Add '\{key\}' to hostServices in the manifest, or use the AddonContext facade that replaces it.
+- Reported by: Host, when a tier 1 addon resolves a host container service in `enforce` mode. A manifest without `hostServices` declares none. The host may still refuse a declared name it does not offer to addons. `kassis-host-conformance` case `isolation.undeclared-host-service`.
+
+<a id="kadk-225"></a>
+
+### KADK-225 Tier 2 addon declares hostServices
+
+- Severity: error
+- Message: `hostServices is allowed only for tier 1 addons`
+- Fix: Remove hostServices. A tier 2 addon reaches the host through ctx facades only.
+- Reported by: `validateManifestV2`, `kassis-addon check`, and the host at install
+
 ## 3xx Data
 
 <a id="kadk-301"></a>
@@ -651,6 +669,42 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Message: `'{file}' is under process/ but not listed in process.packs`
 - Fix: Add a process.packs entry for '\{file\}', or remove the file. The list is what the signature approval diff shows.
 - Reported by: `kassis-addon check`
+
+<a id="kadk-319"></a>
+
+### KADK-319 Write to a read-only table
+
+- Severity: error
+- Message: `Add-on '{id}' wrote to '{table}', which is in database.readAccess`
+- Fix: Write through the ctx.core facade for that record, or move '\{table\}' to database.writeAccess with a justification.
+- Reported by: Host, in `enforce` mode, for a model write (create, update, upsert, delete and their many forms) or an INSERT, UPDATE, DELETE, MERGE or TRUNCATE in addon SQL. `kassis-host-conformance` case `isolation.read-access-write`.
+
+<a id="kadk-320"></a>
+
+### KADK-320 DDL on a table the addon does not own
+
+- Severity: error
+- Message: `Add-on '{id}' ran DDL on '{table}', which is not in database.ownedTables`
+- Fix: Leave the schema of '\{table\}' to its owner. Change only tables in database.ownedTables, in a migration.
+- Reported by: Host, in `enforce` mode, for CREATE, ALTER, DROP, CREATE INDEX or COMMENT ON a table in readAccess or writeAccess. `kassis-host-conformance` case `isolation.non-owned-ddl`.
+
+<a id="kadk-321"></a>
+
+### KADK-321 Tier 2 addon writes core tables
+
+- Severity: error
+- Message: `database.writeAccess is allowed only for tier 1 addons`
+- Fix: Remove database.writeAccess and change core records through ctx.core facades.
+- Reported by: `validateManifestV2`, `kassis-addon check`, and the host at install
+
+<a id="kadk-322"></a>
+
+### KADK-322 Table declared at more than one access level
+
+- Severity: error
+- Message: `Table '{value}' at {path} is also listed in {other}`
+- Fix: List '\{value\}' once: in database.ownedTables, database.readAccess or database.writeAccess.
+- Reported by: `validateManifestV2` and `kassis-addon check`
 
 ## 4xx Events
 

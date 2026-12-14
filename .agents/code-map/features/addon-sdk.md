@@ -15,12 +15,16 @@ aliases:
     KADK,
     guardrails,
     tier matrix,
+    readAccess,
+    writeAccess,
+    hostServices,
+    isolation,
   ]
 touches: [packages, contract, tests, docs]
 related: [addon-api, addon-testkit]
 owns:
   - packages/addon-sdk/**
-verified: 2026-12-08
+verified: 2026-12-15
 ---
 
 # Addon SDK
@@ -41,7 +45,7 @@ verified: 2026-12-08
 ## Where it lives
 
 - Context facades: `packages/addon-sdk/src/context/`. Tier 1 members are split across `tier1PlatformMembers.ts`, `tier1DirectTypes.ts`, and `tier1HostTypes.ts`.
-- Manifest rules: `packages/addon-sdk/src/manifest/`.
+- Manifest rules: `packages/addon-sdk/src/manifest/`. `manifestV2Isolation.ts` holds the `readAccess` / `writeAccess` / `hostServices` rules and the `manifestTableAccess` and `manifestHostServices` resolvers a host enforces.
 - Extension points: `packages/addon-sdk/src/extend/`.
 - Data catalogues: `tier-matrix.json`, `banned-dependencies.json`, `browser-externals.json`, `process-pack-kinds.json` beside `package.json`.
 - Docs: `docs/developer/technical/adk/tiers.md` and `docs/developer/technical/reference/adk-error-codes.md`.
@@ -52,10 +56,12 @@ verified: 2026-12-08
 - The committed entry points at `dist/`. Other kit packages point at `src/` until prepack. Do not "fix" this one to match them.
 - A new guardrail key has to exist in `guardrails.json` and in the coding profile. `npm run ci:adk:guardrails-catalog` checks both.
 - Host interfaces the frontend compiles against live in `packages/addon-api/src/host/`, not here.
+- `manifestV2Rules.ts` is on the size baseline. New manifest rules go in a focused module called from `validateManifestV2.ts`, as `manifestV2Isolation.ts` does.
 
 ## Tests
 
 - `__tests__/unit/backend/contracts/addonSdk/defineAddon.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/manifestV2Validation.test.ts`
+- `__tests__/unit/backend/contracts/addonSdk/manifestIsolation.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/addonSdkBoundary.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/guardrailCatalog.test.ts`

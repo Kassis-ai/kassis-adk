@@ -6,6 +6,7 @@
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 
 import { createKadkIssue, type KadkIssue } from '../codes/kadkCodes.js';
+import { checkManifestIsolationRules } from './manifestV2Isolation.js';
 import { ADDON_MANIFEST_V2_SCHEMA } from './manifestV2Schema.js';
 import { checkManifestV2Rules, type ManifestValidationOptions } from './manifestV2Rules.js';
 
@@ -135,6 +136,7 @@ export function validateManifestV2(
   const idIsValid = typeof id === 'string' && !errors.some((error) => error.instancePath === '/id');
   if (idIsValid) {
     issues.push(...checkManifestV2Rules(manifest, id, options));
+    issues.push(...checkManifestIsolationRules(manifest));
   }
   return { ok: issues.length === 0, issues };
 }

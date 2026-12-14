@@ -2768,6 +2768,7 @@ export interface ManifestSnapshot {
     readonly database?: {
         readonly ownedTables?: readonly string[];
         readonly readAccess?: readonly string[];
+        readonly writeAccess?: readonly { readonly table?: string }[];
     };
     // (undocumented)
     readonly egress?: { readonly hosts?: readonly string[] };
@@ -2776,6 +2777,8 @@ export interface ManifestSnapshot {
         readonly publishes?: readonly ({ readonly name?: string } | string)[];
         readonly subscribes?: readonly string[];
     };
+    // (undocumented)
+    readonly hostServices?: readonly string[];
     // (undocumented)
     readonly optional?: readonly { readonly capability?: string; readonly range?: string }[];
     // (undocumented)
@@ -2805,6 +2808,8 @@ export interface ManifestSurface {
     // (undocumented)
     readonly events: readonly string[];
     // (undocumented)
+    readonly hostServices: readonly string[];
+    // (undocumented)
     readonly permissions: readonly string[];
     // (undocumented)
     readonly tier: number | null;
@@ -2821,12 +2826,13 @@ export function manifestSurface(manifest: unknown): ManifestSurface;
 export interface ManifestSurfaceDiff {
     // (undocumented)
     readonly capabilities: NameListDiff;
-    // (undocumented)
     readonly dataAccess: NameListDiff;
     // (undocumented)
     readonly egressHosts: NameListDiff;
     // (undocumented)
     readonly events: NameListDiff;
+    // (undocumented)
+    readonly hostServices: NameListDiff;
     // (undocumented)
     readonly permissions: NameListDiff;
     // (undocumented)

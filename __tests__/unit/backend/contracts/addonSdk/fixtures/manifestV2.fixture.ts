@@ -101,6 +101,7 @@ export const MANIFEST_V2_KEYS = {
   database: true,
   legacyTables: true,
   contributions: true,
+  hostServices: true,
   extends: true,
   resourceTypes: true,
   ui: true,
