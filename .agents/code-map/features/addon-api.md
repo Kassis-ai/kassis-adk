@@ -22,12 +22,15 @@ aliases:
     host interfaces,
     mandatory contract,
     coding profile,
+    host-sdk/studio,
+    host-sdk/documents,
+    addon surface,
   ]
 touches: [packages, contract, docs]
 related: [addon-sdk, compat-packages, kit-release]
 owns:
   - packages/addon-api/**
-verified: 2026-12-12
+verified: 2026-12-16
 ---
 
 # Addon contract
@@ -53,6 +56,7 @@ verified: 2026-12-12
 - Host facades: `packages/addon-api/src/host/`. One file per surface (`approvals.ts`, `documents.ts`, `entities.ts`, and the rest).
 - Studio widget contract: `packages/addon-api/src/host/registries.ts` (`AddonWidgetDefinition`, `legacyIds`) and `widgetLayout.ts` (Bento `layout` hints and `domains`). Host conformance checks them in `packages/addon-testkit/src/conformance/ui-registration/widgetContract.mjs`.
 - Host SDK names for addon-owned widgets: render and properties props in `widgetProps.ts`, Case View context in `caseView.ts`, `marketDataAPI` in `marketData.ts`, helpers (`cn`, badge classes, `sanitizeHttpUrl`, `logger`) in `utilities.ts`, `User` and `WatchList` in `entities.ts`. Every host-sdk name must be listed in `runtimeModules.d.ts` and, for runtime names, in `packages/addon-testkit/src/conformance/contractSymbols.mjs`.
+- Names first-party addons used through `@/` aliases (Kassis plan K0, 2026-12-16): `auth.ts`, `navigation.ts`, `studio.ts`, `platform.ts`, `pickers.ts`, `schemaForms.ts`, `documentWorkspace.ts`, `investigations.ts`, `groups.ts`, `workflow.ts`, `QuestionsRunner` in `questionnaires.ts`. Their modules are in `runtimeModulesAddonSurface.d.ts`, rows in `contractSymbolsAddonSurface.mjs`. Types are loose first.
 - Docs: `docs/developer/technical/adk/signing-and-trust.md`.
 
 ## Gotchas
@@ -61,6 +65,8 @@ verified: 2026-12-12
 - `packages/adk-core/profiles` is a link to `packages/addon-api/profiles/`. Edit the addon-api files.
 - `tools/adk/mandatoryContract.mjs` re-exports this package. Change the package, not the wrapper.
 - A signature or export change needs a new `etc` API report and a changeset. The gate regenerates the report from `tools/ci/check-kit-api-reports.mjs`.
+- `build.mjs` copies both ambient files (`runtimeModules.d.ts`, `runtimeModulesAddonSurface.d.ts`) into `dist/host` and references them from `index.d.ts`. A new ambient file goes in its `ambientFiles` list. Same-name `declare module` blocks merge.
+- `ConfirmDialog` is the type of `confirmDialog()`. The host's confirm dialog component is `ConfirmDialogPanel`.
 - Inside this checkout the package entry is `src/`. Published `publishConfig` points at `dist/`.
 
 ## Tests

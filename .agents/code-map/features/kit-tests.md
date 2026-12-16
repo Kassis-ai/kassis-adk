@@ -10,7 +10,7 @@ related: [addon-cli, addon-sdk, reference-addon, kit-quality]
 owns:
   - __tests__/unit/**
   - vitest.config.mjs
-verified: 2026-12-08
+verified: 2026-12-16
 ---
 
 # Kit unit tests
@@ -37,6 +37,7 @@ verified: 2026-12-08
 - A test file is not counted by the 300-line ratchet. Production files under `packages/`, `tools/`, `scripts/`, and `templates/` are.
 - Fixture code under `__tests__/fixtures/` belongs to `reference-addon`. Do not add kit unit tests there.
 - `npm run gate` runs this suite after the build. The push hook does not.
+- `core/hostRuntimeTypes.test.ts` symlinks `@kassis/addon-api` into a temp addon. On Windows without Developer Mode it fails with EPERM; CI on Linux runs it. Do not switch it to a junction: `fs.rmSync` on the temp folder could follow it into the repo.
 
 ## Tests
 

@@ -24,7 +24,7 @@ touches: [packages, contract, tests, docs]
 related: [addon-api, addon-testkit]
 owns:
   - packages/addon-sdk/**
-verified: 2026-12-15
+verified: 2026-12-16
 ---
 
 # Addon SDK
@@ -47,7 +47,7 @@ verified: 2026-12-15
 - Context facades: `packages/addon-sdk/src/context/`. Tier 1 members are split across `tier1PlatformMembers.ts`, `tier1DirectTypes.ts`, and `tier1HostTypes.ts`.
 - Manifest rules: `packages/addon-sdk/src/manifest/`. `manifestV2Isolation.ts` holds the `readAccess` / `writeAccess` / `hostServices` rules and the `manifestTableAccess` and `manifestHostServices` resolvers a host enforces.
 - Extension points: `packages/addon-sdk/src/extend/`.
-- Data catalogues: `tier-matrix.json`, `banned-dependencies.json`, `browser-externals.json`, `process-pack-kinds.json` beside `package.json`.
+- Data catalogues: `tier-matrix.json`, `banned-dependencies.json`, `browser-externals.json`, `process-pack-kinds.json` beside `package.json`. Every `@kassis/host-sdk` subpath declared in addon-api (`/studio` and `/documents` since 2026-12-16) needs a row in `browser-externals.json`.
 - Docs: `docs/developer/technical/adk/tiers.md` and `docs/developer/technical/reference/adk-error-codes.md`.
 
 ## Gotchas

@@ -121,9 +121,9 @@ function startFakeHost(options = {}) {
       res.end(moduleText('@kassis/addon-ui'));
       return;
     }
-    const known = Object.values(browserExternals()).includes(url.pathname);
-    res.writeHead(known ? 200 : 404, { 'content-type': 'text/javascript' });
-    res.end(known ? 'export {}\n' : 'missing');
+    const specifier = Object.entries(browserExternals()).find(([, target]) => target === url.pathname)?.[0];
+    res.writeHead(specifier ? 200 : 404, { 'content-type': 'text/javascript' });
+    res.end(specifier ? moduleText(specifier) : 'missing');
   });
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {

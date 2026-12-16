@@ -34,15 +34,18 @@ fs.copyFileSync(
 compile('tsconfig.mcp.json');
 compile('tsconfig.host.json');
 const hostDist = path.join(pkgRoot, 'dist/host');
-fs.copyFileSync(
-  path.join(pkgRoot, 'src/host/runtimeModules.d.ts'),
-  path.join(hostDist, 'runtimeModules.d.ts')
-);
+const ambientFiles = ['runtimeModules.d.ts', 'runtimeModulesAddonSurface.d.ts'];
+for (const file of ambientFiles) {
+  fs.copyFileSync(path.join(pkgRoot, 'src/host', file), path.join(hostDist, file));
+}
 const hostIndex = path.join(hostDist, 'index.d.ts');
 const hostIndexText = fs.readFileSync(hostIndex, 'utf8');
-const hostReference = '/// <reference path="./runtimeModules.d.ts" />\n';
-if (!hostIndexText.includes('runtimeModules.d.ts')) {
-  fs.writeFileSync(hostIndex, hostReference + hostIndexText);
+const missingReferences = ambientFiles
+  .filter((file) => !hostIndexText.includes(`path="./${file}"`))
+  .map((file) => `/// <reference path="./${file}" />\n`)
+  .join('');
+if (missingReferences) {
+  fs.writeFileSync(hostIndex, missingReferences + hostIndexText);
 }
 fs.writeFileSync(
   path.join(hostDist, 'index.js'),

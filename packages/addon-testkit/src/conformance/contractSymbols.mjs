@@ -3,6 +3,7 @@
  * runtime names must be in the import-map module's export list. Type names are carried by that module.
  * @typedef {[string, string, boolean, string]} ContractSymbolRow
  */
+import { addonSurfaceSymbolRows } from './contractSymbolsAddonSurface.mjs';
 
 /** @type {readonly ContractSymbolRow[]} */
 export const contractSymbolRows = [
@@ -232,5 +233,10 @@ export const contractSymbolRows = [
 
 /** @returns {ContractSymbol[]} */
 export function contractSymbols() {
-  return contractSymbolRows.map(([name, area, runtime, module]) => ({ name, area, runtime, module }));
+  return [...contractSymbolRows, ...addonSurfaceSymbolRows].map(([name, area, runtime, module]) => ({
+    name,
+    area,
+    runtime,
+    module,
+  }));
 }
