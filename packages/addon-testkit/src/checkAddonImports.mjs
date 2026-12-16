@@ -2,9 +2,9 @@
  * One import boundary for an addon directory.
  *
  * es-module-lexer reads static import, dynamic import(), and export-from in
- * JavaScript. It does not report require(), so the TypeScript scanner records
- * those calls. TypeScript files use the scanner for every form, because the
- * lexer only accepts JavaScript.
+ * JavaScript. It does not report require(), so a TypeScript syntax tree walk
+ * records those calls. TypeScript files use the tree walk for every form,
+ * because the lexer only accepts JavaScript.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,163 +144,69 @@ function specifiersIn(source, relativeFile) {
 }
 
 /**
+ * Walks the syntax tree, so text inside strings, templates, comments and JSX
+ * is never read as an import.
  * @param {string} source
  * @param {string} relativeFile
  * @param {boolean} requireOnly
  * @returns {FoundSpecifier[]}
  */
 function scanSpecifiers(source, relativeFile, requireOnly) {
-  const scanner = ts.createScanner(
+  const sourceFile = ts.createSourceFile(
+    relativeFile,
+    source,
     ts.ScriptTarget.Latest,
-    true,
-    languageVariant(relativeFile),
-    source
+    false,
+    scriptKind(relativeFile)
   );
   /** @type {FoundSpecifier[]} */
   const found = [];
-  const record = () => {
-    found.push({ specifier: scanner.getTokenValue(), index: scanner.getTokenPos() });
+  /** @param {ts.Node | undefined} node */
+  const record = (node) => {
+    if (node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))) {
+      found.push({ specifier: node.text, index: node.getStart(sourceFile) });
+    }
   };
-  let token = scanner.scan();
-  while (token !== ts.SyntaxKind.EndOfFileToken) {
-    if (!requireOnly && token === ts.SyntaxKind.ImportKeyword) {
-      token = consumeImport(scanner, record);
-      continue;
+  /** @param {ts.Node} node */
+  const visit = (node) => {
+    if (!requireOnly) recordModuleSpecifier(node, record);
+    if (ts.isCallExpression(node) && isSpecifierCall(node, requireOnly)) {
+      record(node.arguments[0]);
     }
-    if (!requireOnly && token === ts.SyntaxKind.ExportKeyword) {
-      token = consumeExport(scanner, record);
-      continue;
-    }
-    if (token === ts.SyntaxKind.RequireKeyword) {
-      token = consumeRequire(scanner, record);
-      continue;
-    }
-    token = scanner.scan();
-  }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
   return found;
 }
 
 /**
- * @param {ts.Scanner} scanner
- * @param {() => void} record
- * @returns {ts.SyntaxKind}
+ * Static import, export-from, import-equals require, and import() in a type.
+ * @param {ts.Node} node
+ * @param {(node: ts.Node | undefined) => void} record
+ * @returns {void}
  */
-function consumeImport(scanner, record) {
-  let token = scanner.scan();
-  if (token === ts.SyntaxKind.OpenParenToken) return consumeCallSpecifier(scanner, record);
-  if (token === ts.SyntaxKind.DotToken) {
-    scanner.scan();
-    const afterName = scanner.scan();
-    if (afterName === ts.SyntaxKind.OpenParenToken) return consumeCallSpecifier(scanner, record);
-    return afterName;
-  }
-  while (
-    token !== ts.SyntaxKind.EndOfFileToken &&
-    token !== ts.SyntaxKind.FromKeyword &&
-    !isStringToken(token) &&
-    token !== ts.SyntaxKind.SemicolonToken
+function recordModuleSpecifier(node, record) {
+  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+    record(node.moduleSpecifier);
+  } else if (
+    ts.isImportEqualsDeclaration(node) &&
+    ts.isExternalModuleReference(node.moduleReference)
   ) {
-    token = scanner.scan();
+    record(node.moduleReference.expression);
+  } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+    record(node.argument.literal);
   }
-  if (token === ts.SyntaxKind.FromKeyword) token = scanner.scan();
-  if (isStringToken(token)) {
-    record();
-    token = scanner.scan();
-  }
-  return token;
 }
 
 /**
- * @param {ts.Scanner} scanner
- * @param {() => void} record
- * @returns {ts.SyntaxKind}
- */
-function consumeExport(scanner, record) {
-  let token = scanner.scan();
-  if (isExportDeclaration(token)) return token;
-  if (token === ts.SyntaxKind.TypeKeyword) {
-    const afterType = scanner.scan();
-    if (afterType !== ts.SyntaxKind.OpenBraceToken && afterType !== ts.SyntaxKind.AsteriskToken) {
-      return afterType;
-    }
-    token = afterType;
-  }
-  while (token !== ts.SyntaxKind.EndOfFileToken && token !== ts.SyntaxKind.SemicolonToken) {
-    if (token === ts.SyntaxKind.FromKeyword) {
-      token = scanner.scan();
-      if (isStringToken(token)) {
-        record();
-        token = scanner.scan();
-      }
-      return token;
-    }
-    if (
-      token === ts.SyntaxKind.ImportKeyword ||
-      token === ts.SyntaxKind.ExportKeyword ||
-      token === ts.SyntaxKind.RequireKeyword
-    ) {
-      return token;
-    }
-    token = scanner.scan();
-  }
-  if (token === ts.SyntaxKind.SemicolonToken) return scanner.scan();
-  return token;
-}
-
-/**
- * @param {ts.Scanner} scanner
- * @param {() => void} record
- * @returns {ts.SyntaxKind}
- */
-function consumeRequire(scanner, record) {
-  let token = scanner.scan();
-  if (token !== ts.SyntaxKind.OpenParenToken) return token;
-  return consumeCallSpecifier(scanner, record);
-}
-
-/**
- * The current token is the opening parenthesis of import() or require().
- * @param {ts.Scanner} scanner
- * @param {() => void} record
- * @returns {ts.SyntaxKind}
- */
-function consumeCallSpecifier(scanner, record) {
-  const token = scanner.scan();
-  if (!isStringToken(token)) return token;
-  record();
-  return scanner.scan();
-}
-
-/**
- * @param {ts.SyntaxKind} token
+ * A dynamic import() or a require() call.
+ * @param {ts.CallExpression} node
+ * @param {boolean} requireOnly
  * @returns {boolean}
  */
-function isExportDeclaration(token) {
-  return (
-    token === ts.SyntaxKind.DefaultKeyword ||
-    token === ts.SyntaxKind.ClassKeyword ||
-    token === ts.SyntaxKind.FunctionKeyword ||
-    token === ts.SyntaxKind.ConstKeyword ||
-    token === ts.SyntaxKind.LetKeyword ||
-    token === ts.SyntaxKind.VarKeyword ||
-    token === ts.SyntaxKind.EnumKeyword ||
-    token === ts.SyntaxKind.InterfaceKeyword ||
-    token === ts.SyntaxKind.NamespaceKeyword ||
-    token === ts.SyntaxKind.AbstractKeyword ||
-    token === ts.SyntaxKind.AsyncKeyword ||
-    token === ts.SyntaxKind.DeclareKeyword ||
-    token === ts.SyntaxKind.ModuleKeyword
-  );
-}
-
-/**
- * @param {ts.SyntaxKind} token
- * @returns {boolean}
- */
-function isStringToken(token) {
-  return (
-    token === ts.SyntaxKind.StringLiteral || token === ts.SyntaxKind.NoSubstitutionTemplateLiteral
-  );
+function isSpecifierCall(node, requireOnly) {
+  if (node.expression.kind === ts.SyntaxKind.ImportKeyword) return !requireOnly;
+  return ts.isIdentifier(node.expression) && node.expression.text === 'require';
 }
 
 /**
@@ -434,12 +340,14 @@ function isTypeScriptFile(relativeFile) {
 
 /**
  * @param {string} relativeFile
- * @returns {ts.LanguageVariant}
+ * @returns {ts.ScriptKind}
  */
-function languageVariant(relativeFile) {
+function scriptKind(relativeFile) {
   const extension = path.posix.extname(relativeFile);
-  if (extension === '.tsx' || extension === '.jsx') return ts.LanguageVariant.JSX;
-  return ts.LanguageVariant.Standard;
+  if (extension === '.tsx') return ts.ScriptKind.TSX;
+  if (extension === '.jsx') return ts.ScriptKind.JSX;
+  if (extension === '.ts' || extension === '.mts' || extension === '.cts') return ts.ScriptKind.TS;
+  return ts.ScriptKind.JS;
 }
 
 /**

@@ -15,5 +15,7 @@
   "@kassis/host-sdk/i18n": "/host-sdk/i18n.js",
   "@kassis/host-sdk/risk": "/host-sdk/risk.js",
   "@kassis/host-sdk/risk-level": "/host-sdk/riskLevel.js",
+  "@kassis/host-sdk/studio": "/host-sdk/studio.js",
+  "@kassis/host-sdk/documents": "/host-sdk/documents.js",
   "@kassis/addon-ui": "/host-sdk/addon-ui.js"
 }

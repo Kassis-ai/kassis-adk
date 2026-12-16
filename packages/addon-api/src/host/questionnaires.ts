@@ -1,3 +1,5 @@
+import type { HostComponent } from './component.js';
+
 export interface QuestionnaireDomain {
   id: string;
   label?: string;
@@ -133,3 +135,20 @@ export interface QuestionnaireApi {
 }
 
 export declare const questionnaireApi: QuestionnaireApi;
+
+export interface QuestionsRunnerProps {
+  domain: string;
+  subject: QuestionnaireSubject;
+  questionnaireId?: string;
+  onStatusChange?: (status: string) => void;
+  wizard?: boolean;
+  skipEvidence?: boolean;
+  sections?: QuestionnaireSection[];
+  title?: string;
+  description?: string;
+  collapsible?: boolean;
+  defaultCollapsed?: boolean;
+  subjectLabel?: string;
+}
+/** Kassis plan K9: renders and saves a questionnaire for one subject. */
+export declare const QuestionsRunner: HostComponent<QuestionsRunnerProps>;

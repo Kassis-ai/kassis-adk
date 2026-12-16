@@ -18,7 +18,7 @@ touches: [packages, tests, docs]
 related: [addon-sdk, reference-addon, clean-room]
 owns:
   - packages/addon-testkit/**
-verified: 2026-12-15
+verified: 2026-12-16
 ---
 
 # Addon testkit
@@ -28,10 +28,11 @@ verified: 2026-12-15
 ## Start here
 
 - `packages/addon-testkit/src/index.mjs`: `assertEvidencePack` and import checks
-- `packages/addon-testkit/src/checkAddonImports.mjs`: source stays off the host
+- `packages/addon-testkit/src/checkAddonImports.mjs`: source stays off the host (walks the TypeScript syntax tree; tests in `__tests__/unit/backend/contracts/addonSdk/checkAddonImports.test.ts`)
 - `packages/addon-testkit/src/conformance/cli.mjs`: `kassis-host-conformance` bin
 - `packages/addon-testkit/src/conformance/runHostConformance.mjs`: runs the case list
 - `packages/addon-testkit/src/conformance/exportList.mjs`: symbols the host must export
+- `packages/addon-testkit/src/conformance/contractSymbols.mjs`: contract name rows; `contractSymbolsAddonSurface.mjs` holds the K0 addon surface rows (some on `/studio`, `/documents`, `/caseWorkspace`)
 - `docs/developer/technical/adk/testing.md`: how addon authors run tests
 
 ## Where it lives
@@ -45,6 +46,7 @@ verified: 2026-12-15
 
 - This repo does not start Postgres and does not build the dev host image. A missing image prints `blocked` and exits 0. See `clean-room`.
 - The lab public key must not be added to `packages/addon-api/trust/publisher-trust.json`.
+- The fake host in `hostConformance.test.mjs` serves each browser-externals module its own runtime names, so rows on a subpath pass there. A real host fails them until it serves them.
 - Do not decide in the Kassis host whether a change affects addons. Add the contract here or in `addon-api`, and let this suite judge the host.
 
 ## Tests
