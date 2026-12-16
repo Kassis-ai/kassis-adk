@@ -55,6 +55,7 @@ The tier 2 route bridge forwards the method, path, query, JSON body, and the cal
 
 | Date       | Change                                                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-16 | The import check reads imports from the TypeScript syntax tree. Text in strings, templates, comments and JSX is no longer read as an import (it raised KADK-205 for text such as `${base}/bulk-import`), and a dynamic `import()` after `await` or an import further down a file is no longer missed. |
 | 2026-12-07 | The import check allows `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, plus the host runtime names `@kassis/host-sdk` and `@kassis/addon-ui`. |
 | 2026-11-19 | Reference-addon and live-lab detail moved to [Maintainers](./maintainers.md). Pack uses `npx kassis-addon`.                                                                                                      |
 | 2026-11-16 | Live lab hot-toggle runs under a core request loop. The acme key is trusted only through the lab trust file. |

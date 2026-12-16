@@ -18,7 +18,7 @@ touches: [packages, tests, docs]
 related: [addon-sdk, reference-addon, clean-room]
 owns:
   - packages/addon-testkit/**
-verified: 2026-12-15
+verified: 2026-12-16
 ---
 
 # Addon testkit
@@ -28,7 +28,7 @@ verified: 2026-12-15
 ## Start here
 
 - `packages/addon-testkit/src/index.mjs`: `assertEvidencePack` and import checks
-- `packages/addon-testkit/src/checkAddonImports.mjs`: source stays off the host
+- `packages/addon-testkit/src/checkAddonImports.mjs`: source stays off the host (walks the TypeScript syntax tree; tests in `__tests__/unit/backend/contracts/addonSdk/checkAddonImports.test.ts`)
 - `packages/addon-testkit/src/conformance/cli.mjs`: `kassis-host-conformance` bin
 - `packages/addon-testkit/src/conformance/runHostConformance.mjs`: runs the case list
 - `packages/addon-testkit/src/conformance/exportList.mjs`: symbols the host must export
