@@ -76,7 +76,9 @@ Prints `evidence` and exits 0.
 
 ## Dev and test
 
-`dev` starts a container only when a dev host image is already configured and already present locally. Set `KASSIS_DEVHOST_IMAGE`, pass `--image`, or write `{ "image": "<name>" }` to `~/.kassis/devhost.json`. The command uses Docker or Podman. It does not build an image and does not pull one unless the CLI resolves a published default image tag. The addon directory is mounted read-only at `/opt/kassis/dev-addon`. It also starts a tier 2 runner container on an internal network and does not mount a Docker socket into the backend. It prints a `http://127.0.0.1` URL and follows the container logs. If the runtime or the image is missing, it exits 1 with an issue.
+Build the addon first. `dev` uses Docker or Podman and pulls `ghcr.io/kassis-ai/kassis-devhost:latest` when the image is absent locally. Override it with `--image`, `KASSIS_DEVHOST_IMAGE` or `~/.kassis/devhost.json`. It mounts the addon read-only at `/opt/kassis/dev-addon`, starts a tier 2 runner on an internal network and prints a loopback URL. Neither container mounts the Docker socket.
+
+The public preview is for your own trusted tier 2 scaffolds. It runs the built server, mounted routes and read-only MCP tools, and renders a React page with basic locale support. Use test data only. It has no Kassis sign-in, production permissions, persistent database or background scheduler. Use a full private lab for those features and for host conformance.
 
 `migrate up`, `migrate down`, `migrate status` and `migrate claim` run only against that dev host database. With no dev host, they exit 1.
 

@@ -3,9 +3,10 @@
  *
  * Health is GET /api/v1/addons/<id>/health (200 or 204).
  * The UI module is named in the page import map and then fetched.
- * MCP is forwarded when POST /api/v1/addons/<id>/_mcp/<id>.ping is not 404.
+ * The scaffolded read-only MCP tool must answer with its own name.
  */
 import fs from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
 import {
   blockedDevhostNotice,
@@ -51,7 +52,8 @@ function cliPayload(stdout) {
 export async function assertClientOnDevhost(baseUrl, addonId) {
   const root = baseUrl.replace(/\/$/, '');
   const healthUrl = `${root}/api/v1/addons/${encodeURIComponent(addonId)}/health`;
-  const health = await fetch(healthUrl);
+  // Docker publishes the port before the isolated runner finishes initialize().
+  const health = await waitForHealth(healthUrl);
   if (health.status !== 200 && health.status !== 204) {
     throw new Error(`health ${health.status} at ${healthUrl}`);
   }
@@ -75,7 +77,30 @@ export async function assertClientOnDevhost(baseUrl, addonId) {
     headers: { 'content-type': 'application/json' },
     body: '{}',
   });
-  if (mcp.status === 404) throw new Error(`MCP tool ${tool} was not forwarded`);
+  if (!mcp.ok) throw new Error(`MCP tool ${tool} was not forwarded (HTTP ${mcp.status})`);
+  const result = await mcp.json();
+  if (result?.data?.ok !== true || result.data.tool !== tool) {
+    throw new Error(`Unexpected result from MCP tool ${tool}`);
+  }
+}
+
+/** @param {string} url */
+async function waitForHealth(url) {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (response.status !== 502 && response.status !== 503) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt >= 30) throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (attempt >= 30) throw new Error(`Devhost unavailable at ${url}`);
+    await delay(500);
+  }
 }
 
 /**

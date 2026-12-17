@@ -127,6 +127,24 @@ jobs:
           ADK_KIT_PROVENANCE: ${{ (github.event.repository.private || vars.CI_SELF_HOSTED == 'true') && '0' || '1' }}
         run: node tools/release/publish-packages.mjs --tag=next --skip-preflight
 
+  published-journey:
+    name: Test the published next CLI on the public preview
+    needs: next
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      KASSIS_REQUIRE_DEVHOST: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - run: node scripts/adk-published-journey.mjs
+
   publish:
     name: Publish kit
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Version Packages') }}

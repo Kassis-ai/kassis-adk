@@ -1,9 +1,6 @@
 import http from 'node:http';
 import { describe, expect, it } from 'vitest';
-import {
-  assertClientOnDevhost,
-  importMapFromHtml,
-} from '../../../../scripts/adk-clean-room-journey.mjs';
+import { assertClientOnDevhost, importMapFromHtml } from '../../../../scripts/adk-clean-room-journey.mjs';
 
 /**
  * @param {boolean} forwardMcp
@@ -33,8 +30,8 @@ function startHost(forwardMcp: boolean): Promise<{ url: string; close: () => Pro
       return;
     }
     if (url.pathname === '/api/v1/addons/acme-widget/_mcp/acme-widget.ping') {
-      res.writeHead(forwardMcp ? 401 : 404);
-      res.end(forwardMcp ? 'unauthorized' : 'missing');
+      res.writeHead(forwardMcp ? 200 : 404);
+      res.end(forwardMcp ? JSON.stringify({ data: { ok: true, tool: 'acme-widget.ping' } }) : 'missing');
       return;
     }
     res.writeHead(404);
