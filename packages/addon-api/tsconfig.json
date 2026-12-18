@@ -3,6 +3,9 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "paths": {
+      "@kassis/addon-api/host": ["./dist/host/index.d.ts"]
+    },
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
