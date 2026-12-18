@@ -1,5 +1,16 @@
 # @kassis/adk-protocol
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [346de9a]
+- Updated dependencies [a2e4e40]
+- Updated dependencies [03bcf88]
+- Updated dependencies [ce1f75c]
+- Updated dependencies [550c1f5]
+  - @kassis/addon-api@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes
