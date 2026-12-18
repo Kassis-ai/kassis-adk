@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { build } from 'esbuild';
 import { writeAddonSbom } from '../../packages/addon-cli/src/kit/engine/addonSbom.mjs';
 import { signManifestFile } from '../../packages/addon-cli/src/kit/engine/signManifest.mjs';
 import { addonArchive } from './labFixtureZip.mjs';
@@ -155,6 +156,19 @@ export async function signAddonTree(addonDir, privateKeyHex) {
 export async function createSignedLabAddon(input) {
   const addonDir = path.join(input.workDir, 'acme-swift-approval');
   copyLabFixture(input.fixtureDir, addonDir);
+  // Compile from the clean copy without loading addon code or a Vite config in the signing process.
+  for (const [entry, outfile, platform] of [
+    ['src/server/index.ts', 'dist/server/index.js', 'node'],
+    ['src/mcp/contribution.ts', 'dist/mcp/contribution.js', 'node'],
+    ['src/ui/index.ts', 'frontend/dist/index.js', 'browser'],
+  ]) {
+    await build({
+      absWorkingDir: addonDir, entryPoints: [entry], outfile,
+      bundle: true, format: 'esm', target: 'es2022', jsx: 'automatic',
+      platform: platform === 'node' ? 'node' : 'browser',
+      external: ['@kassis/*', 'react', 'react-dom'],
+    });
+  }
   await signAddonTree(addonDir, input.privateKeyHex);
   return { addonDir, archive: await addonArchive(addonDir) };
 }

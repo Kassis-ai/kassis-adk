@@ -330,7 +330,7 @@ describe('acme-swift-approval messages', () => {
       addonId: 'acme-swift-approval',
       manifestPath: path.join(addonRoot, 'manifest.json'),
     });
-    bind(ctx);
+    ctx.core.users.hasPermission = async () => true;
     let status = 0;
     const res = {
       status(code: number) {

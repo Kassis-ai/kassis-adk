@@ -24,7 +24,7 @@ Install the signed package with `kassis-addon deploy --instance=<lab>` after the
 - `POST /api/v1/addons/acme-swift-approval/enable`
 - `POST /api/v1/addons/acme-swift-approval/disable`
 
-Until the tier 2 route bridge forwards the HTTP body, the live probe that does not need a body is `GET /api/v1/addons/acme-swift-approval/release-policy`. `POST /messages` answers 503 `tier2-route-body-not-forwarded` on the current runner.
+The shared tier 2 mount requires view access. For `POST /messages`, the dispatcher also checks the authenticated user's ingest grant before reading the payload. A viewer without that grant receives 403. Use `GET /api/v1/addons/acme-swift-approval/release-policy` to check approval policy readiness separately.
 
 ## Develop
 

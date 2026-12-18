@@ -69,6 +69,12 @@ export function createDispatcher(ctx: AddonContext): (req: RequestLike, res: Res
       return;
     }
     if (method === 'POST' && path === '/messages') {
+      // The shared route mount checks view. Submission also needs the caller's ingest grant.
+      if (principal.kind !== 'user' || principal.userId == null ||
+          !(await ctx.core.users.hasPermission(principal, principal.userId, 'acme-swift-approval.ingest'))) {
+        res.status(403).json({ reason: 'Submission permission required' });
+        return;
+      }
       if (req.body === undefined) {
         res.status(503).json({
           reason: 'tier2-route-body-not-forwarded',
