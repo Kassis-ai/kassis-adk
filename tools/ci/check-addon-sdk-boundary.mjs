@@ -244,6 +244,14 @@ export function findPackageBoundaryViolations(packageRoot, options = {}) {
     for (const match of source.matchAll(IMPORT_RE)) {
       const spec = match[1] ?? match[2] ?? match[3] ?? match[4] ?? match[5];
       if (!spec) continue;
+      // Node resolves a package's own exported subpaths without a dependency.
+      // Only accept an exact local declaration target, never arbitrary deep imports.
+      if (file.endsWith('.d.ts') && manifest.name && spec.startsWith(manifest.name + '/')) {
+        const key = '.' + spec.slice(manifest.name.length);
+        const target = manifest.exports?.[key]?.types;
+        if (typeof target === 'string' && target.startsWith('./') && !target.includes('..') &&
+            fs.existsSync(path.join(packageRoot, target))) continue;
+      }
       const violation = classifyImport({ packageRoot, file, spec, declared, allowNodeBuiltins });
       if (violation) violations.push({ file: rel, spec, ...violation });
     }

@@ -44,6 +44,22 @@ afterEach(() => {
 });
 
 describe('ci:packages:addon-sdk-boundary', () => {
+  it('only resolves local, exported self-references in ambient declarations', () => {
+    const root = tempPackage({
+      'package.json': JSON.stringify({
+        name: 'fixture',
+        exports: { './host': { types: './src/host.ts' }, './escape': { types: '../private.ts' } },
+      }),
+      'src/host.ts': 'export type Host = string;',
+      'src/ambient.d.ts': [
+        "export type { Host } from 'fixture/host';",
+        "export type { Private } from 'fixture/private';",
+        "export type { Escape } from 'fixture/escape';",
+      ].join('\n'),
+    });
+    expect(codes(root)).toEqual(['KADK-205 fixture/private', 'KADK-205 fixture/escape']);
+  });
+
   it.each([
     ['packages/addon-api', { allowNodeBuiltins: true }],
     ['packages/addon-sdk', {}],
