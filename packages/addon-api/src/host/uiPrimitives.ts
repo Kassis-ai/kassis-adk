@@ -97,12 +97,14 @@ export type DialogTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export declare const DialogTrigger: HostComponent<DialogTriggerProps>;
 export type DropdownMenuProps = HostOpenProps;
 export declare const DropdownMenu: FunctionComponent<DropdownMenuProps>;
-export type DropdownMenuCheckboxItemProps = HTMLAttributes<HTMLDivElement> &
+export type DropdownMenuCheckboxItemProps = Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> &
+  { onSelect?: (event: Event) => void } &
   { checked?: boolean; onCheckedChange?: (checked: boolean) => void };
 export declare const DropdownMenuCheckboxItem: HostComponent<DropdownMenuCheckboxItemProps>;
 export type DropdownMenuContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const DropdownMenuContent: HostComponent<DropdownMenuContentProps>;
-export type DropdownMenuItemProps = HTMLAttributes<HTMLDivElement> & { inset?: boolean; disabled?: boolean };
+export type DropdownMenuItemProps = Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> &
+  { onSelect?: (event: Event) => void } & { inset?: boolean; disabled?: boolean };
 export declare const DropdownMenuItem: HostComponent<DropdownMenuItemProps>;
 export type DropdownMenuSeparatorProps = HTMLAttributes<HTMLDivElement>;
 export declare const DropdownMenuSeparator: HostComponent<DropdownMenuSeparatorProps>;

@@ -24,6 +24,29 @@ const PROBE = [
   'export const probe = [headerName, widget, settingsService.get("x"), CountrySelect, SchemaFormRenderer];',
   'export const more = [PartyGroup, DocumentManager, listEntries, InvestigationWizard, runAiOperation];',
   'export const last = [GroupDetailPanel, getI18n().t("k")];',
+  "import * as host from '@kassis/host-sdk';",
+  "host.Party.listPage('-created_date', 20, { page: 2 }).then(page => page.data.map(row => row.id));",
+  '// @ts-expect-error page belongs in options, the first argument is sort',
+  'host.Party.listPage(2, 20);',
+  "host.Case.create({ title: 'Review' });",
+  '// @ts-expect-error a case needs a title',
+  'host.Case.create({});',
+  "host.useOwnerEmails('case', 1).data?.map(email => email.subject);",
+  "host.useEntityTypes({ includeDrafts: true });",
+  'host.useApprovalInbox().waiting.map(item => item.subject_id);',
+  "host.useEchoDiff({ investigationId: 1 });",
+  "host.GraphRiskBadge({ graphId: 'g', fallbackScore: 50 });",
+  "host.ShadowMark({ type: 'party', id: 'p' });",
+  "host.FlagManager({ isOpen: true, onClose() {}, resourceType: 'case', resourceId: 1 });",
+  "host.CaseChatWidget({ caseData: { id: 1 }, onUpdateCaseMessages(messages) { messages.map(m => m.content); } });",
+  'host.useToast().toasts.map(record => record.open);',
+  '// @ts-expect-error dismiss belongs to the toast handle',
+  'host.useToast().toasts[0].dismiss();',
+  "host.questionnaireApi.listDomains().then(rows => rows.map(row => row.domain));",
+  "const payload = { id: 'a' };",
+  'const single: typeof payload | undefined = host.extractEnvelopeData({ data: payload });',
+  'const nested: typeof payload | undefined = host.extractEnvelopeData({ data: { success: true, data: payload } });',
+  'const raw: typeof payload | undefined = host.extractEnvelopeData(payload);',
   '',
 ].join('\n');
 
@@ -50,7 +73,8 @@ describe('host runtime types', () => {
               module: 'NodeNext',
               moduleResolution: 'NodeNext',
               strict: true,
-              skipLibCheck: true,
+              skipLibCheck: false,
+              paths: { react: [path.join(repo, 'node_modules/@types/react/index.d.ts')] },
               noEmit: true,
             },
             files: ['src/ui/host-modules.d.ts', 'src/ui/probe.ts'],
@@ -59,9 +83,12 @@ describe('host runtime types', () => {
           2
         )}\n`
       );
-      const link = path.join(dir, 'node_modules', '@kassis');
-      fs.mkdirSync(link, { recursive: true });
-      fs.symlinkSync(path.join(repo, 'packages/addon-api'), path.join(link, 'addon-api'));
+      // Test the declarations that ship, with no filesystem link back into the checkout.
+      const api = path.join(repo, 'packages/addon-api');
+      const installed = path.join(dir, 'node_modules/@kassis/addon-api');
+      const pkg = JSON.parse(fs.readFileSync(path.join(api, 'package.json'), 'utf8'));
+      fs.cpSync(path.join(api, 'dist/host'), path.join(installed, 'dist/host'), { recursive: true });
+      fs.writeFileSync(path.join(installed, 'package.json'), JSON.stringify({ ...pkg, ...pkg.publishConfig }));
       const checked = spawnSync(
         process.execPath,
         [tsc, '-p', 'tsconfig.probe.json', '--pretty', 'false'],

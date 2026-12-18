@@ -4,98 +4,98 @@
  * runtimeModules.d.ts. Types are loose first; exact props follow per addon.
  */
 declare module '@kassis/host-sdk' {
-  export { useAuth, getAuthHeaders, getAuthToken } from './auth.js';
-  export type { AuthContextValue, UseAuth, GetAuthHeaders, GetAuthToken } from './auth.js';
-  export { createPageUrl, createCaseUrl, createInvestigationUrl } from './navigation.js';
-  export { NavigationControls, LAYOUT } from './navigation.js';
-  export type { CreatePageUrl, CreateCaseUrl, CreateInvestigationUrl } from './navigation.js';
-  export type { NavigationControlsProps, HostGraphLayout } from './navigation.js';
-  export { listManagementApi, settingsService, getI18n } from './platform.js';
-  export { registerHostGraphApi, registerHostRiskCalculation } from './platform.js';
-  export type { SettingsService, HostI18n, GetI18n, HostGraphId } from './platform.js';
-  export type { HostGraphRecord, HostGraphApi, RegisterHostGraphApi } from './platform.js';
-  export type { RegisterHostRiskCalculation } from './platform.js';
-  export { EmployeeMultiSelect, EmployeeSelect, OrgUnitSelect } from './pickers.js';
-  export { OrgUnitMultiSelect, JobTitleSelect, CountrySelect } from './pickers.js';
-  export { ConfirmDialogPanel, referenceDataClient, getCurrencies } from './pickers.js';
-  export { listOrgUnits, useOrgUnitSearch } from './pickers.js';
-  export type { ReferenceRecord, EmployeeMultiSelectProps, EmployeeSelectProps } from './pickers.js';
-  export type { OrgUnitSelectProps, OrgUnitMultiSelectProps } from './pickers.js';
-  export type { JobTitleSelectProps, CountrySelectProps } from './pickers.js';
-  export type { ConfirmDialogPanelProps, ReferenceDataClient } from './pickers.js';
-  export type { ReferenceQueryResult, UseOrgUnitSearch } from './pickers.js';
-  export { SchemaFormRenderer, SchemaDetailRenderer } from './schemaForms.js';
-  export { SchemaStepSummaryTarget, PartyFormRenderer } from './schemaForms.js';
-  export type { SchemaFormData, SchemaFormRendererProps } from './schemaForms.js';
-  export type { SchemaDetailRendererProps, SchemaStepSummaryTargetProps } from './schemaForms.js';
-  export type { PartyFormRendererProps } from './schemaForms.js';
-  export { GroupDetailPanel, PartyGroup, useGroupCreator } from './groups.js';
-  export type { PartyGroupId, GroupDetailPanelProps, PartyGroupApi } from './groups.js';
-  export type { GroupCreator } from './groups.js';
-  export { validateTemplateData, ComplianceScore } from './workflow.js';
-  export type { TemplateValidationResult, ComplianceScoreApi } from './workflow.js';
-  export { QuestionsRunner } from './questionnaires.js';
-  export type { QuestionsRunnerProps } from './questionnaires.js';
+  export { useAuth, getAuthHeaders, getAuthToken } from '@kassis/addon-api/host';
+  export type { AuthContextValue, UseAuth, GetAuthHeaders, GetAuthToken } from '@kassis/addon-api/host';
+  export { createPageUrl, createCaseUrl, createInvestigationUrl } from '@kassis/addon-api/host';
+  export { NavigationControls, LAYOUT } from '@kassis/addon-api/host';
+  export type { CreatePageUrl, CreateCaseUrl, CreateInvestigationUrl } from '@kassis/addon-api/host';
+  export type { NavigationControlsProps, HostGraphLayout } from '@kassis/addon-api/host';
+  export { listManagementApi, settingsService, getI18n } from '@kassis/addon-api/host';
+  export { registerHostGraphApi, registerHostRiskCalculation } from '@kassis/addon-api/host';
+  export type { SettingsService, HostI18n, GetI18n, HostGraphId } from '@kassis/addon-api/host';
+  export type { HostGraphRecord, HostGraphApi, RegisterHostGraphApi } from '@kassis/addon-api/host';
+  export type { RegisterHostRiskCalculation } from '@kassis/addon-api/host';
+  export { EmployeeMultiSelect, EmployeeSelect, OrgUnitSelect } from '@kassis/addon-api/host';
+  export { OrgUnitMultiSelect, JobTitleSelect, CountrySelect } from '@kassis/addon-api/host';
+  export { ConfirmDialogPanel, referenceDataClient, getCurrencies } from '@kassis/addon-api/host';
+  export { listOrgUnits, useOrgUnitSearch } from '@kassis/addon-api/host';
+  export type { ReferenceRecord, EmployeeMultiSelectProps, EmployeeSelectProps } from '@kassis/addon-api/host';
+  export type { OrgUnitSelectProps, OrgUnitMultiSelectProps } from '@kassis/addon-api/host';
+  export type { JobTitleSelectProps, CountrySelectProps } from '@kassis/addon-api/host';
+  export type { ConfirmDialogPanelProps, ReferenceDataClient } from '@kassis/addon-api/host';
+  export type { ReferenceQueryResult, UseOrgUnitSearch } from '@kassis/addon-api/host';
+  export { SchemaFormRenderer, SchemaDetailRenderer } from '@kassis/addon-api/host';
+  export { SchemaStepSummaryTarget, PartyFormRenderer } from '@kassis/addon-api/host';
+  export type { SchemaFormData, SchemaFormRendererProps } from '@kassis/addon-api/host';
+  export type { SchemaDetailRendererProps, SchemaStepSummaryTargetProps } from '@kassis/addon-api/host';
+  export type { PartyFormRendererProps } from '@kassis/addon-api/host';
+  export { GroupDetailPanel, PartyGroup, useGroupCreator } from '@kassis/addon-api/host';
+  export type { PartyGroupId, GroupDetailPanelProps, PartyGroupApi } from '@kassis/addon-api/host';
+  export type { GroupCreator } from '@kassis/addon-api/host';
+  export { validateTemplateData, ComplianceScore } from '@kassis/addon-api/host';
+  export type { TemplateValidationResult, ComplianceScoreApi } from '@kassis/addon-api/host';
+  export { QuestionsRunner } from '@kassis/addon-api/host';
+  export type { QuestionsRunnerProps } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/i18n' {
-  export { getI18n } from './platform.js';
-  export type { HostI18n, GetI18n } from './platform.js';
+  export { getI18n } from '@kassis/addon-api/host';
+  export type { HostI18n, GetI18n } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/entities' {
-  export { GroupDetailPanel, PartyGroup, useGroupCreator } from './groups.js';
-  export type { PartyGroupId, GroupDetailPanelProps, PartyGroupApi } from './groups.js';
-  export type { GroupCreator } from './groups.js';
+  export { GroupDetailPanel, PartyGroup, useGroupCreator } from '@kassis/addon-api/host';
+  export type { PartyGroupId, GroupDetailPanelProps, PartyGroupApi } from '@kassis/addon-api/host';
+  export type { GroupCreator } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/caseWorkspace' {
-  export { InvestigationWizard, investigationWizardAPI } from './investigations.js';
-  export { InvestigationFloatingWidget, getSafeNotesPanelLayout } from './investigations.js';
-  export { toTitleCase, useInvestigationNotifications } from './investigations.js';
-  export { UploadFile, runAiOperation, CaseAnnotations } from './investigations.js';
-  export { createCaseFromInvestigation, handleCaseCreationError } from './investigations.js';
-  export { resolveInheritedJurisdictionCode, sanitizeRiskScoreInput } from './investigations.js';
-  export type { InvestigationWizardData, InvestigationWizardProps } from './investigations.js';
-  export type { InvestigationWizardApi, InvestigationFloatingWidgetProps } from './investigations.js';
-  export type { PanelPosition, PanelSize, InvestigationNotifications } from './investigations.js';
-  export type { CaseAnnotationsApi } from './investigations.js';
+  export { InvestigationWizard, investigationWizardAPI } from '@kassis/addon-api/host';
+  export { InvestigationFloatingWidget, getSafeNotesPanelLayout } from '@kassis/addon-api/host';
+  export { toTitleCase, useInvestigationNotifications } from '@kassis/addon-api/host';
+  export { UploadFile, runAiOperation, CaseAnnotations } from '@kassis/addon-api/host';
+  export { createCaseFromInvestigation, handleCaseCreationError } from '@kassis/addon-api/host';
+  export { resolveInheritedJurisdictionCode, sanitizeRiskScoreInput } from '@kassis/addon-api/host';
+  export type { InvestigationWizardData, InvestigationWizardProps } from '@kassis/addon-api/host';
+  export type { InvestigationWizardApi, InvestigationFloatingWidgetProps } from '@kassis/addon-api/host';
+  export type { PanelPosition, PanelSize, InvestigationNotifications } from '@kassis/addon-api/host';
+  export type { CaseAnnotationsApi } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/studio' {
-  export { HostContextProvider, PageCardShell } from './studio.js';
-  export { buildPageCardShellState, buildPageCardShellActions } from './studio.js';
-  export { createPageWidget, registerWidgetComponents } from './studio.js';
-  export { usePageCardRegistration, usePageRuntime, usePageWidgetSelection } from './studio.js';
-  export { getListCollectionSource, getPartyCollectionSource } from './studio.js';
-  export { registerListCollectionSource, useHostListCollection } from './studio.js';
-  export { useHostPartyList, registerStudioPageWidget } from './studio.js';
-  export { useCrossWidgetFilter, useListCollectionFilter } from './studio.js';
-  export { usePartyCollectionFilter } from './studio.js';
-  export type { HostContext, HostContextNamespaceValues, HostContextProviderProps } from './studio.js';
-  export type { PageCardShellMetric, PageCardShellState, PageCardShellActions } from './studio.js';
-  export type { PageCardShellProps, BuildPageCardShellState } from './studio.js';
-  export type { BuildPageCardShellActions, PageWidgetDefinition } from './studio.js';
-  export type { CreatePageWidget, RegisterWidgetComponents, PageRefreshHandler } from './studio.js';
-  export type { PageMetricsProvider, UsePageCardRegistrationOptions } from './studio.js';
-  export type { UsePageCardRegistration, PageRuntimeContextValue } from './studio.js';
-  export type { UsePageRuntime, PageWidgetSelectionContextValue } from './studio.js';
-  export type { UsePageWidgetSelection, ListCollectionSource } from './studio.js';
-  export type { RegisterListCollectionSource, HostListCollection } from './studio.js';
-  export type { HostPartyList, HostStudioPageWidget, RegisterStudioPageWidget } from './studio.js';
-  export type { CrossWidgetFilter, CollectionFilter, ListCollectionFilter } from './studio.js';
-  export type { PartyCollectionFilter } from './studio.js';
-  export type { PartyCollectionSource } from './slots.js';
+  export { HostContextProvider, PageCardShell } from '@kassis/addon-api/host';
+  export { buildPageCardShellState, buildPageCardShellActions } from '@kassis/addon-api/host';
+  export { createPageWidget, registerWidgetComponents } from '@kassis/addon-api/host';
+  export { usePageCardRegistration, usePageRuntime, usePageWidgetSelection } from '@kassis/addon-api/host';
+  export { getListCollectionSource, getPartyCollectionSource } from '@kassis/addon-api/host';
+  export { registerListCollectionSource, useHostListCollection } from '@kassis/addon-api/host';
+  export { useHostPartyList, registerStudioPageWidget } from '@kassis/addon-api/host';
+  export { useCrossWidgetFilter, useListCollectionFilter } from '@kassis/addon-api/host';
+  export { usePartyCollectionFilter } from '@kassis/addon-api/host';
+  export type { HostContext, HostContextNamespaceValues, HostContextProviderProps } from '@kassis/addon-api/host';
+  export type { PageCardShellMetric, PageCardShellState, PageCardShellActions } from '@kassis/addon-api/host';
+  export type { PageCardShellProps, BuildPageCardShellState } from '@kassis/addon-api/host';
+  export type { BuildPageCardShellActions, PageWidgetDefinition } from '@kassis/addon-api/host';
+  export type { CreatePageWidget, RegisterWidgetComponents, PageRefreshHandler } from '@kassis/addon-api/host';
+  export type { PageMetricsProvider, UsePageCardRegistrationOptions } from '@kassis/addon-api/host';
+  export type { UsePageCardRegistration, PageRuntimeContextValue } from '@kassis/addon-api/host';
+  export type { UsePageRuntime, PageWidgetSelectionContextValue } from '@kassis/addon-api/host';
+  export type { UsePageWidgetSelection, ListCollectionSource } from '@kassis/addon-api/host';
+  export type { RegisterListCollectionSource, HostListCollection } from '@kassis/addon-api/host';
+  export type { HostPartyList, HostStudioPageWidget, RegisterStudioPageWidget } from '@kassis/addon-api/host';
+  export type { CrossWidgetFilter, CollectionFilter, ListCollectionFilter } from '@kassis/addon-api/host';
+  export type { PartyCollectionFilter } from '@kassis/addon-api/host';
+  export type { PartyCollectionSource } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/documents' {
-  export { DocumentManager, DocumentTagPicker, PreviewModal } from './documentWorkspace.js';
-  export { useDocumentSearch, analyzeDocument, askDocumentQuestion } from './documentWorkspace.js';
-  export { listEntries, createEntry, deleteEntry, chatQuery } from './documentWorkspace.js';
-  export { listKbDocuments, uploadKbDocument, deleteKbDocument } from './documentWorkspace.js';
-  export type { DocumentJsonValue, DocumentSearchRecord, PreviewDocument } from './documentWorkspace.js';
-  export type { DocumentOwnerContext, DocumentManagerProps } from './documentWorkspace.js';
-  export type { DocumentTagPickerProps, PreviewModalProps } from './documentWorkspace.js';
-  export type { DocumentSearchParams, UseDocumentSearchResult } from './documentWorkspace.js';
-  export type { UseDocumentSearch, DocumentId, KnowledgeBaseListResult } from './documentWorkspace.js';
+  export { DocumentManager, DocumentTagPicker, PreviewModal } from '@kassis/addon-api/host';
+  export { useDocumentSearch, analyzeDocument, askDocumentQuestion } from '@kassis/addon-api/host';
+  export { listEntries, createEntry, deleteEntry, chatQuery } from '@kassis/addon-api/host';
+  export { listKbDocuments, uploadKbDocument, deleteKbDocument } from '@kassis/addon-api/host';
+  export type { DocumentJsonValue, DocumentSearchRecord, PreviewDocument } from '@kassis/addon-api/host';
+  export type { DocumentOwnerContext, DocumentManagerProps } from '@kassis/addon-api/host';
+  export type { DocumentTagPickerProps, PreviewModalProps } from '@kassis/addon-api/host';
+  export type { DocumentSearchParams, UseDocumentSearchResult } from '@kassis/addon-api/host';
+  export type { UseDocumentSearch, DocumentId, KnowledgeBaseListResult } from '@kassis/addon-api/host';
 }

@@ -11,16 +11,41 @@ export declare const ApprovalStatusPanel: ApprovalStatusPanel;
 
 export interface ApprovalInboxItem {
   id: string;
-  action?: string;
-  status?: string;
-  subjectType?: string;
-  subjectId?: string;
+  action: string;
+  status: string;
+  subject_type: string;
+  subject_id: string;
+  current_step: number;
+  created_at: string;
+  due_at: string | null;
+  closed_at: string | null;
+  apply_status?: string | null;
+  apply_error?: string | null;
 }
 
 export interface ApprovalInbox {
-  items: readonly ApprovalInboxItem[];
+  waiting: readonly ApprovalInboxItem[];
+  requested: readonly ApprovalInboxItem[];
+  decided: readonly ApprovalInboxItem[];
   isLoading: boolean;
-  refetch?: () => Promise<unknown>;
+  isError: boolean;
+  canRetryEffects: boolean;
+  operatorEffects: readonly {
+    requestId: string;
+    subjectType: string;
+    subjectId: string;
+    action: string;
+    status: string;
+    applyStatus: string;
+    applyError: string | null;
+  }[];
+  decide: (requestId: string, decision: 'approve' | 'reject', comment?: string) => Promise<{
+    requestId: string;
+    status: string;
+    currentStep: number;
+    apply?: 'failed' | 'applied';
+  }>;
+  retryEffect: (requestId: string) => Promise<void>;
 }
 
 export type UseApprovalInbox = () => ApprovalInbox;

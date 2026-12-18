@@ -90,14 +90,14 @@ export interface SearchInputProps {
 
 export declare const SearchInput: HostComponent<SearchInputProps>;
 
-export type StatePillKind = 'ok' | 'warn' | 'gap' | 'neutral' | string;
+export type StatePillKind = 'default' | 'changed' | 'attention' | 'strictest';
 
 export interface SettingRowProps {
   name: string;
   description: string;
   htmlFor?: string;
   control: ReactNode;
-  consequence?: string;
+  consequence?: { key: string; values?: Record<string, string | number> };
   translate?: (key: string, values?: Record<string, string | number>) => string;
   pill?: { kind: StatePillKind; label: string };
 }

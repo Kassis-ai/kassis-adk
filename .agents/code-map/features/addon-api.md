@@ -30,7 +30,7 @@ touches: [packages, contract, docs]
 related: [addon-sdk, compat-packages, kit-release]
 owns:
   - packages/addon-api/**
-verified: 2026-12-16
+verified: 2026-12-18
 ---
 
 # Addon contract
@@ -61,6 +61,8 @@ verified: 2026-12-16
 
 ## Gotchas
 
+- Use the package self-reference `@kassis/addon-api/host` for named exports inside ambient modules. TypeScript rejects relative module exports there and `skipLibCheck` can mask lost types.
+
 - Do not edit the trust seed or the verification public key. There is no host copy to keep in sync.
 - `packages/adk-core/profiles` is a link to `packages/addon-api/profiles/`. Edit the addon-api files.
 - `tools/adk/mandatoryContract.mjs` re-exports this package. Change the package, not the wrapper.
@@ -70,6 +72,8 @@ verified: 2026-12-16
 - Inside this checkout the package entry is `src/`. Published `publishConfig` points at `dist/`.
 
 ## Tests
+
+- `__tests__/unit/backend/core/hostRuntimeTypes.test.ts` checks valid calls and expected type errors in a generated addon.
 
 - `__tests__/unit/backend/core/adkSigningGoldenVectors.test.ts`: signatures and content hash
 - `__tests__/unit/backend/core/canonicalJson.test.ts`: canonical JSON

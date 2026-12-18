@@ -14,14 +14,16 @@ export interface CardSelectOption {
   value: string;
   label: string;
   description?: string;
+  icon?: string;
+  color?: string;
+  examples?: string[];
 }
 
 export interface CardSelectProps {
-  name?: string;
+  disabled?: boolean;
   value?: string;
-  options: readonly CardSelectOption[];
+  options?: readonly CardSelectOption[];
   onChange: (value: string) => void;
-  className?: string;
 }
 
 export declare const CardSelect: (input: CardSelectProps) => ReactNode;
@@ -57,9 +59,8 @@ export interface PinButtonProps {
 export declare function PinButton(input: PinButtonProps): ReactNode | null;
 
 export interface ShadowMarkProps {
-  className?: string;
-  children?: ReactNode;
-  title?: string;
+  type: string;
+  id: string;
 }
 
 export declare function ShadowMark(input: ShadowMarkProps): ReactNode | null;

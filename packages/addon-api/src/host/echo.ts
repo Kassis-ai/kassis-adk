@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 export type BuildEchoTrackingResourceId = (contextId: string | number, subjectId: string | number) => string;
 
@@ -42,18 +42,18 @@ export interface EchoDiffPreview {
 }
 
 export interface EchoDiffTemplate {
-  title?: string;
-  empty?: string;
+  layout?: { widgets?: unknown[] };
+  [key: string]: unknown;
 }
 
 export interface EchoDiffRendererProps {
   loading: boolean;
   diffData: EchoDiffPreview | null;
-  template?: EchoDiffTemplate;
+  template?: EchoDiffTemplate | null;
 }
 
 export interface EchoDiffRenderer {
-  render: (props: EchoDiffRendererProps) => ReactNode;
+  render: (props: EchoDiffRendererProps) => ReactElement;
   statusDescription: (status: EchoDiffComparisonStatus) => string | null;
 }
 
@@ -64,6 +64,7 @@ export declare const registerEchoDiffRenderer: RegisterEchoDiffRenderer;
 export interface OpenEchoChangesSinceStartParams {
   resourceType: string;
   resourceId: string | number;
+  context?: Record<string, unknown>;
 }
 
 export interface UseEchoDiffResult {
@@ -78,7 +79,7 @@ export interface UseEchoDiffResult {
 }
 
 export interface UseEchoDiffOptions {
-  resourceType?: string;
+  investigationId?: string | number;
 }
 
 export type UseEchoDiff = (input?: UseEchoDiffOptions) => UseEchoDiffResult;
