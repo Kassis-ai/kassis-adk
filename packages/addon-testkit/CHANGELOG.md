@@ -1,5 +1,26 @@
 # @kassis/addon-testkit
 
+## 0.5.0
+
+### Minor Changes
+
+- 346de9a: Addon isolation contract for tier 1 addons, additive in host API 1.
+  
+  - Manifest v2: `database.readAccess` is read only. The host refuses a write (KADK-319) or DDL (KADK-320) on those tables. A new optional `database.writeAccess[]` (`{ table, justification, removalDeadline? }`) declares a justified row-write grant on a core table; DDL stays refused. A new optional `hostServices` lists the host container keys an addon resolves; the host refuses any other key (KADK-224). Both are tier 1 only (KADK-321, KADK-225), and a table may sit at one access level only (KADK-322).
+  - `@kassis/addon-sdk` exports `manifestTableAccess`, `manifestHostServices` and `AddonIsolationMode` so the host enforces the same meaning the validator checks.
+  - `@kassis/addon-api`: the manifest surface diff shows `write:<table>` grants under `dataAccess` and a new `hostServices` list.
+  - `@kassis/addon-testkit`: `kassis-host-conformance` adds the `isolation.*` cases. They call `POST /api/v1/adk/conformance/isolation` and fail a host that lets an addon write a readAccess table, run DDL on a table it does not own, or resolve an undeclared host service, and a host that is not in `enforce` mode. A host without that endpoint fails these cases.
+- 6d688a5: Add optional `describe` and `ApprovalSummary` on `ApprovableDefinition`, and pass the approver as `ctx.principal` on the applier context. Remove `ctx.core.approvals.isEnforced`. Registration and the applier context do not include `holdIfCutOver`, `gateLegacyApproval`, `approvals.cutover`, or `fromEngine`.
+
+### Patch Changes
+
+- 539046f: The conformance import check reads imports from the TypeScript syntax tree instead of a token scan. Text in strings, templates, comments and JSX is no longer reported as an undeclared package (KADK-205), for example `${base}/lists/${id}/import-csv`. Real imports the token scan could lose track of, such as `await import('...')` and an import further down a file, are now reported.
+- 41ed084: Build the lab addon's server, MCP and UI entries before signing the archive. Check the caller's ingest permission before accepting SWIFT messages.
+- Updated dependencies [346de9a]
+- Updated dependencies [6d688a5]
+- Updated dependencies [03bcf88]
+  - @kassis/addon-sdk@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
