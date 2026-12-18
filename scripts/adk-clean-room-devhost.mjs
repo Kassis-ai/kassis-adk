@@ -1,26 +1,18 @@
 /**
  * Dev host image for the clean-room journey and the nightly conformance job.
  *
- * The image is the same default as `kassis-addon dev`. Nothing is on GHCR until
- * that image exists and the package is public (P22/P29). Both callers print
- * `blocked` and continue when the manifest is missing. They do not pull.
- *
- *   node scripts/adk-clean-room-devhost.mjs --conformance
+ * Probe GHCR without credentials. Required live checks fail on a missing or
+ * private image. Local package-only checks may skip an unavailable image.
  */
 import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { DEFAULT_DEVHOST_IMAGE } from '../packages/addon-cli/src/kit/engine/devHostImage.mjs';
-
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Same default as `kassis-addon dev`. Override with KASSIS_DEVHOST_IMAGE. */
 export const PINNED_DEVHOST_IMAGE = DEFAULT_DEVHOST_IMAGE;
 
 const MANIFEST_ACCEPT = [
   'application/vnd.oci.image.index.v1+json',
+  'application/vnd.oci.image.manifest.v1+json',
   'application/vnd.docker.distribution.manifest.list.v2+json',
   'application/vnd.docker.distribution.manifest.v2+json',
 ].join(', ');
@@ -36,15 +28,18 @@ export function devhostImage() {
  * @returns {string}
  */
 export function blockedDevhostNotice(image) {
-  return `blocked: ${image} is not published. Skipping the dev host until that image exists (P22/P29).\n`;
+  return `blocked: ${image} is unavailable to anonymous clients. Skipping the dev host.\n`;
 }
 
 /**
  * @returns {Promise<{ image: string, published: boolean }>}
  */
-export async function whenDevhostPublished() {
+export async function whenDevhostPublished(required = process.env.KASSIS_REQUIRE_DEVHOST === 'true') {
   const image = devhostImage();
   const status = await manifestStatus(image);
+  if (status !== 200 && (required || ![401, 403, 404].includes(status))) {
+    throw new Error(`Anonymous devhost check failed for ${image} (GHCR HTTP ${status})`);
+  }
   return { image, published: status === 200 };
 }
 
@@ -94,77 +89,4 @@ async function manifestStatus(image) {
     },
   });
   return manifest.status;
-}
-
-/**
- * @param {string} image
- */
-async function runConformance(image) {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'kassis-devhost-'));
-  const addonId = 'clean-room';
-  fs.writeFileSync(
-    path.join(work, 'manifest.json'),
-    `${JSON.stringify({ id: addonId, publisher: 'acme', tier: 2 }, null, 2)}\n`
-  );
-  const cli = path.join(repoRoot, 'packages/addon-cli/bin/kassis-addon.mjs');
-  try {
-    const started = spawnSync(
-      process.execPath,
-      ['--experimental-strip-types', cli, 'dev', `--image=${image}`, '--json'],
-      { cwd: work, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 }
-    );
-    if (started.status !== 0) {
-      throw new Error(`kassis-addon dev failed (${started.status ?? 'signal'})\n${started.stdout ?? ''}\n${started.stderr ?? ''}`.trim());
-    }
-    const line = (started.stdout ?? '').trim().split(/\r?\n/).find((entry) => entry.startsWith('{'));
-    const parsed = line ? JSON.parse(line) : null;
-    const url = parsed && parsed.data && typeof parsed.data.url === 'string' ? parsed.data.url : '';
-    if (!parsed || parsed.ok !== true || !url) {
-      throw new Error(`kassis-addon dev did not publish a URL\n${started.stdout ?? ''}`);
-    }
-    const token = process.env.KASSIS_LAB_TOKEN ?? '';
-    if (!token) {
-      throw new Error(
-        `${image} is published. Set KASSIS_LAB_TOKEN to an admin bearer so nightly conformance can call the catalog.`
-      );
-    }
-    const conformance = path.join(repoRoot, 'packages/addon-testkit/src/conformance/cli.mjs');
-    const ran = spawnSync(process.execPath, [conformance, `--base-url=${url}`], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-      windowsHide: true,
-      maxBuffer: 16 * 1024 * 1024,
-      env: { ...process.env, KASSIS_LAB_URL: url, KASSIS_LAB_TOKEN: token },
-    });
-    process.stdout.write(ran.stdout ?? '');
-    process.stderr.write(ran.stderr ?? '');
-    if (ran.status !== 0) {
-      throw new Error(`host conformance failed (${ran.status ?? 'signal'})`);
-    }
-  } finally {
-    stopDevhostContainers(addonId);
-    fs.rmSync(work, { recursive: true, force: true });
-  }
-}
-
-async function main() {
-  if (!process.argv.includes('--conformance')) {
-    process.stderr.write('Usage: node scripts/adk-clean-room-devhost.mjs --conformance\n');
-    process.exitCode = 1;
-    return;
-  }
-  const found = await whenDevhostPublished();
-  if (!found.published) {
-    process.stdout.write(blockedDevhostNotice(found.image));
-    return;
-  }
-  await runConformance(found.image);
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error) => {
-    const message = error instanceof Error ? error.message : 'devhost conformance failed';
-    process.stderr.write(`${message}\n`);
-    process.exitCode = 1;
-  });
 }

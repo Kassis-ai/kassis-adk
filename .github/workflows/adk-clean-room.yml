@@ -1,14 +1,14 @@
 # ADK clean room. Packs the four public packages and the fixed-group packages
 # they depend on, then runs the installed CLI
 # outside this checkout. It signs with a generated key and does not deploy.
-# The dev step and the nightly conformance job use
+# Only the client preview uses
 # ghcr.io/kassis-ai/kassis-devhost:latest, the same default as kassis-addon dev.
-# Both print `blocked` and succeed when that image is not published yet
-# (P22/P29). They do not pull it then.
+# Live runs require public access. PR package checks can run before publication.
 
 name: ADK clean room
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -41,6 +41,8 @@ concurrency:
 
 jobs:
   adk-clean-room:
+    env:
+      KASSIS_REQUIRE_DEVHOST: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
     name: ADK clean room
     if: github.event_name != 'schedule' || github.event.schedule == '0 5 * * 1'
     runs-on: ${{ vars.CI_SELF_HOSTED == 'true' && !startsWith(github.head_ref, 'dependabot/') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","kassis-ci"]') || 'ubuntu-latest' }}
@@ -70,7 +72,10 @@ jobs:
       - name: Setup Kassis Node
         uses: ./.github/actions/setup-kassis-node
 
-      - name: Conformance CLI against the devhost image
+      - name: Conformance against the private Kassis lab
         env:
+          KASSIS_LAB_URL: ${{ vars.KASSIS_LAB_URL }}
           KASSIS_LAB_TOKEN: ${{ secrets.KASSIS_LAB_TOKEN }}
-        run: node scripts/adk-clean-room-devhost.mjs --conformance
+        run: |
+          [[ "$KASSIS_LAB_URL" == https://* ]] || { echo "::error::Configure the private HTTPS KASSIS_LAB_URL"; exit 1; }
+          node packages/addon-testkit/src/conformance/cli.mjs

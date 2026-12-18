@@ -8,6 +8,7 @@ aliases: [clean room, adk-clean-room, reference build, devhost, live lab]
 touches: [tests, release, docs]
 related: [kit-release, reference-addon, addon-testkit]
 owns:
+  - scripts/adk-published-journey.mjs
   - scripts/adk-clean-room.mjs
   - scripts/adk-clean-room-contract.mjs
   - scripts/adk-clean-room-journey.mjs
@@ -16,7 +17,7 @@ owns:
   - scripts/adk-reference-build.mjs
   - .github/workflows/adk-clean-room.yml
   - .github/workflows/adk-reference-build.yml
-verified: 2026-12-08
+verified: 2026-12-17
 ---
 
 # Clean room
@@ -28,11 +29,11 @@ verified: 2026-12-08
 - `scripts/adk-clean-room.mjs`: entry
 - `scripts/adk-clean-room-scaffold.mjs`: init and every scaffold kind
 - `scripts/adk-clean-room-journey.mjs`: build, test, check, conformance, package
-- `scripts/adk-clean-room-devhost.mjs`: optional dev host health check
+- `scripts/adk-clean-room-devhost.mjs`: anonymous registry probe
+- `scripts/adk-published-journey.mjs`: exercise the published next CLI after release
 - `scripts/adk-clean-room-contract.mjs`: shared pack list
 - `scripts/adk-reference-build.mjs`: certifies `acme-swift-approval` from the tarballs
 - `.github/workflows/adk-clean-room.yml`: push, pull request, and weekly run
-- `docs/developer/technical/adk/maintainers.md`: when the dev host image is missing
 
 ## Where it lives
 
@@ -42,7 +43,7 @@ verified: 2026-12-08
 ## Gotchas
 
 - The script does not deploy and does not approve a request.
-- Until `ghcr.io/kassis-ai/kassis-devhost:latest` exists, the dev host step prints `blocked` and exits 0.
+- Live checks require anonymous access. Only package checks may skip an unavailable image. Nightly conformance targets the private lab.
 - `--airgap` only runs when the bundle directory is already populated. The bundle is written by `tools/adk/airgap-bundle.mjs`.
 - Publish-config packing is `scripts/check-package-publishing.mjs`, owned by `kit-quality`, not this card.
 
