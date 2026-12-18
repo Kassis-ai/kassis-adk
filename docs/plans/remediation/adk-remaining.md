@@ -1,40 +1,60 @@
-# ADK remainder in kassis-adk
+# ADK remaining work in Kassis-adk
 
-**Status:** Open on 2026-12-09. Kassis finished the host-sdk export cut on this date. These rows still belong in this repository.
-
-Kassis `packages/host-sdk` now depends on `@kassis/addon-api` at exact `0.3.0` and exports 201 names. The Kassis tracker is `docs/plans/remediation/adk-remaining.md` in the Kassis repo.
-
-<!-- feature-tracker:start reviewed=2026-12-09 evidence=host-sdk-satisfies-gaps-and-kit-main -->
+<!-- feature-tracker:start reviewed=2026-12-18 evidence=host-types-and-preview-2026-12-18 -->
 
 | **Feature Name** | **Description** | **Status** | **Work Involved / Complexity** | **Dependencies** |
 | ---------------- | --------------- | ---------- | ------------------------------ | ---------------- |
-| P06 Host interface review | Joe reviews `packages/addon-api/etc/addon-api.api.md` and the 32 host symbols that are not assignable to the published interfaces. | 🟡 In Progress | About 1 hour for the report, plus a decision on the mismatch list below. A kit change needs a release. Kassis did not rewrite host method signatures. | [addon-api report](../../../packages/addon-api/etc/addon-api.api.md) |
-| P17 Client journey in kit CI | Every kit merge scaffolds a tier 2 addon from `next` and installs it in the devhost image. | 🟡 In Progress | Clean-room code is on kit main and stops when `ghcr.io/kassis-ai/kassis-devhost:latest` cannot be pulled. Still needs the public image, `KASSIS_LAB_TOKEN`, and host `KASSIS_LAB_PUBLISHER_PUBLIC_KEY` plus `KASSIS_LAB_PUBLISHER_ID`. | Kassis P22 |
-| P10 Kit nightly conformance | Kit nightly runs host conformance and the reference addon against the devhost image. | 🟡 In Progress | The harness is in `@kassis/addon-testkit`. The nightly job waits on the public image and on Actions minutes. | P17, P22 in Kassis, P29 |
-| P01 Deprecate old kit versions | `npm deprecate` the old `@kassis/adk-protocol` and `@kassis/mcp-contract` versions. | 🟡 In Progress | `adk-protocol` `0.1.1` and `0.2.0`, and `mcp-contract` `0.1.1`, have no deprecate message. Skip `mcp-contract@0.2.0`; the registry has no such version. | None |
-| P27 Kit licence counsel review | Counsel confirms the customer-use wording already shipped in the kit packages. | 🟡 In Progress | `LICENSE` inside `addon-api@0.3.0` says a Kassis licensee may build and deploy addons. Counsel review is not recorded. A wording change is a new kit release. | None |
-| P29 Kit Actions minutes | kassis-adk CI runs for a full month without a minutes block. | 🟡 In Progress | No self-hosted runner is registered and `CI_SELF_HOSTED` is unset. Either register the laptop runner or set an Actions budget. | None |
+| P06 Host interface review | Joe reviews the API report and reconciles the December 9 mismatch list. | 🟡 In Progress | All 32 reproduced on both npm builds. Eight pass with proposed React 19 declarations. Review the report and resolve the other 24. | [API report](../../../packages/addon-api/etc/addon-api.api.md) · [kassis](https://github.com/Kassis-ai/kassis/blob/main/docs/plans/remediation/adk-remaining.md) P07 checks |
+| P17 Local package checks | Build and exercise the CLI from checkout tarballs and the air-gap bundle. | 🟢 Completed | Both paths passed on December 18 with the public preview available. | [Clean room](../../../scripts/adk-clean-room.mjs) · [Run](https://github.com/Kassis-ai/kassis-adk/actions/runs/50189323625) |
+| P17 Published client journey | Exercise the published `next` CLI and a tier 2 addon on a running host after each kit merge. | 🟢 Completed | The [published CLI run](https://github.com/Kassis-ai/kassis-adk/actions/runs/50189323274/job/154790826261) verified `0.4.0-next-9eb4dfab33d7` against the public image on December 18. Kassis P18 can start. | [kassis](https://github.com/Kassis-ai/kassis/blob/main/docs/plans/remediation/adk-remaining.md) P22 · [Journey](../../../scripts/adk-clean-room-journey.mjs) · [Release](../../../.github/workflows/release.yml) |
+| P10 Nightly host conformance | Exercise the full private Kassis lab. | 🟡 In Progress | Configure the HTTPS lab URL and token. Record live conformance with the installed reference addon. | [Nightly workflow](../../../.github/workflows/adk-clean-room.yml) · [Kassis P10](https://github.com/Kassis-ai/kassis/blob/main/docs/plans/remediation/adk-remaining.md) |
+| P01 Old kit versions | Deprecate the three published legacy versions at npm. | 🟡 In Progress | Apply and verify three deprecation messages. All three were still active on December 18. | [Maintainer guide](../../developer/technical/adk/maintainers.md) · npm publisher access |
+| P27 Kit licence review | Obtain counsel review of the customer-use wording shipped in `addon-api@0.3.0`. | 🟡 In Progress | Record the decision. Release updated packages if the wording changes. | Counsel · Published package `LICENSE` |
+| P29 Kit Actions capacity | Verify one month of kit CI without a minutes block. | 🟡 In Progress | A [November 19 kit run](https://github.com/Kassis-ai/kassis-adk/actions/runs/44491635455) was blocked by billing. December 18 hosted runs executed. Verify a full month without a block. | [Workflow](../../../.github/workflows/adk-clean-room.yml) · Separate from [kassis](https://github.com/Kassis-ai/kassis/blob/main/docs/plans/remediation/adk-remaining.md) P29 |
 
 <!-- feature-tracker:end -->
 
 ## Before and after (ROI)
 
-Before values counted on 2026-12-09 from kit main and the published `0.3.0` packages.
-
-<!-- roi-table:start reviewed=2026-12-09 -->
+<!-- roi-table:start reviewed=2026-12-18 -->
 
 | **Area** | **Before** | **After** | **Change** | **Basis** | **Phases** |
-| -------- | ---------- | --------- | ---------- | --------- | ---------- |
-| Lines of code removed | 0 | 0 | No change (these rows do not delete kit code until a review changes an interface) | Counted | None |
-| Lines of code added | 0 | 0 | No change (no kit source edit in this handoff) | Counted | None |
-| Host symbols not assignable to addon-api 0.3.0 | 32 | 0 | 32 symbols | Counted / Target | P06 |
-| Old kit versions with a deprecate message | 0 for `adk-protocol` `0.1.1` and `0.2.0`, and for `mcp-contract` `0.1.1` | Those versions deprecated | Deprecate messages added | Counted / Target | P01 |
-| Devhost anonymous pull | 401 on `ghcr.io/kassis-ai/kassis-devhost:latest` | 1 public pull of `latest` | 401 to a public pull | Measured / Target | P17 |
-| Cost | 0 | 6 open rows: about 1 hour of review, plus deprecate, counsel, the image wait, and a month of CI | 6 rows | Counted / Estimated | All |
+| -------- | ---------- | --------- | --------- | --------- | ---------- |
+| Lines of code removed | 0 | 10 lines in CLI and API source | 2 source files | Counted | P06, P17 |
+| Lines of code added | 0 | 12 lines in CLI and API source | 2 source files | Counted | P06, P17 |
+| Host symbols failing the interface check | 32 on December 9 | 32 on both npm builds, 24 with local declarations | 8 resolved locally, 24 pending | Measured | P06 |
+| Old kit versions with a deprecate message | 0 of 3 | 0 of 3 on December 18 | 3 still needed | Counted | P01 |
+| Devhost anonymous pull | 401 on December 8 | 2 anonymous tag pulls per build and 1 CLI auto-pull | 5 successful checks | Measured | P17, P10 |
+| Cost | 6 open kit phases | 5 open kit phases including 2 shared with Kassis | About 1 hour for API review plus 1 month of CI observation | Counted / Estimated | All |
 
 <!-- roi-table:end -->
 
-## P06 mismatches
+## Handoff on 2026-12-18
+
+[kassis](https://github.com/Kassis-ai/kassis/blob/main/docs/plans/remediation/adk-remaining.md) owns the public image (P22), host-side lab (P10), manual acceptance (P18) and former host token (P19). The two repositories track P10 and P29 separately for execution and count each once across the plans.
+
+**P06.** Kassis pins `0.4.0-next-bcf19170832d`. npm `latest` for addon-api is `0.3.0` and `next` is `0.4.0-next-9eb4dfab33d7`. Using Kassis’s frontend TypeScript configuration and `satisfies typeof Host.<name>`, all 32 values listed below failed against both published builds. The following assignments are proposed for review. Joe reviews the [API report](../../../packages/addon-api/etc/addon-api.api.md) before release. Recheck the accepted signatures in Kassis after the kit is published.
+
+| First owner | Symbols | Finding |
+| --- | --- | --- |
+| Kit, proposed fix | `AlertDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Select`, `Tooltip`, `TooltipProvider` | React 19 function component declarations pass all eight checks locally with the same props. |
+| Kit | `DropdownMenuCheckboxItem`, `DropdownMenuItem` | Reconcile native selection events with the declared React handlers. |
+| Kit | `FlagManager`, `CaseChatWidget`, `CaseInfoFieldRow`, `GraphRiskBadge`, `ShadowMark`, `SettingRow` | Review required props, names and allowed values. |
+| Kit | `useEntityTypes`, `useEntityTemplates`, `useOwnerEmails`, `useEchoDiff`, `useApprovalInbox`, `useToast`, `registerEchoDiffRenderer` | Review hook options, errors, result shapes and renderer input. |
+| Kassis after kit review | `Party`, `Entity`, `EntityRegistry`, `questionnaireApi`, `CardSelect` | Assess adapters for pagination, record identity, domain values and readonly options. |
+| Kassis after kit review | `addonWidgetRegistry`, `Case`, `extractDataObject`, `extractEnvelopeData` | Verify returned records and JSON boundaries before adapting the host. |
+
+**P17.** [Online setup](../../../scripts/adk-clean-room.mjs) uses `packPublicPackages` and `installLocalTarballs`. The [published journey](../../../scripts/adk-published-journey.mjs) checks the npm `next` CLI against the release commit. On December 18, anonymous pulls of `latest` and `sha-ac933c521e47` from `ghcr.io/kassis-ai/kassis-devhost` matched `sha256:6a80fce3a659a9dfe561e0c1c3e80d9b6e82c17da09ae540840e54d5ffecc317`. Published CLI `0.4.0-next-58a6714c426e` fetched the missing default image. The [published CLI run](https://github.com/Kassis-ai/kassis-adk/actions/runs/50189323274/job/154790826261) used `0.4.0-next-9eb4dfab33d7` and verified addon health, UI modules and MCP ping against that digest. The subsequent Kassis main build moved `latest` to `sha256:92000e0adc14dbea47dd342e2ec1c0cc4dce73d54a0da8287a21120aa3103db0` (also `sha-7d0ec55fe450`). Both tags passed anonymous pulls and the same npm CLI passed against this build.
+
+**P10.** The [December 17 nightly](https://github.com/Kassis-ai/kassis-adk/actions/runs/50046165566) skipped its live checks. The public preview has no production catalog, permissions or persistent database. Configure `KASSIS_LAB_URL` and `KASSIS_LAB_TOKEN` for the private test stack with `acme-swift-approval` installed. Never send lab credentials to the public preview.
+
+**P01.** The December 18 registry check found no deprecation messages and the local npm account check returned 401. Deprecate `@kassis/adk-protocol@0.1.1`, `@kassis/adk-protocol@0.2.0` and `@kassis/mcp-contract@0.1.1`. Skip `@kassis/mcp-contract@0.2.0`, which was never published. Verify the registry messages independently of the former Kassis token revocation.
+
+## Historical evidence from December 9, 2026
+
+Kassis reduced its host SDK allowlist from 217 to 201 names. The following comparison applies to the original `0.3.0` checks only.
+
+### P06 mismatches
 
 Checked on 2026-12-09 by `satisfies` in Kassis `packages/host-sdk/src/contractChecks.ts` and `contractUiChecks.ts` against `@kassis/addon-api@0.3.0`. These host values are not assignable. The other public host symbols are.
 
@@ -48,17 +68,3 @@ Representative gaps:
 - `FlagManager`, `CaseChatWidget`, `CaseInfoFieldRow`, `CardSelect`, `ShadowMark`, and `SettingRow` props are narrower or named differently on the host.
 - `useOwnerEmails`, `useEchoDiff`, `useApprovalInbox`, and `useToast` return shapes the interface does not describe.
 - `AlertDialog`, `Dialog`, `DropdownMenu`, `HoverCard`, `Popover`, `Select`, `Tooltip`, and `TooltipProvider` are React 19 components. Their return type includes `Promise<ReactNode>`, which the published `HostComponent` type does not accept.
-
-## What each row still takes
-
-**P06.** Read `packages/addon-api/etc/addon-api.api.md`. Decide whether each mismatch above is a kit correction or a later host change. Do not treat the Kassis host signatures as already wrong.
-
-**P17.** On kit main, the clean room installs the CLI from `next`, scaffolds a tier 2 addon, and stops when the devhost image cannot be pulled. It starts moving again after Kassis publishes a public `ghcr.io/kassis-ai/kassis-devhost:latest`.
-
-**P10.** Kit nightly against that image. It also needs `KASSIS_LAB_TOKEN` and the lab publisher env on the host.
-
-**P01.** `npm deprecate` for `@kassis/adk-protocol@0.1.1`, `@kassis/adk-protocol@0.2.0`, and `@kassis/mcp-contract@0.1.1`.
-
-**P27.** Counsel reads the `LICENSE` shipped in `@kassis/addon-api@0.3.0`.
-
-**P29.** Register the laptop runner and set `CI_SELF_HOSTED=true`, or set an Actions budget. Done when this repo's CI runs a full month without a minutes block.
