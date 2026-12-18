@@ -16,6 +16,7 @@ const REQUIRED = [
 ];
 
 const TONES = new Set(['neutral', 'warn', 'danger']);
+const LEGACY_FIELDS = ['fromEngine', 'holdIfCutOver'];
 
 /**
  * @param {unknown} value
@@ -108,7 +109,29 @@ export function approvableRegistrationIssues(definition) {
   if ('describe' in row && row.describe != null && typeof row.describe !== 'function') {
     issues.push('describe must be a function when set');
   }
+  for (const key of LEGACY_FIELDS) {
+    if (key in row && row[key] != null) issues.push(`${key} is not part of the registration`);
+  }
   return issues;
+}
+
+/**
+ * @param {unknown} principal
+ * @returns {string[]}
+ */
+export function approvalPrincipalIssues(principal) {
+  if (!principal || typeof principal !== 'object') return ['applier context principal is required'];
+  const row = /** @type {{ kind?: unknown, userId?: unknown }} */ (principal);
+  if (row.kind !== 'user' && row.kind !== 'service') {
+    return ['applier context principal.kind is required'];
+  }
+  if (row.kind === 'user' && typeof row.userId !== 'number') {
+    return ['applier context principal.userId is required'];
+  }
+  if (row.kind === 'service' && row.userId != null && typeof row.userId !== 'number') {
+    return ['applier context principal.userId is required'];
+  }
+  return [];
 }
 
 /**
@@ -132,8 +155,9 @@ export async function exerciseApprovableRegistration(definition, ctx) {
   if (issues.length > 0) return { ok: false, issues, summary, principal: null };
   await row.onApproved(ctx);
   const principal = ctx && typeof ctx === 'object' ? /** @type {{ principal?: unknown }} */ (ctx).principal : null;
-  if (!principal || typeof principal !== 'object') {
-    return { ok: false, issues: ['applier context principal is required'], summary, principal };
+  const principalProblems = approvalPrincipalIssues(principal);
+  if (principalProblems.length > 0) {
+    return { ok: false, issues: principalProblems, summary, principal };
   }
   return { ok: true, issues: [], summary, principal };
 }

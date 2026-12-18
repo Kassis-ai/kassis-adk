@@ -35,7 +35,7 @@ verified: 2026-12-18
 ## Gotchas
 
 - A test file is not counted by the 300-line ratchet. Production files under `packages/`, `tools/`, `scripts/`, and `templates/` are.
-- Fixture code under `__tests__/fixtures/` belongs to `reference-addon`. Do not add kit unit tests there.
+- Fixture code under `__tests__/fixtures/` belongs to `reference-addon`. Do not add kit unit tests there. `acmeSwiftApprovalHooks.test.ts` calls the fixture hooks from this suite.
 - `npm run gate` runs this suite after the build. The push hook does not.
 - `core/hostRuntimeTypes.test.ts` copies the built host declarations and published export map into a temporary addon. Build `@kassis/addon-api` first.
 

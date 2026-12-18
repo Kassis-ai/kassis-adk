@@ -107,6 +107,15 @@ describe('approvable registration contract', () => {
     expect(issues).toContain('describe must be a function when set');
   });
 
+  it('rejects an empty principal and a registration that still carries a legacy field', async () => {
+    const empty = await exerciseApprovableRegistration(definition(), { ...applierContext(), principal: {} });
+    expect(empty.ok).toBe(false);
+    expect(empty.issues).toContain('applier context principal.kind is required');
+    const legacy = approvableRegistrationIssues(definition({ fromEngine: true, holdIfCutOver: true }));
+    expect(legacy).toContain('fromEngine is not part of the registration');
+    expect(legacy).toContain('holdIfCutOver is not part of the registration');
+  });
+
   it('keeps cutover and legacy apply names out of the approvals contract', () => {
     const hits = [];
     for (const relative of CONTRACT_FILES) {
