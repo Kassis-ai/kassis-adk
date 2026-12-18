@@ -9,13 +9,36 @@ export type CaseJsonValue =
   | { [key: string]: CaseJsonValue };
 
 export interface CaseInvestigationLinkRef {
-  id?: string | number;
+  investigation_id?: number;
 }
 
 export interface CaseWorkflowStepHistoryEntry {
-  id?: string | number;
+  step_id?: string | number;
+  step_name?: string;
   status?: string;
-  at?: string;
+  assigned_to?: string;
+  started_at?: string;
+  due_date?: string | null;
+  completed_at?: string | null;
+  completed_by?: string | null;
+  outcome?: string | null;
+  notes?: string | null;
+  metadata?: { [key: string]: CaseJsonValue };
+}
+
+export interface CaseDiscussionMessage {
+  id: string;
+  content: string;
+  author_email: string;
+  author_name: string;
+  timestamp: string;
+  attachment?: { name: string; url: string; size?: number };
+  author_user_id?: string | number | null;
+  visibility?: 'public' | 'internal';
+  flagged?: boolean;
+  resolved?: boolean;
+  parentId?: string | null;
+  mentions?: { id: string | number; email: string; full_name?: string }[];
 }
 
 export interface CaseActionRecord {
@@ -41,16 +64,39 @@ export interface CaseActionRecord {
   lifecycleStatusLabels?: Record<string, string>;
   audit_log?: CaseJsonValue[];
   notes?: CaseJsonValue[];
-  discussion_messages?: CaseJsonValue[] | null;
+  discussion_messages?: CaseDiscussionMessage[] | null;
   custom_data?: { [key: string]: CaseJsonValue };
   investigation_links?: CaseInvestigationLinkRef[];
   workflow_step_history?: CaseWorkflowStepHistoryEntry[];
   metadata?: { restoredAt?: string; [key: string]: CaseJsonValue | undefined };
 }
 
+export interface CaseCreateInput {
+  title: string;
+  description?: string | null;
+  status?: string;
+  priority?: string;
+  assigned_to?: string | null;
+  client_name?: string | null;
+  client_email?: string | null;
+  due_date?: string | null;
+  template_id?: number | string | null;
+  risk_score?: number | null;
+  jurisdiction_code?: string;
+  narrative?: string | null;
+  notes?: CaseJsonValue[];
+  custom_data?: Record<string, CaseJsonValue>;
+  workflow_step_history?: CaseWorkflowStepHistoryEntry[];
+  active_workflow_step_id?: string | number | null;
+  linked_entities?: CaseJsonValue[];
+  discussion_messages?: CaseDiscussionMessage[] | null;
+  audit_log?: CaseJsonValue[];
+  email_log?: CaseJsonValue[];
+}
+
 export interface CaseApi {
   get(caseId: string | number): Promise<CaseActionRecord | null>;
-  create(caseData: Record<string, unknown>): Promise<CaseActionRecord>;
+  create(caseData: CaseCreateInput): Promise<CaseActionRecord>;
   update(caseId: string | number, data: Record<string, unknown>): Promise<CaseActionRecord>;
   delete(caseId: string | number): Promise<boolean>;
   filter(
@@ -83,8 +129,12 @@ export interface CaseAuditTabProps {
 export declare function CaseAuditTab(input: CaseAuditTabProps): ReactNode;
 
 export interface CaseChatWidgetProps {
-  caseId?: string | number;
-  className?: string;
+  caseData: { id: string | number; discussion_messages?: CaseDiscussionMessage[] | null };
+  currentUser?: { id?: string | number; email?: string; full_name?: string; username?: string;
+    user_role?: string; role?: string; profile_picture_url?: string; avatar_url?: string } | null;
+  onUpdateCaseMessages: (messages: CaseDiscussionMessage[]) => void;
+  onClose?: () => void;
+  isOpen?: boolean;
 }
 
 export declare function CaseChatWidget(input: CaseChatWidgetProps): ReactNode;
@@ -109,9 +159,11 @@ export interface CaseDocumentsTabProps {
 export declare function CaseDocumentsTab(input: CaseDocumentsTabProps): ReactNode;
 
 export interface CaseInfoFieldRowProps {
-  label: string;
-  value?: ReactNode;
-  className?: string;
+  icon: ReactNode;
+  label: ReactNode;
+  children: ReactNode;
+  labelClassName?: string;
+  valueClassName?: string;
 }
 
 export declare function CaseInfoFieldRow(input: CaseInfoFieldRowProps): ReactNode;
@@ -130,9 +182,11 @@ export interface EmailQueryOptions {
 }
 
 export interface UseOwnerEmailsResult {
-  emails: readonly Record<string, unknown>[];
+  data: readonly { id?: string | number; subject?: string; from?: string; to?: string }[] | undefined;
+  isError: boolean;
+  refetch: () => Promise<unknown>;
   isLoading: boolean;
-  error?: unknown;
+  error: Error | null;
 }
 
 export type UseOwnerEmails = (

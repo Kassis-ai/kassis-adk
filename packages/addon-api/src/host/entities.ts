@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 export type EntityId = string | number;
 
 export interface EntityRecord {
-  id: EntityId;
+  id?: EntityId;
   type?: string;
   name?: string;
   [key: string]: unknown;
@@ -39,10 +39,18 @@ export interface EntityRegistry {
 
 export declare const EntityRegistry: EntityRegistry;
 
+export interface PartyListPage {
+  data: EntityRecord[];
+  total: number;
+  limit: number;
+  offset: number;
+  countsByType?: Record<string, number>;
+}
+
 export interface PartyApi {
   create: (data: Record<string, unknown>) => Promise<unknown>;
   get: (id: EntityId) => Promise<unknown>;
-  listPage: (page?: number, limit?: number) => Promise<unknown>;
+  listPage: (sort?: string, limit?: number, options?: Record<string, unknown>) => Promise<PartyListPage>;
   list: (sort?: string, limit?: number) => Promise<unknown>;
   update: (id: EntityId, data: Record<string, unknown>) => Promise<unknown>;
   merge(
@@ -69,8 +77,9 @@ export interface EntityTypeOption {
 }
 
 export interface EntityTypeOptions {
-  scope?: string;
-  includeInactive?: boolean;
+  queryParams?: Record<string, unknown>;
+  includeDrafts?: boolean;
+  selectSorter?: (a: Record<string, unknown>, b: Record<string, unknown>) => number;
 }
 
 export interface UseEntityTypesResult {
@@ -90,8 +99,9 @@ export declare const useEntityTypes: UseEntityTypes;
 
 export interface UseEntityTemplatesResult {
   templates: readonly Record<string, unknown>[];
+  getTemplate: (code: string) => Record<string, unknown> | null;
   isLoading: boolean;
-  error: Error | null;
+  error: unknown;
 }
 
 export type UseEntityTemplates = (scope: string) => UseEntityTemplatesResult;
@@ -121,10 +131,12 @@ export interface FlagFilterProps {
 export declare const FlagFilter: (input: FlagFilterProps) => ReactNode;
 
 export interface FlagManagerProps {
-  entityId?: string;
-  flags?: readonly FlagRecord[];
-  onChange?: () => void;
-  className?: string;
+  isOpen: boolean;
+  onClose: () => void;
+  resourceType: string;
+  resourceId: string | number;
+  resourceTitle?: string;
+  onFlagsUpdated?: (flags: { id: string | number; notes?: string; reason_code?: string | null }[]) => void;
 }
 
 export declare const FlagManager: (input: FlagManagerProps) => ReactNode | null;

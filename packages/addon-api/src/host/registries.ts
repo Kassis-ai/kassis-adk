@@ -27,7 +27,7 @@ export type StudioMode = 'caseForge' | 'dashForge' | 'docForge' | 'pageForge';
 
 export type WidgetStatus = 'functional' | 'beta' | 'placeholder';
 
-export interface AddonWidgetDefinition {
+export type AddonWidgetDefinition = {
   id: string;
   addonId: string;
   name: string;
@@ -48,15 +48,15 @@ export interface AddonWidgetDefinition {
    * Missing or empty: every domain. Saved templates keep resolving the widget either way.
    */
   domains?: readonly ProcessDomain[];
-}
+};
 
-export interface AddonWidgetCategory {
+export type AddonWidgetCategory = {
   id: string;
   addonId: string;
   label: string;
   icon: unknown;
   priority?: number;
-}
+};
 
 /**
  * Studio widget registration. The lazy component is a React node factory.

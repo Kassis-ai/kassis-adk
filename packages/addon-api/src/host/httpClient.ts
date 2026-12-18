@@ -124,7 +124,7 @@ export declare const extractDataArray: ExtractDataArray;
 
 export type JsonObject = { [key: string]: JsonRequestBody };
 
-export type ExtractDataObject = (payload: unknown) => JsonObject;
+export type ExtractDataObject = (payload: unknown) => Record<string, unknown>;
 
 export declare const extractDataObject: ExtractDataObject;
 
@@ -133,7 +133,8 @@ export type UnwrapEnvelopeData = <T = unknown>(payload: unknown) => T | undefine
 export declare const unwrapEnvelopeData: UnwrapEnvelopeData;
 
 export type ExtractEnvelopeData = <T>(
-  response: { data: ApiEnvelope<T> | T } | ApiEnvelope<T> | T
+  // ApiEnvelope<T> already covers { data: T }. Only the double wrapper needs its own branch.
+  response: { data: ApiEnvelope<T> } | ApiEnvelope<T> | T
 ) => T | undefined;
 
 export declare const extractEnvelopeData: ExtractEnvelopeData;

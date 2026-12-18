@@ -158,9 +158,9 @@ export interface EntityRiskGaugeProps {
 export declare function EntityRiskGauge(input: EntityRiskGaugeProps): ReactNode;
 
 export interface GraphRiskBadgeProps {
-  level?: RiskLevel | string | null;
-  score?: number | null;
-  className?: string;
+  graphId?: string | null;
+  fallbackScore?: number | null;
+  reasons?: Array<{ text: string }>;
 }
 
 export declare function GraphRiskBadge(input: GraphRiskBadgeProps): ReactNode;

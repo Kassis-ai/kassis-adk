@@ -14,6 +14,7 @@ import type { HTMLAttributes } from 'react';
 import type { ImgHTMLAttributes } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import type { LabelHTMLAttributes } from 'react';
+import type { ReactElement } from 'react';
 import type { ReactNode } from 'react';
 import type { SetStateAction } from 'react';
 import type { TableHTMLAttributes } from 'react';
@@ -52,52 +53,36 @@ export interface AddonTranslationApi {
 // Warning: (ae-missing-release-tag) "AddonWidgetCategory" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export interface AddonWidgetCategory {
-    // (undocumented)
-    addonId: string;
-    // (undocumented)
-    icon: unknown;
-    // (undocumented)
+export type AddonWidgetCategory = {
     id: string;
-    // (undocumented)
+    addonId: string;
     label: string;
-    // (undocumented)
+    icon: unknown;
     priority?: number;
-}
+};
 
 // Warning: (ae-missing-release-tag) "AddonWidgetDefinition" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export interface AddonWidgetDefinition {
-    // (undocumented)
+export type AddonWidgetDefinition = {
+    id: string;
     addonId: string;
-    // (undocumented)
+    name: string;
+    icon: unknown;
     category: string;
-    // (undocumented)
-    defaultConfig?: Record<string, unknown>;
-    // (undocumented)
+    modes: readonly StudioMode[];
     defaultSize?: {
         width: number;
         height: number;
     };
-    // (undocumented)
+    defaultConfig?: Record<string, unknown>;
     description?: string;
-    domains?: readonly ProcessDomain[];
-    // (undocumented)
-    icon: unknown;
-    // (undocumented)
-    id: string;
-    layout?: AddonWidgetLayoutHints;
-    legacyIds?: readonly string[];
-    // (undocumented)
-    modes: readonly StudioMode[];
-    // (undocumented)
-    name: string;
-    // (undocumented)
-    priority?: number;
-    // (undocumented)
     status?: WidgetStatus;
-}
+    legacyIds?: readonly string[];
+    priority?: number;
+    layout?: AddonWidgetLayoutHints;
+    domains?: readonly ProcessDomain[];
+};
 
 // Warning: (ae-missing-release-tag) "AddonWidgetInstance" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -362,11 +347,36 @@ export type ApiSuccessEnvelope<T> = ApiEnvelope<T>;
 // @public (undocumented)
 export interface ApprovalInbox {
     // (undocumented)
+    canRetryEffects: boolean;
+    // (undocumented)
+    decide: (requestId: string, decision: 'approve' | 'reject', comment?: string) => Promise<{
+        requestId: string;
+        status: string;
+        currentStep: number;
+        apply?: 'failed' | 'applied';
+    }>;
+    // (undocumented)
+    decided: readonly ApprovalInboxItem[];
+    // (undocumented)
+    isError: boolean;
+    // (undocumented)
     isLoading: boolean;
     // (undocumented)
-    items: readonly ApprovalInboxItem[];
+    operatorEffects: readonly {
+        requestId: string;
+        subjectType: string;
+        subjectId: string;
+        action: string;
+        status: string;
+        applyStatus: string;
+        applyError: string | null;
+    }[];
     // (undocumented)
-    refetch?: () => Promise<unknown>;
+    requested: readonly ApprovalInboxItem[];
+    // (undocumented)
+    retryEffect: (requestId: string) => Promise<void>;
+    // (undocumented)
+    waiting: readonly ApprovalInboxItem[];
 }
 
 // Warning: (ae-missing-release-tag) "ApprovalInboxItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -374,15 +384,27 @@ export interface ApprovalInbox {
 // @public (undocumented)
 export interface ApprovalInboxItem {
     // (undocumented)
-    action?: string;
+    action: string;
+    // (undocumented)
+    apply_error?: string | null;
+    // (undocumented)
+    apply_status?: string | null;
+    // (undocumented)
+    closed_at: string | null;
+    // (undocumented)
+    created_at: string;
+    // (undocumented)
+    current_step: number;
+    // (undocumented)
+    due_at: string | null;
     // (undocumented)
     id: string;
     // (undocumented)
-    status?: string;
+    status: string;
     // (undocumented)
-    subjectId?: string;
+    subject_id: string;
     // (undocumented)
-    subjectType?: string;
+    subject_type: string;
 }
 
 // Warning: (ae-missing-release-tag) "ApprovalStatusForSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -737,7 +759,13 @@ export const CardSelect: (input: CardSelectProps) => ReactNode;
 // @public (undocumented)
 export interface CardSelectOption {
     // (undocumented)
+    color?: string;
+    // (undocumented)
     description?: string;
+    // (undocumented)
+    examples?: string[];
+    // (undocumented)
+    icon?: string;
     // (undocumented)
     label: string;
     // (undocumented)
@@ -749,13 +777,11 @@ export interface CardSelectOption {
 // @public (undocumented)
 export interface CardSelectProps {
     // (undocumented)
-    className?: string;
-    // (undocumented)
-    name?: string;
+    disabled?: boolean;
     // (undocumented)
     onChange: (value: string) => void;
     // (undocumented)
-    options: readonly CardSelectOption[];
+    options?: readonly CardSelectOption[];
     // (undocumented)
     value?: string;
 }
@@ -804,7 +830,7 @@ export interface CaseActionRecord {
     // (undocumented)
     description?: string | null;
     // (undocumented)
-    discussion_messages?: CaseJsonValue[] | null;
+    discussion_messages?: CaseDiscussionMessage[] | null;
     // (undocumented)
     due_date?: string | Date | null;
     // (undocumented)
@@ -876,7 +902,7 @@ export interface CaseApi {
     // (undocumented)
     bulkUpdate(caseIds: (string | number)[], updates: Record<string, unknown>): Promise<unknown>;
     // (undocumented)
-    create(caseData: Record<string, unknown>): Promise<CaseActionRecord>;
+    create(caseData: CaseCreateInput): Promise<CaseActionRecord>;
     // (undocumented)
     delete(caseId: string | number): Promise<boolean>;
     // (undocumented)
@@ -930,9 +956,27 @@ export function CaseChatWidget(input: CaseChatWidgetProps): ReactNode;
 // @public (undocumented)
 export interface CaseChatWidgetProps {
     // (undocumented)
-    caseId?: string | number;
+    caseData: {
+        id: string | number;
+        discussion_messages?: CaseDiscussionMessage[] | null;
+    };
     // (undocumented)
-    className?: string;
+    currentUser?: {
+        id?: string | number;
+        email?: string;
+        full_name?: string;
+        username?: string;
+        user_role?: string;
+        role?: string;
+        profile_picture_url?: string;
+        avatar_url?: string;
+    } | null;
+    // (undocumented)
+    isOpen?: boolean;
+    // (undocumented)
+    onClose?: () => void;
+    // (undocumented)
+    onUpdateCaseMessages: (messages: CaseDiscussionMessage[]) => void;
 }
 
 // Warning: (ae-missing-release-tag) "CaseCommunicationTab" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -948,6 +992,90 @@ export interface CaseCommunicationTabProps {
     caseData?: Record<string, unknown> | null;
     // (undocumented)
     caseId?: string | number;
+}
+
+// Warning: (ae-missing-release-tag) "CaseCreateInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseCreateInput {
+    // (undocumented)
+    active_workflow_step_id?: string | number | null;
+    // (undocumented)
+    assigned_to?: string | null;
+    // (undocumented)
+    audit_log?: CaseJsonValue[];
+    // (undocumented)
+    client_email?: string | null;
+    // (undocumented)
+    client_name?: string | null;
+    // (undocumented)
+    custom_data?: Record<string, CaseJsonValue>;
+    // (undocumented)
+    description?: string | null;
+    // (undocumented)
+    discussion_messages?: CaseDiscussionMessage[] | null;
+    // (undocumented)
+    due_date?: string | null;
+    // (undocumented)
+    email_log?: CaseJsonValue[];
+    // (undocumented)
+    jurisdiction_code?: string;
+    // (undocumented)
+    linked_entities?: CaseJsonValue[];
+    // (undocumented)
+    narrative?: string | null;
+    // (undocumented)
+    notes?: CaseJsonValue[];
+    // (undocumented)
+    priority?: string;
+    // (undocumented)
+    risk_score?: number | null;
+    // (undocumented)
+    status?: string;
+    // (undocumented)
+    template_id?: number | string | null;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    workflow_step_history?: CaseWorkflowStepHistoryEntry[];
+}
+
+// Warning: (ae-missing-release-tag) "CaseDiscussionMessage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface CaseDiscussionMessage {
+    // (undocumented)
+    attachment?: {
+        name: string;
+        url: string;
+        size?: number;
+    };
+    // (undocumented)
+    author_email: string;
+    // (undocumented)
+    author_name: string;
+    // (undocumented)
+    author_user_id?: string | number | null;
+    // (undocumented)
+    content: string;
+    // (undocumented)
+    flagged?: boolean;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    mentions?: {
+        id: string | number;
+        email: string;
+        full_name?: string;
+    }[];
+    // (undocumented)
+    parentId?: string | null;
+    // (undocumented)
+    resolved?: boolean;
+    // (undocumented)
+    timestamp: string;
+    // (undocumented)
+    visibility?: 'public' | 'internal';
 }
 
 // Warning: (ae-missing-release-tag) "CaseDocumentRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1026,11 +1154,15 @@ export function CaseInfoFieldRow(input: CaseInfoFieldRowProps): ReactNode;
 // @public (undocumented)
 export interface CaseInfoFieldRowProps {
     // (undocumented)
-    className?: string;
+    children: ReactNode;
     // (undocumented)
-    label: string;
+    icon: ReactNode;
     // (undocumented)
-    value?: ReactNode;
+    label: ReactNode;
+    // (undocumented)
+    labelClassName?: string;
+    // (undocumented)
+    valueClassName?: string;
 }
 
 // Warning: (ae-missing-release-tag) "CaseInvestigationLinkRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1038,7 +1170,7 @@ export interface CaseInfoFieldRowProps {
 // @public (undocumented)
 export interface CaseInvestigationLinkRef {
     // (undocumented)
-    id?: string | number;
+    investigation_id?: number;
 }
 
 // Warning: (ae-missing-release-tag) "CaseJsonValue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1115,11 +1247,29 @@ export interface CaseViewRedaction {
 // @public (undocumented)
 export interface CaseWorkflowStepHistoryEntry {
     // (undocumented)
-    at?: string;
+    assigned_to?: string;
     // (undocumented)
-    id?: string | number;
+    completed_at?: string | null;
+    // (undocumented)
+    completed_by?: string | null;
+    // (undocumented)
+    due_date?: string | null;
+    // (undocumented)
+    metadata?: {
+        [key: string]: CaseJsonValue;
+    };
+    // (undocumented)
+    notes?: string | null;
+    // (undocumented)
+    outcome?: string | null;
+    // (undocumented)
+    started_at?: string;
     // (undocumented)
     status?: string;
+    // (undocumented)
+    step_id?: string | number;
+    // (undocumented)
+    step_name?: string;
 }
 
 // Warning: (ae-missing-release-tag) "ChangesSinceStartEcho" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1994,7 +2144,9 @@ export const DropdownMenuCheckboxItem: HostComponent<DropdownMenuCheckboxItemPro
 // Warning: (ae-missing-release-tag) "DropdownMenuCheckboxItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type DropdownMenuCheckboxItemProps = HTMLAttributes<HTMLDivElement> & {
+export type DropdownMenuCheckboxItemProps = Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> & {
+    onSelect?: (event: Event) => void;
+} & {
     checked?: boolean;
     onCheckedChange?: (checked: boolean) => void;
 };
@@ -2017,7 +2169,9 @@ export const DropdownMenuItem: HostComponent<DropdownMenuItemProps>;
 // Warning: (ae-missing-release-tag) "DropdownMenuItemProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type DropdownMenuItemProps = HTMLAttributes<HTMLDivElement> & {
+export type DropdownMenuItemProps = Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> & {
+    onSelect?: (event: Event) => void;
+} & {
     inset?: boolean;
     disabled?: boolean;
 };
@@ -2076,7 +2230,7 @@ export interface EchoDiffPreview {
 // @public (undocumented)
 export interface EchoDiffRenderer {
     // (undocumented)
-    render: (props: EchoDiffRendererProps) => ReactNode;
+    render: (props: EchoDiffRendererProps) => ReactElement;
     // (undocumented)
     statusDescription: (status: EchoDiffComparisonStatus) => string | null;
 }
@@ -2090,7 +2244,7 @@ export interface EchoDiffRendererProps {
     // (undocumented)
     loading: boolean;
     // (undocumented)
-    template?: EchoDiffTemplate;
+    template?: EchoDiffTemplate | null;
 }
 
 // Warning: (ae-missing-release-tag) "EchoDiffTemplate" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2098,9 +2252,11 @@ export interface EchoDiffRendererProps {
 // @public (undocumented)
 export interface EchoDiffTemplate {
     // (undocumented)
-    empty?: string;
+    [key: string]: unknown;
     // (undocumented)
-    title?: string;
+    layout?: {
+        widgets?: unknown[];
+    };
 }
 
 // Warning: (ae-missing-release-tag) "EchoStartComparison" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2286,7 +2442,7 @@ export interface EntityRecord {
     // (undocumented)
     [key: string]: unknown;
     // (undocumented)
-    id: EntityId;
+    id?: EntityId;
     // (undocumented)
     name?: string;
     // (undocumented)
@@ -2347,9 +2503,11 @@ export interface EntityTypeOption {
 // @public (undocumented)
 export interface EntityTypeOptions {
     // (undocumented)
-    includeInactive?: boolean;
+    includeDrafts?: boolean;
     // (undocumented)
-    scope?: string;
+    queryParams?: Record<string, unknown>;
+    // (undocumented)
+    selectSorter?: (a: Record<string, unknown>, b: Record<string, unknown>) => number;
 }
 
 // Warning: (ae-missing-release-tag) "EvidenceAnswerView" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2432,7 +2590,7 @@ export const extractDataArray: ExtractDataArray;
 // Warning: (ae-missing-release-tag) "ExtractDataObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type ExtractDataObject = (payload: unknown) => JsonObject;
+export type ExtractDataObject = (payload: unknown) => Record<string, unknown>;
 
 // Warning: (ae-missing-release-tag) "extractDataObject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2443,7 +2601,7 @@ export const extractDataObject: ExtractDataObject;
 //
 // @public (undocumented)
 export type ExtractEnvelopeData = <T>(response: {
-    data: ApiEnvelope<T> | T;
+    data: ApiEnvelope<T>;
 } | ApiEnvelope<T> | T) => T | undefined;
 
 // Warning: (ae-missing-release-tag) "extractEnvelopeData" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2532,13 +2690,21 @@ export const FlagManager: (input: FlagManagerProps) => ReactNode | null;
 // @public (undocumented)
 export interface FlagManagerProps {
     // (undocumented)
-    className?: string;
+    isOpen: boolean;
     // (undocumented)
-    entityId?: string;
+    onClose: () => void;
     // (undocumented)
-    flags?: readonly FlagRecord[];
+    onFlagsUpdated?: (flags: {
+        id: string | number;
+        notes?: string;
+        reason_code?: string | null;
+    }[]) => void;
     // (undocumented)
-    onChange?: () => void;
+    resourceId: string | number;
+    // (undocumented)
+    resourceTitle?: string;
+    // (undocumented)
+    resourceType: string;
 }
 
 // Warning: (ae-missing-release-tag) "FlagRecord" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2684,11 +2850,13 @@ export function GraphRiskBadge(input: GraphRiskBadgeProps): ReactNode;
 // @public (undocumented)
 export interface GraphRiskBadgeProps {
     // (undocumented)
-    className?: string;
+    fallbackScore?: number | null;
     // (undocumented)
-    level?: RiskLevel | string | null;
+    graphId?: string | null;
     // (undocumented)
-    score?: number | null;
+    reasons?: Array<{
+        text: string;
+    }>;
 }
 
 // Warning: (ae-missing-release-tag) "GroupCreator" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -3961,6 +4129,8 @@ export function normalizePublisherTrust(policy: PublisherTrustPolicy): Publisher
 // @public (undocumented)
 export interface OpenEchoChangesSinceStartParams {
     // (undocumented)
+    context?: Record<string, unknown>;
+    // (undocumented)
     resourceId: string | number;
     // (undocumented)
     resourceType: string;
@@ -4214,7 +4384,7 @@ export interface PartyApi {
     // (undocumented)
     list: (sort?: string, limit?: number) => Promise<unknown>;
     // (undocumented)
-    listPage: (page?: number, limit?: number) => Promise<unknown>;
+    listPage: (sort?: string, limit?: number, options?: Record<string, unknown>) => Promise<PartyListPage>;
     // (undocumented)
     merge(targetId: EntityId, input: {
         sourceId: string;
@@ -4308,6 +4478,22 @@ export interface PartyGroupApi {
 //
 // @public (undocumented)
 export type PartyGroupId = string | number;
+
+// Warning: (ae-missing-release-tag) "PartyListPage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface PartyListPage {
+    // (undocumented)
+    countsByType?: Record<string, number>;
+    // (undocumented)
+    data: EntityRecord[];
+    // (undocumented)
+    limit: number;
+    // (undocumented)
+    offset: number;
+    // (undocumented)
+    total: number;
+}
 
 // Warning: (ae-missing-release-tag) "PartyListQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -4904,9 +5090,11 @@ export const questionnaireApi: QuestionnaireApi;
 // @public (undocumented)
 export interface QuestionnaireDomain {
     // (undocumented)
-    id: string;
+    domain: string;
     // (undocumented)
-    label?: string;
+    label: string;
+    // (undocumented)
+    subjectTypes: string[];
 }
 
 // Warning: (ae-missing-release-tag) "QuestionnaireQuestion" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -5695,7 +5883,10 @@ export function SettingRow(input: SettingRowProps): ReactNode;
 // @public (undocumented)
 export interface SettingRowProps {
     // (undocumented)
-    consequence?: string;
+    consequence?: {
+        key: string;
+        values?: Record<string, string | number>;
+    };
     // (undocumented)
     control: ReactNode;
     // (undocumented)
@@ -5766,11 +5957,9 @@ export function ShadowMark(input: ShadowMarkProps): ReactNode | null;
 // @public (undocumented)
 export interface ShadowMarkProps {
     // (undocumented)
-    children?: ReactNode;
+    id: string;
     // (undocumented)
-    className?: string;
-    // (undocumented)
-    title?: string;
+    type: string;
 }
 
 // Warning: (ae-missing-release-tag) "Skeleton" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -5824,7 +6013,7 @@ export function StatePill(input: StatePillProps): ReactNode;
 // Warning: (ae-missing-release-tag) "StatePillKind" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type StatePillKind = 'ok' | 'warn' | 'gap' | 'neutral' | string;
+export type StatePillKind = 'default' | 'changed' | 'attention' | 'strictest';
 
 // Warning: (ae-missing-release-tag) "StatePillProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -6110,7 +6299,16 @@ export interface ToastInput {
 // @public (undocumented)
 export interface ToastState {
     // (undocumented)
-    toasts: readonly ToastHandle[];
+    toasts: readonly {
+        id: string;
+        open?: boolean;
+        title?: ReactNode;
+        description?: ReactNode;
+        action?: ReactNode;
+        variant?: 'default' | 'destructive';
+        duration?: number;
+        onOpenChange?: (open: boolean) => void;
+    }[];
 }
 
 // Warning: (ae-missing-release-tag) "Tooltip" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -6342,7 +6540,7 @@ export const useEchoDiff: UseEchoDiff;
 // @public (undocumented)
 export interface UseEchoDiffOptions {
     // (undocumented)
-    resourceType?: string;
+    investigationId?: string | number;
 }
 
 // Warning: (ae-missing-release-tag) "UseEchoDiffResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -6394,7 +6592,9 @@ export const useEntityTemplates: UseEntityTemplates;
 // @public (undocumented)
 export interface UseEntityTemplatesResult {
     // (undocumented)
-    error: Error | null;
+    error: unknown;
+    // (undocumented)
+    getTemplate: (code: string) => Record<string, unknown> | null;
     // (undocumented)
     isLoading: boolean;
     // (undocumented)
@@ -6497,11 +6697,20 @@ export const useOwnerEmails: UseOwnerEmails;
 // @public (undocumented)
 export interface UseOwnerEmailsResult {
     // (undocumented)
-    emails: readonly Record<string, unknown>[];
+    data: readonly {
+        id?: string | number;
+        subject?: string;
+        from?: string;
+        to?: string;
+    }[] | undefined;
     // (undocumented)
-    error?: unknown;
+    error: Error | null;
+    // (undocumented)
+    isError: boolean;
     // (undocumented)
     isLoading: boolean;
+    // (undocumented)
+    refetch: () => Promise<unknown>;
 }
 
 // Warning: (ae-missing-release-tag) "UsePageCardRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)

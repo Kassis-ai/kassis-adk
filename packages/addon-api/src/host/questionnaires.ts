@@ -1,8 +1,9 @@
 import type { HostComponent } from './component.js';
 
 export interface QuestionnaireDomain {
-  id: string;
-  label?: string;
+  domain: string;
+  label: string;
+  subjectTypes: string[];
 }
 
 export interface QuestionnaireTag {

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export interface ConfirmDialogOptions {
   title?: string;
   description?: string;
@@ -50,7 +52,16 @@ export type Toast = (props: ToastInput) => ToastHandle;
 export declare const toast: Toast;
 
 export interface ToastState {
-  toasts: readonly ToastHandle[];
+  toasts: readonly {
+    id: string;
+    open?: boolean;
+    title?: ReactNode;
+    description?: ReactNode;
+    action?: ReactNode;
+    variant?: 'default' | 'destructive';
+    duration?: number;
+    onOpenChange?: (open: boolean) => void;
+  }[];
 }
 
 export interface UseToast extends ToastState {
