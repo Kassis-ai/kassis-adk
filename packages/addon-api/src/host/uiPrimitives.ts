@@ -1,6 +1,7 @@
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
+  FunctionComponent,
   HTMLAttributes,
   ImgHTMLAttributes,
   InputHTMLAttributes,
@@ -17,7 +18,7 @@ export declare const Alert: HostComponent<AlertProps>;
 export type AlertDescriptionProps = HTMLAttributes<HTMLDivElement>;
 export declare const AlertDescription: HostComponent<AlertDescriptionProps>;
 export type AlertDialogProps = HostOpenProps;
-export declare const AlertDialog: HostComponent<AlertDialogProps>;
+export declare const AlertDialog: FunctionComponent<AlertDialogProps>;
 export type AlertDialogActionProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export declare const AlertDialogAction: HostComponent<AlertDialogActionProps>;
 export type AlertDialogCancelProps = ButtonHTMLAttributes<HTMLButtonElement>;
@@ -81,7 +82,7 @@ export declare const CommandItem: HostComponent<CommandItemProps>;
 export type CommandListProps = HTMLAttributes<HTMLDivElement>;
 export declare const CommandList: HostComponent<CommandListProps>;
 export type DialogProps = HostOpenProps;
-export declare const Dialog: HostComponent<DialogProps>;
+export declare const Dialog: FunctionComponent<DialogProps>;
 export type DialogContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const DialogContent: HostComponent<DialogContentProps>;
 export type DialogDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
@@ -95,7 +96,7 @@ export declare const DialogTitle: HostComponent<DialogTitleProps>;
 export type DialogTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export declare const DialogTrigger: HostComponent<DialogTriggerProps>;
 export type DropdownMenuProps = HostOpenProps;
-export declare const DropdownMenu: HostComponent<DropdownMenuProps>;
+export declare const DropdownMenu: FunctionComponent<DropdownMenuProps>;
 export type DropdownMenuCheckboxItemProps = HTMLAttributes<HTMLDivElement> &
   { checked?: boolean; onCheckedChange?: (checked: boolean) => void };
 export declare const DropdownMenuCheckboxItem: HostComponent<DropdownMenuCheckboxItemProps>;
@@ -108,7 +109,7 @@ export declare const DropdownMenuSeparator: HostComponent<DropdownMenuSeparatorP
 export type DropdownMenuTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export declare const DropdownMenuTrigger: HostComponent<DropdownMenuTriggerProps>;
 export type HoverCardProps = HostOpenProps;
-export declare const HoverCard: HostComponent<HoverCardProps>;
+export declare const HoverCard: FunctionComponent<HoverCardProps>;
 export type HoverCardContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const HoverCardContent: HostComponent<HoverCardContentProps>;
 export type HoverCardTriggerProps = AnchorHTMLAttributes<HTMLAnchorElement>;
@@ -118,7 +119,7 @@ export declare const Input: HostComponent<InputProps>;
 export type LabelProps = LabelHTMLAttributes<HTMLLabelElement>;
 export declare const Label: HostComponent<LabelProps>;
 export type PopoverProps = HostOpenProps;
-export declare const Popover: HostComponent<PopoverProps>;
+export declare const Popover: FunctionComponent<PopoverProps>;
 export type PopoverContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const PopoverContent: HostComponent<PopoverContentProps>;
 export type PopoverTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
@@ -136,7 +137,7 @@ export type ScrollBarProps = HTMLAttributes<HTMLDivElement> & { orientation?: 'v
 export declare const ScrollBar: HostComponent<ScrollBarProps>;
 export type SelectProps = HTMLAttributes<HTMLDivElement> &
   { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; open?: boolean; onOpenChange?: (open: boolean) => void };
-export declare const Select: HostComponent<SelectProps>;
+export declare const Select: FunctionComponent<SelectProps>;
 export type SelectContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const SelectContent: HostComponent<SelectContentProps>;
 export type SelectItemProps = HTMLAttributes<HTMLDivElement> & { value: string; disabled?: boolean };
@@ -189,11 +190,11 @@ export declare const TabsTrigger: HostComponent<TabsTriggerProps>;
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
 export declare const Textarea: HostComponent<TextareaProps>;
 export type TooltipProps = HTMLAttributes<HTMLDivElement> & { delayDuration?: number };
-export declare const Tooltip: HostComponent<TooltipProps>;
+export declare const Tooltip: FunctionComponent<TooltipProps>;
 export type TooltipContentProps = HTMLAttributes<HTMLDivElement>;
 export declare const TooltipContent: HostComponent<TooltipContentProps>;
 export type TooltipProviderProps = HTMLAttributes<HTMLDivElement> &
   { delayDuration?: number; skipDelayDuration?: number };
-export declare const TooltipProvider: HostComponent<TooltipProviderProps>;
+export declare const TooltipProvider: FunctionComponent<TooltipProviderProps>;
 export type TooltipTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
 export declare const TooltipTrigger: HostComponent<TooltipTriggerProps>;

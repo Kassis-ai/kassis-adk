@@ -9,6 +9,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import type { ComponentType } from 'react';
 import type { CSSProperties } from 'react';
 import type { Dispatch } from 'react';
+import type { FunctionComponent } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ImgHTMLAttributes } from 'react';
 import type { InputHTMLAttributes } from 'react';
@@ -200,7 +201,7 @@ export type AlertDescriptionProps = HTMLAttributes<HTMLDivElement>;
 // Warning: (ae-missing-release-tag) "AlertDialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const AlertDialog: HostComponent<AlertDialogProps>;
+export const AlertDialog: FunctionComponent<AlertDialogProps>;
 
 // Warning: (ae-missing-release-tag) "AlertDialogAction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1638,7 +1639,7 @@ export interface DeploymentEvidenceSummary {
 // Warning: (ae-missing-release-tag) "Dialog" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const Dialog: HostComponent<DialogProps>;
+export const Dialog: FunctionComponent<DialogProps>;
 
 // Warning: (ae-missing-release-tag) "DialogContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1983,7 +1984,7 @@ export const downloadBlob: DownloadBlob;
 // Warning: (ae-missing-release-tag) "DropdownMenu" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const DropdownMenu: HostComponent<DropdownMenuProps>;
+export const DropdownMenu: FunctionComponent<DropdownMenuProps>;
 
 // Warning: (ae-missing-release-tag) "DropdownMenuCheckboxItem" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3087,7 +3088,7 @@ export interface HostUser {
 // Warning: (ae-missing-release-tag) "HoverCard" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const HoverCard: HostComponent<HoverCardProps>;
+export const HoverCard: FunctionComponent<HoverCardProps>;
 
 // Warning: (ae-missing-release-tag) "HoverCardContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -4547,7 +4548,7 @@ export interface PolicySectionProps {
 // Warning: (ae-missing-release-tag) "Popover" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const Popover: HostComponent<PopoverProps>;
+export const Popover: FunctionComponent<PopoverProps>;
 
 // Warning: (ae-missing-release-tag) "PopoverContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -5616,7 +5617,7 @@ export interface SearchInputProps {
 // Warning: (ae-missing-release-tag) "Select" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const Select: HostComponent<SelectProps>;
+export const Select: FunctionComponent<SelectProps>;
 
 // Warning: (ae-missing-release-tag) "SelectContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -6115,7 +6116,7 @@ export interface ToastState {
 // Warning: (ae-missing-release-tag) "Tooltip" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const Tooltip: HostComponent<TooltipProps>;
+export const Tooltip: FunctionComponent<TooltipProps>;
 
 // Warning: (ae-missing-release-tag) "TooltipContent" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -6137,7 +6138,7 @@ export type TooltipProps = HTMLAttributes<HTMLDivElement> & {
 // Warning: (ae-missing-release-tag) "TooltipProvider" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export const TooltipProvider: HostComponent<TooltipProviderProps>;
+export const TooltipProvider: FunctionComponent<TooltipProviderProps>;
 
 // Warning: (ae-missing-release-tag) "TooltipProviderProps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
