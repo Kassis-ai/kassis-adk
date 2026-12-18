@@ -75,16 +75,22 @@ export interface ApprovalOutcome {
   readonly makerUserIds?: readonly number[];
 }
 
-export type ApprovalApplier = (outcome: ApprovalOutcome) => Promise<void>;
+/**
+ * Context the engine passes to an applier and to the outcome hooks.
+ * `principal` is issued for the approver in `decidedBy`. Pass it to facades.
+ */
+export interface ApprovalApplierContext extends ApprovalOutcome {
+  readonly principal: AddonPrincipal;
+}
+
+export type ApprovalApplier = (ctx: ApprovalApplierContext) => Promise<void>;
 
 export interface ApprovalsFacade {
   /** Allowed, held for four-eyes approval, or unavailable when the engine is not ready. */
   guard(principal: AddonPrincipal, input: ApprovalGuardInput): Promise<ApprovalGuardResult>;
-  /** Whether a policy is enforced for the record type. */
-  isEnforced(subjectType: string): Promise<boolean>;
-  /** Applies the change once a held request is approved. */
+  /** Registers the write that runs after the last step approves. The engine passes `ApprovalApplierContext`. */
   registerApplier(subjectType: string, applier: ApprovalApplier): Disposable;
-  /** Runs the applier registered for the outcome's record type. */
+  /** Runs the applier registered for the outcome's record type. Tier 2 cannot call this. */
   applyRegistered(outcome: ApprovalOutcome): Promise<void>;
 }
 

@@ -125,7 +125,7 @@ export async function registerApprovals(ctx: AddonContext): Promise<void> {
       await applyDecision(ctx, principalOf(principal, decided), decided, 'REJECTED');
     },
   } as unknown as Parameters<AddonContext['extend']['registerApprovable']>[0]);
-  await ctx.core.approvals.registerApplier(SUBJECT, async (outcome) => {
-    await applyDecision(ctx, principalOf(outcome, outcome), outcome, 'APPROVED');
+  await ctx.core.approvals.registerApplier(SUBJECT, async (applyCtx) => {
+    await applyDecision(ctx, applyCtx.principal, applyCtx, 'APPROVED');
   });
 }

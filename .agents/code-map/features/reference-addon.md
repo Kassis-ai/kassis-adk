@@ -9,7 +9,7 @@ touches: [tests, release]
 related: [addon-testkit, clean-room, kit-release]
 owns:
   - __tests__/fixtures/**
-verified: 2026-12-08
+verified: 2026-12-18
 ---
 
 # Reference addon
@@ -36,6 +36,7 @@ verified: 2026-12-08
 - Host packages `@kassis/host-sdk`, `@kassis/addon-ui`, and `@kassis/agent-kit` are not in this repo. The reference build packs a resolve stub for each.
 - The lab private key stays in `~/.kassis/keys` or `KIT_LAB_FIXTURE_PRIVATE_KEY`. Do not commit it.
 - Editing the fixture does not change `templates/kassis-addon`. New addons copy the template.
+- `GET /release-policy` returns the registered subject type. The registered applier reads `ctx.principal`. The fixture does not call a cutover gate.
 
 ## Tests
 

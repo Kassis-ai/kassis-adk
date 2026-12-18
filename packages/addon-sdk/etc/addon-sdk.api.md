@@ -530,7 +530,12 @@ export type ApprovableAction = {
 // Warning: (ae-missing-release-tag) "ApprovableContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-export type ApprovableContribution = {
+export type ApprovableContribution = ApprovableDefinition;
+
+// Warning: (ae-missing-release-tag) "ApprovableDefinition" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ApprovableDefinition = {
     subjectType: string;
     labelKey: string;
     actions: ApprovableAction[];
@@ -543,9 +548,10 @@ export type ApprovableContribution = {
     load: (subjectId: string) => Promise<JsonObject | null>;
     resolveMakers: (subject: JsonObject) => Promise<number[]>;
     extraIndependenceRules?: Array<(subject: JsonObject, candidateUserId: number) => Promise<boolean>>;
-    onApproved: (outcome: ApprovalOutcome) => Promise<void>;
-    onRejected: (outcome: ApprovalOutcome) => Promise<void>;
-    onCancelled?: (outcome: ApprovalOutcome) => Promise<void>;
+    describe?: ApprovalDescribe;
+    onApproved: (ctx: ApprovalApplierContext) => Promise<void>;
+    onRejected: (ctx: ApprovalApplierContext) => Promise<void>;
+    onCancelled?: (ctx: ApprovalApplierContext) => Promise<void>;
 };
 
 // Warning: (ae-missing-release-tag) "ApprovableField" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -582,7 +588,20 @@ export interface ApprovalActor {
 // Warning: (ae-missing-release-tag) "ApprovalApplier" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type ApprovalApplier = (outcome: ApprovalOutcome) => Promise<void>;
+export type ApprovalApplier = (ctx: ApprovalApplierContext) => Promise<void>;
+
+// Warning: (ae-missing-release-tag) "ApprovalApplierContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalApplierContext extends ApprovalOutcome {
+    // (undocumented)
+    readonly principal: AddonPrincipal;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalDescribe" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ApprovalDescribe = (subject: JsonObject, proposedChange: JsonObject | null, action: string) => ApprovalSummary | Promise<ApprovalSummary>;
 
 // Warning: (ae-missing-release-tag) "ApprovalGateKind" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -642,9 +661,55 @@ export interface ApprovalOutcome {
 export interface ApprovalsFacade {
     applyRegistered(outcome: ApprovalOutcome): Promise<void>;
     guard(principal: AddonPrincipal, input: ApprovalGuardInput): Promise<ApprovalGuardResult>;
-    isEnforced(subjectType: string): Promise<boolean>;
     registerApplier(subjectType: string, applier: ApprovalApplier): Disposable;
 }
+
+// Warning: (ae-missing-release-tag) "ApprovalSummary" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ApprovalSummary = {
+    readonly title: ApprovalSummaryText;
+    readonly subtitle?: ApprovalSummaryText;
+    readonly link?: ApprovalSummaryLink;
+    readonly facts: readonly ApprovalSummaryFact[];
+    readonly change?: readonly ApprovalSummaryChange[];
+};
+
+// Warning: (ae-missing-release-tag) "ApprovalSummaryChange" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApprovalSummaryChange = {
+    readonly labelKey: string;
+    readonly from?: string;
+    readonly to: string;
+};
+
+// Warning: (ae-missing-release-tag) "ApprovalSummaryFact" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApprovalSummaryFact = {
+    readonly labelKey: string;
+    readonly value: string;
+    readonly tone?: 'neutral' | 'warn' | 'danger';
+};
+
+// Warning: (ae-missing-release-tag) "ApprovalSummaryLink" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ApprovalSummaryLink = {
+    readonly resourceType: string;
+    readonly id: string;
+} | {
+    readonly href: string;
+};
+
+// Warning: (ae-missing-release-tag) "ApprovalSummaryText" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ApprovalSummaryText = {
+    readonly key: string;
+    readonly params?: Readonly<Record<string, string | number>>;
+};
 
 // Warning: (ae-missing-release-tag) "AuditDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

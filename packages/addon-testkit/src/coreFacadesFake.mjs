@@ -91,13 +91,6 @@ export function createCoreFacadesFake(tier, recorded) {
       },
       /**
        * @param {string} subjectType
-       */
-      async isEnforced(subjectType) {
-        note('ctx.core.approvals.isEnforced', 'approvals', 'isEnforced', { subjectType });
-        return false;
-      },
-      /**
-       * @param {string} subjectType
        * @param {unknown} [_applier]
        */
       registerApplier(subjectType) {

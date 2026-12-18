@@ -64,10 +64,6 @@ export async function ingestMessage(
       body: { field: 'reference', reason: 'Duplicate sender and reference' },
     };
   }
-  const enforced = await ctx.core.approvals.isEnforced(SUBJECT);
-  if (!enforced) {
-    return { status: 503, body: { reason: 'Approval policy is not enforced' } };
-  }
   const highValue = isHighValue(parsed.currency, parsed.cents, settings.highValueThresholds);
   const messageId = randomUUID();
   const guard = await ctx.core.approvals.guard(principal, {

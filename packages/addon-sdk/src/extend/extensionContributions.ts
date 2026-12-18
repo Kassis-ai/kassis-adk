@@ -1,12 +1,11 @@
 /**
  * Inputs of ctx.extend, the host extension points bound to the calling addon: none of them
  * takes `addonName`. Where a host registration type has the same shape, the host type is
- * `<Contribution> & { addonName: string }`, so each shape is defined once, here. Types marked
- * "host-specific" differ from the host's (which use Prisma or untyped values); the host adapts.
+ * `<Contribution> & { addonName: string }`. Approval registration lives in `approvableContract.ts`.
+ * Types marked "host-specific" differ from the host's (which use Prisma or untyped values); the host adapts.
  */
 import type { JsonObject, JsonValue } from '../json.js';
 import type { AddonPrincipal } from '../context/addonIdentity.js';
-import type { ApprovalOutcome } from '../context/coreFacades.js';
 import type { AddonTier1DataClient } from '../context/dataClient.js';
 
 /** Host-specific: the host keys `promptKeys` by its own prompt-owner list. */
@@ -290,44 +289,20 @@ export type FlaggableContribution = {
   };
 };
 
-export type ApprovalGateKind = 'hold_change' | 'hold_action';
-
-export type ApprovableAction = {
-  key: string;
-  labelKey: string;
-  gate: ApprovalGateKind;
-};
-
-export type ApprovableField = {
-  key: string;
-  labelKey: string;
-  type: 'number' | 'string' | 'boolean' | 'enum';
-  allowedValues?: string[];
-};
-
-/** Host-specific: the host adds `ownerAddon` (the caller here) and types records as untyped maps. */
-export type ApprovableContribution = {
-  subjectType: string;
-  labelKey: string;
-  actions: ApprovableAction[];
-  fields: ApprovableField[];
-  permissions: { view: string[]; decide: string[]; configure: string[] };
-  load: (subjectId: string) => Promise<JsonObject | null>;
-  resolveMakers: (subject: JsonObject) => Promise<number[]>;
-  extraIndependenceRules?: Array<
-    (subject: JsonObject, candidateUserId: number) => Promise<boolean>
-  >;
-  onApproved: (outcome: ApprovalOutcome) => Promise<void>;
-  onRejected: (outcome: ApprovalOutcome) => Promise<void>;
-  onCancelled?: (outcome: ApprovalOutcome) => Promise<void>;
-};
-
-/** Host-specific: condition fields for a record type another addon or core owns. */
-export type ApprovableFieldsContribution = {
-  subjectType: string;
-  fields: ApprovableField[];
-  resolve: (subject: JsonObject) => Promise<JsonObject>;
-};
+export type {
+  ApprovalDescribe,
+  ApprovalGateKind,
+  ApprovalSummary,
+  ApprovalSummaryChange,
+  ApprovalSummaryFact,
+  ApprovalSummaryLink,
+  ApprovalSummaryText,
+  ApprovableAction,
+  ApprovableContribution,
+  ApprovableDefinition,
+  ApprovableField,
+  ApprovableFieldsContribution,
+} from './approvableContract.js';
 
 export type AuditSubjectContribution = {
   subjectType: string;

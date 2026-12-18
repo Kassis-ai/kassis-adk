@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-18
 
 `@kassis/addon-testkit` checks an evidence pack. `checkAddonImports` is the import boundary used by `assertNoHostImports` and by the CLI `conformance` command.
 
@@ -55,6 +55,7 @@ The tier 2 route bridge forwards the method, path, query, JSON body, and the cal
 
 | Date       | Change                                                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | The approvals conformance checks register an approvable with and without `describe`, require `ctx.principal` on the applier context, and reject a catalog that still lists the cutover gate. `createTestContext` fakes `guard`, `registerApplier`, and `applyRegistered`. |
 | 2026-12-16 | The import check reads imports from the TypeScript syntax tree. Text in strings, templates, comments and JSX is no longer read as an import (it raised KADK-205 for text such as `${base}/bulk-import`), and a dynamic `import()` after `await` or an import further down a file is no longer missed. |
 | 2026-12-07 | The import check allows `@kassis/addon-api`, `@kassis/addon-sdk`, `@kassis/addon-cli`, and `@kassis/addon-testkit`, plus the host runtime names `@kassis/host-sdk` and `@kassis/addon-ui`. |
 | 2026-11-19 | Reference-addon and live-lab detail moved to [Maintainers](./maintainers.md). Pack uses `npx kassis-addon`.                                                                                                      |
