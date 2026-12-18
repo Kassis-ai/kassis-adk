@@ -8,7 +8,7 @@ import { createMemoryData } from '../memoryData.ts';
 it('AT-01 refuses a viewer before parsing or writing and checks the host-issued caller', async () => {
   const ctx = createTestContext({
     addonId: 'acme-swift-approval',
-    manifestPath: path.resolve('manifest.json'),
+    manifestPath: path.resolve(import.meta.dirname, '../../manifest.json'),
   });
   const memory = createMemoryData();
   ctx.data = memory;

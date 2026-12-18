@@ -79,14 +79,7 @@ function useTarballs(addonDir, specs) {
     '@kassis/addon-ui': specs['@kassis/addon-ui'],
     '@kassis/agent-kit': specs['@kassis/agent-kit'],
   };
-  parsed.overrides = {
-    '@kassis/addon-sdk': specs['@kassis/addon-sdk'],
-    '@kassis/addon-testkit': specs['@kassis/addon-testkit'],
-    '@kassis/host-sdk': specs['@kassis/host-sdk'],
-    '@kassis/addon-cli': specs['@kassis/addon-cli'],
-    '@kassis/addon-ui': specs['@kassis/addon-ui'],
-    '@kassis/agent-kit': specs['@kassis/agent-kit'],
-  };
+  parsed.overrides = { ...specs };
   fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
@@ -117,8 +110,7 @@ function fillAttestation(addonDir) {
   parsed.answers = parsed.answers.map((answer) => ({
     ...answer,
     outcome: 'followed',
-    note: null,
-    evidence: null,
+    note: 'reference build',
   }));
   fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
 }
@@ -128,6 +120,7 @@ function certifyOnce(addonDir, specs, signAndPackage) {
   useTarballs(addonDir, specs);
   runNpm(['install', '--no-package-lock', '--no-audit', '--no-fund'], addonDir, 'inherit');
   const bin = cliBin(addonDir);
+  for (const command of ['build', 'test', 'check', 'conformance']) kassis(bin, [command], addonDir);
   kassis(bin, ['sync', '--profile=addon-coding-agent'], addonDir);
   kassis(bin, ['attest'], addonDir);
   fillAttestation(addonDir);
@@ -151,12 +144,17 @@ function certifyOnce(addonDir, specs, signAndPackage) {
 }
 
 const PACKAGE_DIRS = [
+  ['@kassis/addon-api', 'addon-api'],
+  ['@kassis/adk-protocol', 'adk-protocol'],
+  ['@kassis/mcp-contract', 'mcp-contract'],
+  ['@kassis/adk-ui', 'adk-ui'],
   ['@kassis/addon-sdk', 'addon-sdk'],
   ['@kassis/addon-testkit', 'addon-testkit'],
   ['@kassis/addon-ui', 'addon-ui'],
   ['@kassis/host-sdk', 'host-sdk'],
   ['@kassis/agent-kit', 'agent-kit'],
   ['@kassis/addon-cli', 'addon-cli'],
+  ['@kassis/adk-core', 'adk-core'],
 ];
 
 function packedFile(destination, stdout) {
