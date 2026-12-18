@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Require the declared ingest permission on message submission. This tier 2 code change distinguishes the write from the shared view gate. It grants no additional access.
+
 ## 0.1.0
 
 - BRD-ADK-001 Mode A. Own schema `addon_acme_swift_approval`, tables `swift_messages` and `swift_message_history`.

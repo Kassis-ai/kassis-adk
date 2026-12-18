@@ -139,6 +139,11 @@ describe('lab reference addon', () => {
       );
       const verified = verifyManifest(signed.archive, key.publicKeyDerHex);
       expect(verified.ok).toBe(true);
+      for (const entry of [verified.manifest.entrypoints.main, verified.manifest.contributions.mcp.entry,
+        'frontend/dist/' + verified.manifest.ui.entryFile]) {
+        expect(readStoredEntry(signed.archive, entry)).toEqual(fs.readFileSync(path.join(signed.addonDir, entry)));
+      }
+      expect(verified.manifest.uiContentHash).toMatch(/^sha256-/);
       expect(verified.manifest.signing.keyId).toBe(key.fingerprint);
       expect(readStoredEntry(signed.archive, 'sbom.json')).toBeTruthy();
       const released = await signLabFixtureRelease({
