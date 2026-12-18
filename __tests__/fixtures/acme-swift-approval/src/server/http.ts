@@ -49,12 +49,7 @@ function detailId(path: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-async function policyStatus(ctx: AddonContext, res: ResponseLike): Promise<void> {
-  const enforced = await ctx.core.approvals.isEnforced(SUBJECT);
-  if (!enforced) {
-    res.status(503).json({ ok: false, reason: 'Approval policy is not enforced' });
-    return;
-  }
+function policyStatus(res: ResponseLike): void {
   res.status(200).json({ ok: true, subjectType: SUBJECT });
 }
 
@@ -65,7 +60,7 @@ export function createDispatcher(ctx: AddonContext): (req: RequestLike, res: Res
     const path = req.path ?? req.url ?? '/';
     const method = (req.method ?? 'GET').toUpperCase();
     if (method === 'GET' && path === '/release-policy') {
-      await policyStatus(ctx, res);
+      policyStatus(res);
       return;
     }
     if (method === 'POST' && path === '/messages') {

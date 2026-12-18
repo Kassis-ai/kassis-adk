@@ -1,3 +1,4 @@
+import { approvalContractCases } from './approvals/cases.mjs';
 import { hostApiCases } from './cases/hostApi.mjs';
 import { importMapCases } from './cases/importMap.mjs';
 import { isolationCases } from './isolation/cases.mjs';
@@ -63,6 +64,7 @@ export async function runHostConformance(options) {
     ...tableAreaCases(snapshot),
     ...uiRegistrationCases(snapshot),
     ...isolationCases(snapshot),
+    ...approvalContractCases(snapshot),
   ];
   return { ok: cases.every((row) => row.status === 'ok'), cases };
 }

@@ -584,7 +584,6 @@ export interface TestCoreFacades {
     // (undocumented)
     readonly approvals: {
         guard(principal: TestPrincipal, input: JsonObject): Promise<{ readonly status: 'allowed' }>;
-        isEnforced(subjectType: string): Promise<boolean>;
         registerApplier(subjectType: string, applier: unknown): Disposable;
         applyRegistered(outcome: JsonObject): Promise<void>;
     };

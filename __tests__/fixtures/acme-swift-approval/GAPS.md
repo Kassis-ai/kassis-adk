@@ -12,11 +12,11 @@ Needed: the host re-reads configuration into the running child when the row is s
 
 ## GAP FR-60
 
-`health.path` (`/health`) is answered by the tier 2 runner (`{ ok, ready, initError }`). Addon code does not see that request, so it cannot return 503 when `ctx.core.approvals.isEnforced` is false.
+`health.path` (`/health`) is answered by the tier 2 runner (`{ ok, ready, initError }`). Addon code does not see that request.
 
-The addon does expose `GET /release-policy`, which returns 200 or 503 from `isEnforced`. That route is not `health.path`.
+`GET /release-policy` returns 200 with the registered subject type. It is not `health.path`.
 
-Needed: the runner calls an addon health handler, or the host health check includes the approval-policy result.
+Needed: the runner calls an addon health handler when the operator wants a route the addon owns.
 
 ## GAP NFR-03 and live HTTP
 

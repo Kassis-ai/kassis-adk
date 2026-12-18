@@ -25,7 +25,7 @@ P1 and P2 are the data and approval facades this addon calls (`ctx.data`, `ctx.c
 | AT-13 | blocked live / pass in unit | Expiry with `expiryHours: 1` marks an old pending row EXPIRED. A second run is a no-op. |
 | AT-14 | blocked | FR-57. Configuration is frozen at initialize. |
 | AT-15 | blocked live / pass in unit | Manifest declares `settingsTabs[].permissions`. Live Settings was not opened. |
-| AT-16 | blocked | FR-60. Runner health is not the addon's policy check. `GET /release-policy` is the addon probe. |
+| AT-16 | blocked | FR-60. Runner health is not an addon route. `GET /release-policy` returns the registered subject type. |
 | AT-17 | blocked live / pass in unit | `contributions.mcp` and `tools` export; see `test/mcp/list-pending.mcp.test.ts`. Live MCP call not run. |
 | AT-18 | blocked live / pass in unit | Audit and event JSON from the unit ingest and decision do not contain `Lab Customer AG`. |
 | AT-19 | blocked | No lab restart. |

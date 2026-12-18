@@ -13,12 +13,14 @@ aliases:
     evidence pack,
     host conformance,
     isolation probe,
+    approvals.register,
+    approvals.engine-only,
   ]
 touches: [packages, tests, docs]
 related: [addon-sdk, reference-addon, clean-room]
 owns:
   - packages/addon-testkit/**
-verified: 2026-12-16
+verified: 2026-12-18
 ---
 
 # Addon testkit
@@ -37,7 +39,7 @@ verified: 2026-12-16
 
 ## Where it lives
 
-- Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`, `isolation/`).
+- Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`, `isolation/`, `approvals/`). `approvals/cases.mjs` checks the catalog. `approvals/registration.mjs` checks `describe` and `ctx.principal`.
 - `isolation/`: probe manifests and operations sent to `POST /api/v1/adk/conformance/isolation`. The host answers with its guard decision and runs nothing. `*.test-support.mjs` is test code and is left out of `dist/` by `tsconfig.json`.
 - Lab publisher key: `packages/addon-testkit/fixtures/lab-publisher.pub`. The release writes the signed lab addon into `dist/fixtures/`.
 - Docs: `docs/developer/technical/adk/maintainers.md` for the live lab.

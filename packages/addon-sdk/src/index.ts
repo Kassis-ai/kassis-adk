@@ -103,6 +103,7 @@ export type {
 export type {
   ApprovalActor,
   ApprovalApplier,
+  ApprovalApplierContext,
   ApprovalGuardInput,
   ApprovalGuardResult,
   ApprovalOutcome,

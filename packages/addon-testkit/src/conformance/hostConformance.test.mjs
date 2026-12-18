@@ -171,6 +171,8 @@ describe('runHostConformance', () => {
         'isolation.non-owned-ddl',
         'isolation.undeclared-host-service',
         'isolation.declared-access',
+        'approvals.register',
+        'approvals.engine-only',
       ]) {
         expect(ids).toContain(id);
       }

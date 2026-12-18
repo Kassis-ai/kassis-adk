@@ -1,7 +1,7 @@
 import type {
   AddonContext,
   AddonPrincipal,
-  ApprovalOutcome,
+  ApprovalApplierContext,
   JsonObject,
   RecordTypeDefinition,
 } from '@kassis/addon-sdk';
@@ -15,24 +15,6 @@ const SUBJECT = 'acme-swift-approval.message';
 const RESOURCE = 'acme:swift-message';
 
 type RecordArg = string | { readonly id?: string };
-
-function principalOf(value: unknown, outcome: ApprovalOutcome): AddonPrincipal {
-  if (value && typeof value === 'object' && 'kind' in value && 'userId' in value) {
-    return value as AddonPrincipal;
-  }
-  return {
-    kind: 'user',
-    userId: outcome.decidedBy.userId,
-    email: outcome.decidedBy.email,
-  } as AddonPrincipal;
-}
-
-function outcomeOf(value: unknown): ApprovalOutcome | null {
-  if (!value || typeof value !== 'object') return null;
-  const record = value as Partial<ApprovalOutcome>;
-  if (typeof record.subjectId !== 'string' || !record.decidedBy) return null;
-  return record as ApprovalOutcome;
-}
 
 function publicFields(message: SwiftMessage): JsonObject {
   return {
@@ -106,26 +88,23 @@ export async function registerApprovals(ctx: AddonContext): Promise<void> {
       decide: ['acme-swift-approval.approve'],
       configure: ['acme-swift-approval.admin'],
     },
-    load: async (_principal: AddonPrincipal, args: { subjectId?: string } | string) => {
-      const subjectId = typeof args === 'string' ? args : (args.subjectId ?? '');
+    load: async (subjectId: string): Promise<JsonObject | null> => {
       const message = await getMessage(ctx, subjectId);
       return message ? publicFields(message) : null;
     },
-    resolveMakers: async (_principal: AddonPrincipal, args: { subject?: JsonObject }) => {
-      const submitted = args.subject?.submittedBy;
+    resolveMakers: async (subject: JsonObject): Promise<number[]> => {
+      const submitted = subject.submittedBy;
       const id = typeof submitted === 'string' ? Number(submitted) : Number.NaN;
       return Number.isInteger(id) ? [id] : [];
     },
-    onApproved: async (principal: AddonPrincipal, outcome: ApprovalOutcome) => {
-      const decided = outcomeOf(outcome) ?? outcome;
-      await applyDecision(ctx, principalOf(principal, decided), decided, 'APPROVED');
+    onApproved: async (applyCtx: ApprovalApplierContext): Promise<void> => {
+      await applyDecision(ctx, applyCtx.principal, applyCtx, 'APPROVED');
     },
-    onRejected: async (principal: AddonPrincipal, outcome: ApprovalOutcome) => {
-      const decided = outcomeOf(outcome) ?? outcome;
-      await applyDecision(ctx, principalOf(principal, decided), decided, 'REJECTED');
+    onRejected: async (applyCtx: ApprovalApplierContext): Promise<void> => {
+      await applyDecision(ctx, applyCtx.principal, applyCtx, 'REJECTED');
     },
-  } as unknown as Parameters<AddonContext['extend']['registerApprovable']>[0]);
-  await ctx.core.approvals.registerApplier(SUBJECT, async (outcome) => {
-    await applyDecision(ctx, principalOf(outcome, outcome), outcome, 'APPROVED');
+  });
+  await ctx.core.approvals.registerApplier(SUBJECT, async (applyCtx) => {
+    await applyDecision(ctx, applyCtx.principal, applyCtx, 'APPROVED');
   });
 }

@@ -60,7 +60,6 @@ function held(requestId: string) {
 
 function bind(ctx: AddonContext, memory = createMemoryData()): ReturnType<typeof createMemoryData> {
   ctx.data = memory as unknown as AddonContext['data'];
-  ctx.core.approvals.isEnforced = async () => true;
   ctx.core.approvals.guard = held('req-1') as AddonContext['core']['approvals']['guard'];
   return memory;
 }

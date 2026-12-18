@@ -237,7 +237,7 @@ The settings are declared as `config.schema` in the manifest. Kassis validates t
 
 | ID    | Pri | Requirement                                                                                                                                                                                                              |
 | ----- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| FR-60 | M   | A health route (`health.path`) returns 200 when the addon is initialised and the approval policy is enforced (`ctx.core.approvals.isEnforced('acme-swift-approval.message')`). It returns 503 with the reason otherwise. |
+| FR-60 | M   | `health.path` is answered by the tier 2 runner. `GET /release-policy` returns 200 with the registered subject type. |
 | FR-61 | C   | An MCP tool `acme-swift-approval.list_pending` returns up to 25 pending messages (id, reference, amount, currency, highValue), without `rawText`. It is read only and gated by `acme-swift-approval.view`.               |
 
 ---
@@ -298,7 +298,7 @@ Unique `(sender_bic, reference)`, plus indexes on `status` and `received_at`.
 
 | Need                                                                        | Core capability       | Through                                                                                                                      |
 | --------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Four-eyes decision, approver eligibility, maker exclusion, decision history | Approval engine       | `ctx.core.approvals.guard`, `registerApplier`, `isEnforced`; `useApprovalInbox`, `ApprovalStatusPanel` in `@kassis/host-sdk` |
+| Four-eyes decision, approver eligibility, maker exclusion, decision history | Approval engine       | `ctx.core.approvals.guard`, `registerApplier`; the applier reads `ctx.principal`; `useApprovalInbox`, `ApprovalStatusPanel` in `@kassis/host-sdk` |
 | Who did what                                                                | Audit log             | `ctx.audit.record`, `audit.actions`                                                                                          |
 | Telling other systems                                                       | Event bus             | `ctx.events.publish`, `events.publishes`                                                                                     |
 | Telling approvers                                                           | Notifications         | `ctx.notify.send`                                                                                                            |

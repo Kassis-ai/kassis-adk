@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Require the declared ingest permission on message submission. This tier 2 code change distinguishes the write from the shared view gate. It grants no additional access.
+- `GET /release-policy` returns the registered subject type. The registered applier and the outcome hooks use `ctx.principal` from the engine.
 
 ## 0.1.0
 

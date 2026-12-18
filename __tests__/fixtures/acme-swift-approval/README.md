@@ -24,7 +24,7 @@ Install the signed package with `kassis-addon deploy --instance=<lab>` after the
 - `POST /api/v1/addons/acme-swift-approval/enable`
 - `POST /api/v1/addons/acme-swift-approval/disable`
 
-The shared tier 2 mount requires view access. For `POST /messages`, the dispatcher also checks the authenticated user's ingest grant before reading the payload. A viewer without that grant receives 403. Use `GET /api/v1/addons/acme-swift-approval/release-policy` to check approval policy readiness separately.
+The shared tier 2 mount requires view access. For `POST /messages`, the dispatcher also checks the authenticated user's ingest grant before reading the payload. A viewer without that grant receives 403. `GET /api/v1/addons/acme-swift-approval/release-policy` returns the registered subject type.
 
 ## Develop
 
