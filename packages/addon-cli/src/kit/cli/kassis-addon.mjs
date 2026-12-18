@@ -265,9 +265,10 @@ try {
     if (!result.ok) printIssues(result.issues);
     else printSuccess(command, result.data);
   }
-  process.exit(result.ok ? 0 : 1);
+  // Let Node drain piped JSON before the process exits.
+  process.exitCode = result.ok ? 0 : 1;
 } catch (error) {
   const message = error instanceof Error ? error.message : 'command failed';
   process.stderr.write(`${message}\n`);
-  process.exit(1);
+  process.exitCode = 1;
 }
