@@ -1,4 +1,5 @@
 import { browserExternals } from './browserExternals.mjs';
+import { loadContractSnapshot } from './contributions/snapshot.mjs';
 import { hostFetch } from './hostFetch.mjs';
 import { readImportMap } from './importMap.mjs';
 import { loadIsolationSnapshot } from './isolation/snapshot.mjs';
@@ -20,6 +21,7 @@ export async function loadHostSnapshot(baseUrl, token) {
   const mcpTool = await hostFetch(baseUrl, toolPath, { token, method: 'POST', body: {} });
   const anonymousMcp = await hostFetch(baseUrl, toolPath, { method: 'POST', body: {} });
   const isolation = await loadIsolationSnapshot(baseUrl, token);
+  const contracts = await loadContractSnapshot(baseUrl, token, catalog);
   const externals = browserExternals();
   const importMap = page.status === 200 ? readImportMap(page.text) : null;
   /** @type {Record<string, { status: number, text: string, exports: string[] }>} */
@@ -47,6 +49,7 @@ export async function loadHostSnapshot(baseUrl, token) {
     mcpTool,
     anonymousMcp,
     isolation,
+    contracts,
     externals,
     importMap,
     modules,

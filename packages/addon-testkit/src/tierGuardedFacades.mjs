@@ -26,6 +26,11 @@ export function createTierGuardedCapabilities(tier) {
       assertCtxMethodAllowed(tier, 'ctx.capabilities.consume');
       return null;
     },
+    /** Like a host with no provider that offers `forCaller`: the answer is null. */
+    consumeFor() {
+      assertCtxMethodAllowed(tier, 'ctx.capabilities.consumeFor');
+      return null;
+    },
     provide() {
       assertCtxMethodAllowed(tier, 'ctx.capabilities.provide');
       return disposable();

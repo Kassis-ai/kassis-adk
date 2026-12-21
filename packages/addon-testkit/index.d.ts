@@ -204,6 +204,8 @@ export interface Disposable {
 export interface TestCapabilitiesFacade {
   get(capability: string): Promise<unknown>;
   consume(capability: string): Promise<unknown>;
+  /** Answers null, like a host where no provider offers the capability for a caller. */
+  consumeFor(principal: unknown, capability: string): null;
   provide(capability: string, handler: unknown): Disposable;
   register(capability: string, handler: unknown): Disposable;
 }
@@ -527,3 +529,62 @@ export function runHostConformance(options: {
   readonly baseUrl: string;
   readonly token: string;
 }): Promise<HostConformanceReport>;
+
+/** A caller as a host builds it. Structurally an `AddonCaller` of `@kassis/addon-sdk`. */
+export interface TestCaller {
+  readonly principal: {
+    readonly kind: 'user' | 'service';
+    readonly userId: number | null;
+    readonly email: string | null;
+  };
+  readonly permissions: readonly string[];
+  readonly departmentIds: readonly number[];
+  readonly jurisdictionCodes: readonly string[];
+  readonly clearance: string | null;
+}
+
+/** A signed-in user (id 7) with no permission and no scope, unless overridden. */
+export function testCaller(overrides?: Partial<TestCaller>): TestCaller;
+
+/** The addon's own service principal as a caller: no person asked. */
+export function testServiceCaller(): TestCaller;
+
+/** `ok` is false when `issues` is not empty. Issues never quote record text. */
+export interface ContributionExercise {
+  readonly ok: boolean;
+  readonly issues: readonly string[];
+}
+
+/**
+ * Checks an outcome counts registration and calls `count` three times: without a caller and
+ * with a service caller (both must be refused), then as `caller`.
+ */
+export function exerciseOutcomeCounts(
+  contribution: object,
+  input?: { readonly caller?: TestCaller; readonly query?: Readonly<Record<string, unknown>> }
+): Promise<ContributionExercise & { readonly result: unknown }>;
+
+/** Shape problems of one answer of an index text `read`. An empty list means it is valid. */
+export function indexRecordTextIssues(record: unknown, resourceType: string): string[];
+
+/**
+ * Checks a change operation. `preview` and `apply` must refuse a missing caller and a service
+ * caller. Only `preview` runs as a user, so nothing is written.
+ */
+export function exerciseChangeOperation(
+  definition: object,
+  input?: {
+    readonly target?: { readonly resourceType: string; readonly id: string } | null;
+    readonly args?: Readonly<Record<string, unknown>>;
+    readonly caller?: TestCaller;
+  }
+): Promise<ContributionExercise & { readonly preview: unknown }>;
+
+/**
+ * Checks an analytics contributor that filters by viewer: `viewerScoped` is true, a pull
+ * without a signed-in viewer is refused, and a pull as `viewer` returns rows.
+ */
+export function exerciseViewerAnalytics(
+  contributor: object,
+  input?: { readonly viewer?: TestCaller }
+): Promise<ContributionExercise & { readonly rows: Readonly<Record<string, unknown>> }>;

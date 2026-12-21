@@ -1,0 +1,99 @@
+/**
+ * Test support, not published (tsconfig excludes *.test-support.mjs). A minimal host policy for
+ * the contract probe endpoint, written from the contract and the SDK resolvers, so the tests
+ * run the probes against the intended meaning and not an echo of the expectations.
+ */
+import { manifestChangePolicy, manifestRecordTextPolicy } from '@kassis/addon-sdk';
+
+/**
+ * Each flag is one way a host gets the contract wrong.
+ * @typedef {object} FakeContractOptions
+ * @property {boolean} [answerWithoutCaller] run a handler when no user asked
+ * @property {boolean} [copyEverything] index text of any declared type
+ * @property {boolean} [storedAccessDecision] show a passage without asking the record's access check
+ * @property {boolean} [modelEverything] send text of any type to a model
+ * @property {boolean} [allowNoPreview] register an operation that has no preview
+ * @property {boolean} [ignoreNever] register and propose an operation listed in changes.never
+ * @property {boolean} [applyUnconfirmed] apply whatever the proposal state is
+ * @property {boolean} [serveUnscoped] serve rows of a contributor that does not filter by viewer
+ * @property {boolean} [anyPrincipal] accept a principal issued to another addon
+ * @property {boolean} [refuseAll]
+ */
+
+/**
+ * @param {Record<string, unknown>} probe
+ * @param {FakeContractOptions} options
+ */
+function callerProblem(probe, options) {
+  return probe.caller === 'user' || options.answerWithoutCaller ? null : 'KADK-618';
+}
+
+/**
+ * @param {unknown} key
+ * @param {unknown} manifest
+ * @param {FakeContractOptions} options
+ */
+function changeKeyProblem(key, manifest, options) {
+  const policy = manifestChangePolicy(manifest);
+  if (policy.never.includes(String(key))) return options.ignoreNever ? null : 'KADK-227';
+  return policy.operations.includes(String(key)) ? null : 'KADK-226';
+}
+
+/**
+ * @param {Record<string, unknown>} probe
+ * @param {unknown} manifest
+ * @param {FakeContractOptions} options
+ * @returns {string | null}
+ */
+function decide(probe, manifest, options) {
+  if (options.refuseAll) return 'KADK-618';
+  const text = manifestRecordTextPolicy(manifest).find((row) => row.type === probe.resourceType);
+  switch (probe.kind) {
+    case 'registerOutcomeCounts':
+      return text ? null : 'KADK-617';
+    case 'outcomeCounts':
+    case 'previewChange':
+      return callerProblem(probe, options);
+    case 'registerIndexText':
+      if (!text) return 'KADK-617';
+      return text.searchIndex === 'copy' || options.copyEverything ? null : 'KADK-620';
+    case 'showPassage':
+      if (callerProblem(probe, options)) return 'KADK-618';
+      if (options.storedAccessDecision) return null;
+      return probe.recordAccess === true && probe.alsoRequiresAccess === true ? null : 'KADK-616';
+    case 'sendToModel':
+      return text?.aiText || options.modelEverything ? null : 'KADK-621';
+    case 'registerChangeOperation':
+      if ((probe.preview !== true || probe.apply !== true) && !options.allowNoPreview) return 'KADK-228';
+      return changeKeyProblem(probe.key, manifest, options);
+    case 'proposeChange':
+      return changeKeyProblem(probe.key, manifest, options);
+    case 'applyChange':
+      if (callerProblem(probe, options)) return 'KADK-618';
+      return probe.proposal === 'confirmed' || options.applyUnconfirmed ? null : 'KADK-619';
+    case 'analyticsPull':
+      if (callerProblem(probe, options)) return 'KADK-618';
+      return probe.viewerScoped === true || options.serveUnscoped ? null : 'KADK-618';
+    case 'consume':
+      return probe.callerRequired === true && !options.answerWithoutCaller ? 'KADK-618' : null;
+    case 'consumeFor':
+      return probe.principal === 'own' || options.anyPrincipal ? null : 'KADK-611';
+    default:
+      return 'KADK-219';
+  }
+}
+
+/**
+ * Answers one probe request body.
+ * @param {{ manifest?: unknown, probes?: unknown }} body
+ * @param {FakeContractOptions} [options]
+ */
+export function answerContractProbes(body, options = {}) {
+  const probes = Array.isArray(body.probes) ? body.probes : [];
+  return {
+    results: probes.map((probe) => {
+      const code = decide(probe, body.manifest, options);
+      return { id: probe.id, refused: code !== null, code };
+    }),
+  };
+}
