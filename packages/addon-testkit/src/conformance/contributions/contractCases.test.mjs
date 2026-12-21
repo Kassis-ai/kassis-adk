@@ -110,6 +110,10 @@ describe('host feature conformance cases', () => {
       'contracts.analytics.viewer',
       'contracts.capabilities.caller',
       'contracts.changes.operations',
+      'contracts.owners.access',
+      'contracts.owners.flagAccess',
+      'contracts.records.outsider',
+      'contracts.records.viewPermissions',
       'contracts.search.indexText',
       'contracts.search.outcomeCounts',
     ]);
@@ -163,6 +167,31 @@ describe('host feature conformance cases', () => {
 
   it('fails a host that accepts a principal issued to another addon', () => {
     expect(failing({ anyPrincipal: true })).toEqual(['contracts.capabilities.caller']);
+  });
+
+  it('fails a host that opens a type which lists no view permission', () => {
+    const cases = contractCases(snapshotFor(HOST_FEATURE_IDS, { openUnlistedTypes: true }));
+    const row = cases.find((item) => item.id === 'contracts.records.viewPermissions');
+    expect(row?.detail).toContain('records.type.none-listed: allowed, expected KADK-622');
+    expect(row?.detail).toContain('records.type.none-listed-all-permissions: allowed');
+  });
+
+  it('fails a host that opens a record for an outsider on any path', () => {
+    const cases = contractCases(snapshotFor(HOST_FEATURE_IDS, { ignoreRecordAccess: true }));
+    const detail = cases.find((item) => item.id === 'contracts.records.outsider')?.detail ?? '';
+    for (const via of ['open', 'search', 'preview', 'related']) {
+      expect(detail).toContain(`records.${via}.outsider: allowed, expected KADK-616`);
+    }
+  });
+
+  it('fails a host that opens an owner type without a rule', () => {
+    expect(failing({ ignoreMissingOwnerRule: true })).toEqual(['contracts.owners.access', 'contracts.owners.flagAccess']);
+  });
+
+  it('fails a host that does not tell the owner rule about an edit', () => {
+    const cases = contractCases(snapshotFor(HOST_FEATURE_IDS, { ownerActionNotPassed: true }));
+    const row = cases.find((item) => item.id === 'contracts.owners.flagAccess');
+    expect(row?.detail).toBe('owners.flagAccess.flaggable.edit-by-viewer: allowed, expected KADK-616');
   });
 
   it('fails a host that refuses everything', () => {

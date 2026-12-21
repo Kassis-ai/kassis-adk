@@ -40,6 +40,20 @@ describe('checkManifestDirectory', () => {
     }
   });
 
+  it('warns about a record type that nobody can open, without failing the check', () => {
+    const manifest = structuredClone(validManifest) as { resourceTypes: Record<string, unknown>[] };
+    delete manifest.resourceTypes[0]?.viewPermissions;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adk-manifest-check-'));
+    try {
+      writeManifest(dir, manifest);
+      expect(checkManifestDirectory(dir).map(({ code, severity }) => ({ code, severity }))).toEqual([
+        { code: 'KADK-133', severity: 'warning' },
+      ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('reports KADK-504 when ui.entryFile includes a slash', () => {
     const manifest = {
       ...structuredClone(validManifest),

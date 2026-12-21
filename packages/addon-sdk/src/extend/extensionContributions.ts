@@ -1,7 +1,8 @@
 /**
  * Inputs of ctx.extend, the host extension points bound to the calling addon: none of them
  * takes `addonName`. Where a host registration type has the same shape, the host type is
- * `<Contribution> & { addonName: string }`. Approval registration lives in `approvableContract.ts`.
+ * `<Contribution> & { addonName: string }`. Approval registration lives in `approvableContract.ts`,
+ * owner types (documents, party links, flags) in `ownerContributions.ts`.
  * Types marked "host-specific" differ from the host's (which use Prisma or untyped values); the host adapts.
  */
 import type { JsonObject, JsonValue } from '../json.js';
@@ -93,19 +94,6 @@ export type EmployeeDirectoryProvider = {
 
 export type EmployeeDirectoryContribution = {
   provider: EmployeeDirectoryProvider;
-};
-
-/** A record type documents can be attached to. `prismaModel` names a model the host client can read. */
-export type DocumentableContribution = {
-  ownerType: string;
-  label: string;
-  idField: string;
-  allowedCategories: string[];
-  prismaModel: string;
-  select: Record<string, boolean>;
-  idCast: 'integer' | 'string';
-  docProp: string;
-  existenceChecker: (id: string | number) => Promise<boolean>;
 };
 
 export type QuestionnaireRegistryActor = {
@@ -232,11 +220,6 @@ export type QuestionnairePackImportResult = {
   created: boolean;
 };
 
-export type LinkableContribution = {
-  ownerType: string;
-  allowedRoles?: string[];
-};
-
 export type CommunicableContribution = {
   /** One of the addon's manifest resourceTypes (email owner type). */
   type: string;
@@ -268,26 +251,15 @@ export type DeletableContribution = {
   descriptor: DeletableDescriptor;
 };
 
-export type ResourceId = string | number;
-
-export type FlaggableResourceModel = {
-  findUnique: (args: { where: { id: ResourceId } }) => Promise<{ id: ResourceId } | null>;
-  findMany: (args: {
-    where: { id: { in: ResourceId[] } };
-    select?: Record<string, boolean>;
-    take?: number;
-  }) => Promise<Array<{ id: ResourceId }>>;
-};
-
-/** Host-specific: the host's snapshot strategy returns an untyped value. */
-export type FlaggableContribution = {
-  ownerType: string;
-  config: {
-    resourceModel: () => FlaggableResourceModel;
-    idType?: 'int' | 'uuid';
-    snapshotStrategy?: (ownerId: ResourceId) => Promise<JsonObject | null>;
-  };
-};
+export type {
+  DocumentableContribution,
+  FlaggableContribution,
+  FlaggableResourceModel,
+  LinkableContribution,
+  OwnerAccessAction,
+  OwnerAccessRule,
+  ResourceId,
+} from './ownerContributions.js';
 
 export type {
   ApprovalDescribe,

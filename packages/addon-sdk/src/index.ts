@@ -200,6 +200,11 @@ export {
 
 export type { AddonExtensionPoints } from './extend/addonExtensionPoints.js';
 export type * from './extend/extensionContributions.js';
+export {
+  ownerAccessAllows,
+  ownerAccessFinding,
+  type OwnerAccessRegistration,
+} from './extend/ownerContributions.js';
 export { viewerScopedAnalytics } from './extend/analyticsContract.js';
 export type * from './extend/searchContract.js';
 export type * from './extend/changeContract.js';
@@ -221,6 +226,11 @@ export {
   type ManifestResourceSensitivity,
   type ManifestSearchIndexMode,
 } from './manifest/manifestV2Catalog.js';
+export {
+  manifestAccessFindings,
+  manifestRecordViewPolicy,
+  type ManifestRecordViewPolicy,
+} from './manifest/manifestV2Access.js';
 export {
   manifestChangePolicy,
   manifestRecordTextPolicy,

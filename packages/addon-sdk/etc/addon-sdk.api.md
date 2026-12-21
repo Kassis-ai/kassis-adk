@@ -1406,6 +1406,7 @@ export type DocumentableContribution = {
     idCast: 'integer' | 'string';
     docProp: string;
     existenceChecker: (id: string | number) => Promise<boolean>;
+    canAccessOwner?: OwnerAccessRule;
 };
 
 // Warning: (ae-missing-release-tag) "DocumentCreateInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1728,6 +1729,7 @@ export type FlaggableContribution = {
         idType?: 'int' | 'uuid';
         snapshotStrategy?: (ownerId: ResourceId) => Promise<JsonObject | null>;
     };
+    canAccessOwner?: OwnerAccessRule;
 };
 
 // Warning: (ae-missing-release-tag) "FlaggableResourceModel" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1889,7 +1891,7 @@ export type GuardrailLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.operations', 'search.indexText', 'search.outcomeCounts'];
+export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.operations', 'owners.access', 'owners.flagAccess', 'records.outsider', 'records.viewPermissions', 'search.indexText', 'search.outcomeCounts'];
 
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_METHODS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2293,6 +2295,7 @@ export type LifecycleIdCast = 'integer' | 'string';
 export type LinkableContribution = {
     ownerType: string;
     allowedRoles?: string[];
+    canAccessOwner?: OwnerAccessRule;
 };
 
 // Warning: (ae-missing-release-tag) "LinkedEntityMax" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2506,6 +2509,11 @@ export const MANIFEST_SEARCH_INDEX_MODES: readonly ['copy', 'inPlace', 'none'];
 //
 // @public
 export const MANIFEST_V1_FIELD_HOMES: Readonly<Record<string, string>>;
+
+// Warning: (ae-missing-release-tag) "manifestAccessFindings" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestAccessFindings(manifest: unknown): KadkIssue[];
 
 // Warning: (ae-forgotten-export) The symbol "ItemOf" needs to be exported by the entry point index.d.ts
 // Warning: (ae-missing-release-tag) "ManifestAuditActions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2728,6 +2736,20 @@ export interface ManifestRecordTextPolicy {
 // @public
 export function manifestRecordTextPolicy(manifest: unknown): readonly ManifestRecordTextPolicy[];
 
+// Warning: (ae-missing-release-tag) "ManifestRecordViewPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ManifestRecordViewPolicy {
+    // (undocumented)
+    readonly type: string;
+    readonly viewPermissions: readonly string[];
+}
+
+// Warning: (ae-missing-release-tag) "manifestRecordViewPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestRecordViewPolicy(manifest: unknown): readonly ManifestRecordViewPolicy[];
+
 // Warning: (ae-missing-release-tag) "ManifestResourceRelation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -2775,7 +2797,6 @@ export interface ManifestResourceType {
     readonly type: string;
     // (undocumented)
     readonly urlTemplate?: string;
-    // (undocumented)
     readonly viewPermissions?: readonly string[];
 }
 
@@ -3019,6 +3040,34 @@ export type OutcomeCountsResult = {
     readonly groups: readonly OutcomeCount[];
     readonly truncated: boolean;
 };
+
+// Warning: (ae-missing-release-tag) "OwnerAccessAction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OwnerAccessAction = 'view' | 'edit';
+
+// Warning: (ae-missing-release-tag) "ownerAccessAllows" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function ownerAccessAllows(contribution: OwnerAccessRegistration, caller: AddonCaller | null | undefined, ownerId: string, action: OwnerAccessAction): Promise<boolean>;
+
+// Warning: (ae-missing-release-tag) "ownerAccessFinding" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function ownerAccessFinding(contribution: OwnerAccessRegistration): KadkIssue | null;
+
+// Warning: (ae-missing-release-tag) "OwnerAccessRegistration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OwnerAccessRegistration = {
+    readonly ownerType: string;
+    readonly canAccessOwner?: OwnerAccessRule | undefined;
+};
+
+// Warning: (ae-missing-release-tag) "OwnerAccessRule" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OwnerAccessRule = (caller: AddonCaller, ownerId: string, action: OwnerAccessAction) => Promise<boolean>;
 
 // Warning: (ae-missing-release-tag) "OwnerFlag" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

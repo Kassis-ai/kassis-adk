@@ -191,6 +191,7 @@ export interface ManifestResourceType {
   readonly searchIndex?: ManifestSearchIndexMode;
   /** True when text of this type may be sent to a model. Absent means false. */
   readonly aiText?: boolean;
+  /** Any one of these opens the type. None listed means nobody can open it (KADK-133). */
   readonly viewPermissions?: readonly string[];
   readonly access?: string;
   readonly table?: string;

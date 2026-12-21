@@ -7,6 +7,10 @@ export const HOST_FEATURE_IDS = [
   'analytics.viewer',
   'capabilities.caller',
   'changes.operations',
+  'owners.access',
+  'owners.flagAccess',
+  'records.outsider',
+  'records.viewPermissions',
   'search.indexText',
   'search.outcomeCounts',
 ] as const;
@@ -18,6 +22,10 @@ export const HOST_FEATURE_METHODS: Readonly<Record<HostFeatureId, readonly strin
   'analytics.viewer': [],
   'capabilities.caller': ['ctx.capabilities.consumeFor'],
   'changes.operations': ['ctx.extend.registerChangeOperation'],
+  'owners.access': [],
+  'owners.flagAccess': [],
+  'records.outsider': [],
+  'records.viewPermissions': [],
   'search.indexText': ['ctx.extend.registerIndexText'],
   'search.outcomeCounts': ['ctx.extend.registerOutcomeCounts'],
 };

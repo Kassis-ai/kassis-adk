@@ -588,3 +588,56 @@ export function exerciseViewerAnalytics(
   contributor: object,
   input?: { readonly viewer?: TestCaller }
 ): Promise<ContributionExercise & { readonly rows: Readonly<Record<string, unknown>> }>;
+
+/** Every way a record can reach a person: the handler names `exerciseOutsiders` knows. */
+export const OUTSIDER_HANDLERS: readonly [
+  'open',
+  'search',
+  'preview',
+  'related',
+  'outcomeCounts',
+  'changePreview',
+  'changeApply',
+  'analytics',
+  'capability',
+];
+
+/**
+ * Calls one handler or route of the addon for one known record as `caller`. A throw, a 401, 403
+ * or 404 `status`, `null`, an empty list and zero counts all mean "got nothing".
+ */
+export type OutsiderHandler = (caller: TestCaller) => unknown;
+
+/** How the record type is reached in the addon's own test, and who may open the test record. */
+export interface OutsiderSubject {
+  /** A caller who may open the test record. */
+  readonly insider: TestCaller;
+  /** A caller who may not. Default: `testCaller()`, a signed-in user with no permission. */
+  readonly outsider?: TestCaller;
+  /** Names from `OUTSIDER_HANDLERS`, or any other name for a further route of the type. */
+  readonly handlers: Readonly<Record<string, OutsiderHandler>>;
+  /**
+   * Why a required handler is left out. `open` is always required, `search` and `preview` when
+   * the manifest gives the type that ability.
+   */
+  readonly skip?: Readonly<Record<string, string>>;
+  /** True when the answer contains the test record. Give it when an answer is never empty. */
+  readonly sees?: (answer: unknown, handler: string) => boolean;
+}
+
+export interface OutsiderCheck {
+  readonly type: string;
+  readonly handler: string;
+  readonly outsider: 'refused' | 'nothing' | 'answered' | 'broken';
+  readonly insider: 'refused' | 'nothing' | 'answered' | 'broken';
+}
+
+/**
+ * Runs every given handler of every record type of the manifest as an outsider and as an
+ * insider. The outsider must be refused or get nothing. The insider must get the record. A
+ * declared type without an entry in `records` is an issue.
+ */
+export function exerciseOutsiders(input: {
+  readonly manifest: unknown;
+  readonly records: Readonly<Record<string, OutsiderSubject>>;
+}): Promise<ContributionExercise & { readonly checked: readonly OutsiderCheck[] }>;

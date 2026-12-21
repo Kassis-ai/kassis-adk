@@ -18,6 +18,20 @@ function middleware(_op) {
 }
 
 /**
+ * A guard that names no permission lets nobody in. The host throws when it is mounted, so the
+ * fake does too.
+ * @param {string} method
+ * @param {readonly string[]} permissions
+ */
+function permissionGuard(method, permissions) {
+  const named = Array.isArray(permissions) && permissions.length > 0;
+  if (!named || !permissions.every((name) => typeof name === 'string' && name.trim() !== '')) {
+    throw new Error(`ctx.routes.guards.${method} needs at least one permission`);
+  }
+  return middleware(`${method}:${permissions.join(',')}`);
+}
+
+/**
  * @param {object[]} recorded
  * @returns {object}
  */
@@ -82,8 +96,8 @@ export function attachTier1FacadeMethods(facades, recorded) {
   };
   routes.guards = {
     authenticate: () => middleware('authenticate'),
-    permission: (permission) => middleware(`permission:${permission}`),
-    anyOf: (permissions) => middleware(`anyOf:${permissions.join(',')}`),
+    permission: (permission) => permissionGuard('permission', [permission]),
+    anyOf: (permissions) => permissionGuard('anyOf', permissions),
     resource: (type, scope) => middleware(`resource:${type}:${scope}`),
     auditResource: () => middleware('auditResource'),
     auditChanges: () => middleware('auditChanges'),

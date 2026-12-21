@@ -290,6 +290,15 @@
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-132"
     },
     {
+      "code": "KADK-133",
+      "category": "manifest",
+      "severity": "warning",
+      "title": "Record type names no view permission",
+      "message": "{path}: record type '{value}' lists no view permission, so nobody can open it",
+      "fix": "List at least one permission in viewPermissions. A host that declares records.viewPermissions reads an empty or missing list as nobody.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-133"
+    },
+    {
       "code": "KADK-201",
       "category": "boundaries",
       "severity": "error",
@@ -540,6 +549,15 @@
       "message": "Change operation '{value}' has no {missing} function",
       "fix": "Give the operation a preview and an apply function. An operation is applied only after its preview was shown and confirmed.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-228"
+    },
+    {
+      "code": "KADK-229",
+      "category": "boundaries",
+      "severity": "warning",
+      "title": "Owner type has no access rule",
+      "message": "Owner type '{value}' was registered without canAccessOwner, so nobody can open what hangs on it",
+      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-229"
     },
     {
       "code": "KADK-301",
@@ -1008,6 +1026,15 @@
       "message": "Add-on '{id}': text of record type '{value}' was refused for a model because the type does not declare aiText",
       "fix": "Set aiText to true on the record type in the manifest. Text of a sealed type, or of a type that did not opt in, is never sent to a model.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-621"
+    },
+    {
+      "code": "KADK-622",
+      "category": "security",
+      "severity": "error",
+      "title": "Record type open to nobody",
+      "message": "Add-on '{id}': {operation} on record type '{value}' was refused because the type lists no view permission",
+      "fix": "List at least one permission in viewPermissions of the record type in the manifest.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-622"
     },
     {
       "code": "KADK-701",

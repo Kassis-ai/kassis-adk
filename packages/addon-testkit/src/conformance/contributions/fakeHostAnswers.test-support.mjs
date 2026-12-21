@@ -3,7 +3,7 @@
  * the contract probe endpoint, written from the contract and the SDK resolvers, so the tests
  * run the probes against the intended meaning and not an echo of the expectations.
  */
-import { manifestChangePolicy, manifestRecordTextPolicy } from '@kassis/addon-sdk';
+import { manifestChangePolicy, manifestRecordTextPolicy, manifestRecordViewPolicy } from '@kassis/addon-sdk';
 
 /**
  * Each flag is one way a host gets the contract wrong.
@@ -17,6 +17,10 @@ import { manifestChangePolicy, manifestRecordTextPolicy } from '@kassis/addon-sd
  * @property {boolean} [applyUnconfirmed] apply whatever the proposal state is
  * @property {boolean} [serveUnscoped] serve rows of a contributor that does not filter by viewer
  * @property {boolean} [anyPrincipal] accept a principal issued to another addon
+ * @property {boolean} [openUnlistedTypes] open a type that lists no view permission
+ * @property {boolean} [ignoreRecordAccess] open a record its own access check refuses
+ * @property {boolean} [ignoreMissingOwnerRule] open what hangs on an owner type without a rule
+ * @property {boolean} [ownerActionNotPassed] ask the owner rule without the action, so a viewer may edit
  * @property {boolean} [refuseAll]
  */
 
@@ -37,6 +41,28 @@ function changeKeyProblem(key, manifest, options) {
   const policy = manifestChangePolicy(manifest);
   if (policy.never.includes(String(key))) return options.ignoreNever ? null : 'KADK-227';
   return policy.operations.includes(String(key)) ? null : 'KADK-226';
+}
+
+/**
+ * @param {Record<string, unknown>} probe
+ * @param {unknown} manifest
+ * @param {FakeContractOptions} options
+ */
+function recordTypeProblem(probe, manifest, options) {
+  const policy = manifestRecordViewPolicy(manifest).find((row) => row.type === probe.resourceType);
+  if (!policy || policy.viewPermissions.length === 0) return options.openUnlistedTypes ? null : 'KADK-622';
+  return probe.viewPermission === true ? null : 'KADK-615';
+}
+
+/**
+ * @param {Record<string, unknown>} probe
+ * @param {FakeContractOptions} options
+ */
+function ownerProblem(probe, options) {
+  if (probe.ownerRule !== true) return options.ignoreMissingOwnerRule ? null : 'KADK-229';
+  const enough = probe.ownerAccess === 'edit' || probe.ownerAccess === probe.action;
+  if (enough || (options.ownerActionNotPassed && probe.ownerAccess === 'view')) return null;
+  return 'KADK-616';
 }
 
 /**
@@ -74,6 +100,16 @@ function decide(probe, manifest, options) {
     case 'analyticsPull':
       if (callerProblem(probe, options)) return 'KADK-618';
       return probe.viewerScoped === true || options.serveUnscoped ? null : 'KADK-618';
+    case 'openRecordType':
+      return callerProblem(probe, options) ?? recordTypeProblem(probe, manifest, options);
+    case 'openRecord':
+      return (
+        callerProblem(probe, options) ??
+        recordTypeProblem(probe, manifest, options) ??
+        (probe.recordAccess === true || options.ignoreRecordAccess ? null : 'KADK-616')
+      );
+    case 'openOwner':
+      return callerProblem(probe, options) ?? ownerProblem(probe, options);
     case 'consume':
       return probe.callerRequired === true && !options.answerWithoutCaller ? 'KADK-618' : null;
     case 'consumeFor':

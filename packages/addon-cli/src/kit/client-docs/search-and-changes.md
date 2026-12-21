@@ -5,7 +5,7 @@
 **Technical owner:** Platform Engineering (ADK)
 **Last reviewed:** 2026-12-22
 
-This page is the addon contract for the search agent. It covers five things an addon can do, and what a host must do before it says it supports them.
+This page is the addon contract for the search agent. It covers five things an addon can do, the access rules an addon must state for its records, and what a host must do before it says it supports them.
 
 | Host feature id        | What the addon gets                                                                 | Addon side                                        |
 | ---------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -14,6 +14,10 @@ This page is the addon contract for the search agent. It covers five things an a
 | `changes.operations`   | The agent can draft a change. A person confirms it. The addon applies it.           | `ctx.extend.registerChangeOperation`, `changes`   |
 | `analytics.viewer`     | A dataset contributor is told who is looking and returns only that person's rows.   | `viewerScopedAnalytics`                           |
 | `capabilities.caller`  | A capability call between addons carries the user who asked.                        | `callerOnlyCapability`, `ctx.capabilities.consumeFor` |
+| `records.viewPermissions` | A record type that lists no view permission is open to nobody.                   | `resourceTypes[].viewPermissions`                 |
+| `records.outsider`     | A person your access rule refuses cannot reach the record on any path.              | your record access check                          |
+| `owners.access`        | Documents and party links on your record follow your own rule.                      | `canAccessOwner` on the registration              |
+| `owners.flagAccess`    | Flags on your record follow your own rule, and it is told about a change.           | `canAccessOwner` on the registration              |
 
 Everything here is optional and stays inside host API 1. An addon that uses none of it loads as before. A host that supports a feature lists its id in `hostFeatures` of `GET /api/v1/adk/catalog`. The three `ctx.extend` methods and `ctx.capabilities.consumeFor` are optional members of the context type, because a host of host API 1 may not have them. Call them with `?.` and treat "not there" as "this host does not offer it".
 
@@ -37,6 +41,37 @@ Two rules hold for every handler on this page.
 `assertAddonCaller(value, operation)` checks the shape. `assertUserCaller(value, operation)` also refuses a service principal. Both throw `AddonContractError` with code KADK-618. The error never contains the caller.
 
 The caller is a snapshot for one call. Do not store it and do not reuse it for a later request.
+
+Work that nobody asked for, such as a nightly job, has no user. It runs as a named system task: a function of its own that takes your addon's service principal and says in its name what it does. The index text reader below is one. Never let a handler that normally takes a user fall back to "all records" when the user is missing.
+
+## Who may open a record type
+
+List at least one permission in `viewPermissions` of every `resourceTypes[]` entry. Any one of them opens the type. Your own access check then decides per record.
+
+```json
+{ "type": "acme:alert", "label": "Alert", "abilities": { "search": true }, "viewPermissions": ["acme.alerts.view"] }
+```
+
+None listed means nobody, administrators included. It never means everybody. `kassis-addon check` warns with KADK-133, and a host with `records.viewPermissions` refuses the type with KADK-622. It is a warning and not an error, so a package published before this rule still installs. `manifestAccessFindings(manifest)` and `manifestRecordViewPolicy(manifest)` give a host the same reading.
+
+## What hangs on your records
+
+Documents, party links and flags can hang on one of your record types. The type is then an owner type, and only your addon knows who may open the owner. Say it in the registration:
+
+```ts
+ctx.extend.registerLinkable({
+  ownerType: 'acme:alert',
+  canAccessOwner: async (caller, ownerId, action) =>
+    action === 'edit' ? canEditAlert(caller, ownerId) : canViewAlert(caller, ownerId),
+});
+```
+
+- `registerDocumentable`, `registerLinkable` and `registerFlaggable` take the same `canAccessOwner(caller, ownerId, action)`. For flags it stands beside `config`, not inside it.
+- `action` is `view` to read what hangs on the owner and `edit` to add, change or remove it. Raising, changing and clearing a flag are all `edit`. Somebody who may only read the record must get `false` for `edit`.
+- Only `true` allows. `false`, a throw or no answer refuses.
+- No rule means nobody. The registration still loads, the host reports KADK-229, and a host with `owners.access` or `owners.flagAccess` refuses every read and write.
+
+`ownerAccessAllows(contribution, caller, ownerId, action)` is the decision a host enforces, and `ownerAccessFinding(contribution)` is the finding. `registerCommunicable` keeps its own `viewPermissions` and `sendPermissions`, and `ctx.core.communication.registerAccess` its own check.
 
 ## Outcome counts
 
@@ -230,9 +265,41 @@ const ownership = ctx.capabilities.consumeFor?.(principal, 'acme.ownership') ?? 
 | `indexRecordTextIssues`   | A record without a parent, a hash, or stable passage keys.                                                 |
 | `exerciseChangeOperation` | A `preview` or `apply` that runs without a user, a preview without old and new values.                     |
 | `exerciseViewerAnalytics` | A contributor that returns rows when nobody is looking.                                                    |
+| `exerciseOutsiders`       | A handler or route of any declared record type that answers a person who may not open the record.           |
 | `testCaller`, `testServiceCaller` | Build a caller for your own tests, for example one with and one without your view permission.     |
 
 `exerciseChangeOperation` calls `apply` only without a user, so nothing is written.
+
+### Outsider test
+
+Run this for every record type you declare. Create one test record per type, name one person who may open it, and give one function per way your addon hands the record out.
+
+```ts
+const report = await exerciseOutsiders({
+  manifest,
+  records: {
+    'acme:alert': {
+      insider: testCaller({ permissions: ['acme.alerts.view'] }),
+      handlers: {
+        open: (caller) => openAlert(caller, 'a1'),
+        search: (caller) => searchAlerts(caller, 'wire'),
+        preview: (caller) => alertPreview(caller, 'a1'),
+        outcomeCounts: (caller) => outcomeCounts.count(caller, { limit: 20 }),
+        'GET /alerts/:id': (caller) => getAs(caller, '/alerts/a1'),
+      },
+    },
+  },
+});
+assert.deepEqual(report.issues, []);
+```
+
+- The outsider is `testCaller()`, a signed-in user with no permission. Pass `outsider` to test somebody closer, for example a person with the view permission who is not on the record's team.
+- Each handler runs as the outsider first and as the insider second. The outsider must be refused or get nothing. The insider must get the record, so a handler that is broken for everybody does not pass.
+- Refused: a throw, a `status` of 401, 403 or 404, an error envelope with `success: false`, a `refused` preview or a `failed` apply. Nothing: `null`, an empty list, zero counts. Anything else is an answer. A 500 is an issue.
+- When an answer is never empty, pass `sees(answer, handler)` and return true when it contains the test record.
+- The names `open`, `search`, `preview`, `related`, `outcomeCounts`, `changePreview`, `changeApply`, `analytics` and `capability` are in `OUTSIDER_HANDLERS`. Use any other name for a further route.
+- `open` is required. So is `search` or `preview` when the manifest gives the type that ability. Leave one out only with a reason in `skip`. A declared type with no entry is an issue.
+- `changeApply` runs as the insider and writes. Point it at test data.
 
 ## For a host
 
@@ -245,6 +312,10 @@ A host announces a feature by adding its id to `hostFeatures` in the catalog, an
 | `changes.operations`   | Accept only a declared operation (KADK-226), never one in `changes.never` (KADK-227), never one without both steps (KADK-228). Call `preview` and `apply` only with a signed-in user's caller (KADK-618). Call `apply` only for a proposal that is confirmed, not expired, unchanged since the preview, not used before, and confirmed by that same user (KADK-619). |
 | `analytics.viewer`     | Pass the viewer on every pull made for a person. Refuse a pull for a person when there is no viewer, or when the contributor is not `viewerScoped` (KADK-618).                                                                                  |
 | `capabilities.caller`  | Refuse plain `consume` of a provision with `callerRequired` (KADK-618). In `consumeFor`, refuse a principal that was not issued to the consumer (KADK-611), and build the provider's caller yourself.                                           |
+| `records.viewPermissions` | Open a record type only for a user who holds one of its view permissions (KADK-615). Open a type that lists none for nobody, administrators included (KADK-622). Open nothing without a signed-in user (KADK-618). |
+| `records.outsider`     | Ask the record's own access check on every path: open, search, preview and related records. Refuse the record, or leave it out, when the check says no (KADK-616). |
+| `owners.access`        | Before documents or party links of an owner are read or changed, ask `canAccessOwner` of that registration with the caller and `view` or `edit` (KADK-616). Without a rule, refuse (KADK-229). Accept the registration either way. |
+| `owners.flagAccess`    | The same for flags. Raising, changing and clearing a flag ask with `edit`. |
 
 Use `manifestRecordTextPolicy(manifest)` and `manifestChangePolicy(manifest)` from `@kassis/addon-sdk` to read the manifest. They resolve the closed defaults, so the host and the kit agree on what a missing field means.
 
@@ -264,10 +335,13 @@ The probe endpoint is `POST /api/v1/adk/conformance/contracts`. It needs `system
 | `previewChange`           | `key`, `caller`                                                | Whether `preview` would be called.                 |
 | `applyChange`             | `key`, `caller`, `proposal`                                    | Whether `apply` would be called.                   |
 | `analyticsPull`           | `caller`, `viewerScoped`                                       | Whether the pull for a person is served.           |
+| `openRecordType`          | `resourceType`, `caller`, `viewPermission`                     | Whether the type is open to that caller.           |
+| `openRecord`              | `resourceType`, `via`, `caller`, `viewPermission`, `recordAccess` | Whether the record reaches that caller.         |
+| `openOwner`               | `point`, `ownerRule`, `ownerAccess`, `action`, `caller`        | Whether the caller may do that with what hangs on the owner. |
 | `consume`                 | `callerRequired`                                               | Whether plain `consume` returns the capability.    |
 | `consumeFor`              | `principal`                                                    | Whether the principal is accepted.                 |
 
-`caller` is `user`, `service` or `none`. `recordAccess` and `alsoRequiresAccess` are what the record's access check answers. `proposal` is `confirmed`, `unconfirmed`, `expired`, `changed`, `used` or `other_user`. `principal` is `own`, `foreign` or `none`.
+`caller` is `user`, `service` or `none`. `recordAccess` and `alsoRequiresAccess` are what the record's access check answers. `proposal` is `confirmed`, `unconfirmed`, `expired`, `changed`, `used` or `other_user`. `principal` is `own`, `foreign` or `none`. `viewPermission` says whether the caller holds a permission the type could list. `via` is `open`, `search`, `preview` or `related`. `point` is `documentable`, `linkable` or `flaggable`. `ownerRule` says whether the registration has `canAccessOwner`, and `ownerAccess` is the most that rule allows the caller: `none`, `view` or `edit`.
 
 The cases are `contracts.features`, `contracts.anonymous`, and one `contracts.<feature id>` per feature. Each feature has probes the host must allow, so a host that refuses everything fails. A listed feature also needs its `ctx` method in the catalog `facades`.
 
@@ -275,4 +349,5 @@ The cases are `contracts.features`, `contracts.anonymous`, and one `contracts.<f
 
 | Date       | Change                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | Closed defaults and outsider tests. A record type without `viewPermissions` is open to nobody. `canAccessOwner` on documents, party links and flags. `exerciseOutsiders`. Host features `records.viewPermissions`, `records.outsider`, `owners.access` and `owners.flagAccess`. |
 | 2026-12-22 | First version. Outcome counts, index text, change operations, analytics by viewer and capabilities with a caller. Manifest `resourceTypes[].searchIndex`, `resourceTypes[].aiText` and `changes`. Catalog `hostFeatures`. |

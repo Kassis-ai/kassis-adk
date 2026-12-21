@@ -156,6 +156,14 @@ contribution: object,
 input?: { readonly caller?: TestCaller; readonly query?: Readonly<Record<string, unknown>> }
 ): Promise<ContributionExercise & { readonly result: unknown }>;
 
+// Warning: (ae-missing-release-tag) "exerciseOutsiders" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseOutsiders(input: {
+    readonly manifest: unknown;
+    readonly records: Readonly<Record<string, OutsiderSubject>>;
+}): Promise<ContributionExercise & { readonly checked: readonly OutsiderCheck[] }>;
+
 // Warning: (ae-missing-release-tag) "exerciseViewerAnalytics" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -264,6 +272,51 @@ export interface LlmResult {
     readonly text: string;
     // (undocumented)
     readonly usage: null;
+}
+
+// Warning: (ae-missing-release-tag) "OUTSIDER_HANDLERS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const OUTSIDER_HANDLERS: readonly [
+'open',
+'search',
+'preview',
+'related',
+'outcomeCounts',
+'changePreview',
+'changeApply',
+'analytics',
+'capability',
+];
+
+// Warning: (ae-missing-release-tag) "OutsiderCheck" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface OutsiderCheck {
+    // (undocumented)
+    readonly handler: string;
+    // (undocumented)
+    readonly insider: 'refused' | 'nothing' | 'answered' | 'broken';
+    // (undocumented)
+    readonly outsider: 'refused' | 'nothing' | 'answered' | 'broken';
+    // (undocumented)
+    readonly type: string;
+}
+
+// Warning: (ae-missing-release-tag) "OutsiderHandler" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutsiderHandler = (caller: TestCaller) => unknown;
+
+// Warning: (ae-missing-release-tag) "OutsiderSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface OutsiderSubject {
+    readonly handlers: Readonly<Record<string, OutsiderHandler>>;
+    readonly insider: TestCaller;
+    readonly outsider?: TestCaller;
+    readonly sees?: (answer: unknown, handler: string) => boolean;
+    readonly skip?: Readonly<Record<string, string>>;
 }
 
 // Warning: (ae-missing-release-tag) "RecordedAudit" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)

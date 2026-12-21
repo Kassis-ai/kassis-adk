@@ -29,6 +29,7 @@ export function assertEvidencePack(dir) {
 
 export { createTestContext } from './createTestContext.mjs';
 export { runHostConformance } from './conformance/runHostConformance.mjs';
+export { exerciseOutsiders, OUTSIDER_HANDLERS } from './conformance/contributions/outsiders.mjs';
 export {
   exerciseChangeOperation,
   exerciseOutcomeCounts,

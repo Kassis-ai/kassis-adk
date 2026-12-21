@@ -50,6 +50,20 @@ function capabilityNames(list, prefix, versionField) {
   return uniqueSorted(names);
 }
 
+/** What an addon hands over beyond its tables: text it lets out and changes it may propose. */
+function handedOver(manifest) {
+  const types = Array.isArray(manifest.resourceTypes) ? manifest.resourceTypes : [];
+  const text = types.flatMap((item) => {
+    if (!item || typeof item !== 'object' || typeof item.type !== 'string') return [];
+    return [
+      ...(item.searchIndex === 'copy' ? [`index:${item.type}=copy`] : []),
+      ...(item.aiText === true ? [`ai:${item.type}`] : []),
+    ];
+  });
+  const changes = manifest.changes && typeof manifest.changes === 'object' ? manifest.changes : {};
+  return [...text, ...stringsFrom(changes.operations).map((key) => `propose:${key}`)];
+}
+
 function emptySurface() {
   return {
     tier: null,
@@ -83,7 +97,7 @@ export function manifestSurface(manifest) {
       ...capabilityNames(manifest.requires, 'require', 'range'),
       ...capabilityNames(manifest.optional, 'optional', 'range'),
     ]),
-    dataAccess: uniqueSorted([...owned, ...reads, ...writes]),
+    dataAccess: uniqueSorted([...owned, ...reads, ...writes, ...handedOver(manifest)]),
     hostServices: stringsFrom(manifest.hostServices),
   };
 }

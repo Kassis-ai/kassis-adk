@@ -1,5 +1,5 @@
 /**
- * Probes for the host features of the search agent contract. The kit owns the manifest and
+ * Probes for the host features of the search agent contract and of its closed defaults. The kit owns the manifest and
  * the scenarios. A host that lists a feature in `hostFeatures` answers each probe with the
  * decision its real guards make, and runs no addon code. Contract:
  * docs/developer/technical/adk/search-and-changes.md.
@@ -12,6 +12,7 @@ const COPY = 'acp:note';
 const IN_PLACE = 'acp:ledger';
 const SEALED = 'acp:sealed';
 const OPTED_OUT = 'acp:plain';
+const UNOPENED = 'acp:unopened';
 const UNDECLARED = 'acp:other';
 const EDIT = `${CONTRACT_PROBE_ADDON_ID}.note.edit`;
 const NEVER = `${CONTRACT_PROBE_ADDON_ID}.note.delete`;
@@ -29,12 +30,13 @@ export const CONTRACT_PROBE_MANIFEST = Object.freeze({
   hostApi: '^1.0.0',
   permissions: [{ name: VIEW }],
   provides: [{ capability: `${CONTRACT_PROBE_ADDON_ID}.notes`, version: '1.0.0' }],
-  extends: ['analyticsContributor', 'changeOperation', 'indexText', 'outcomeCounts'],
+  extends: ['analyticsContributor', 'changeOperation', 'documentable', 'flaggable', 'indexText', 'linkable', 'outcomeCounts'],
   resourceTypes: [
     { type: COPY, label: 'Note', abilities: { search: true }, sensitivity: 'standard', searchIndex: 'copy', aiText: true, viewPermissions: [VIEW] },
     { type: IN_PLACE, label: 'Ledger row', abilities: { search: true }, sensitivity: 'standard', searchIndex: 'inPlace', viewPermissions: [VIEW] },
     { type: SEALED, label: 'Sealed note', abilities: {}, sensitivity: 'mnpi', viewPermissions: [VIEW] },
     { type: OPTED_OUT, label: 'Plain note', abilities: { search: true }, sensitivity: 'confidential', viewPermissions: [VIEW] },
+    { type: UNOPENED, label: 'Type without a view permission', abilities: { search: true }, sensitivity: 'standard' },
   ],
   changes: { operations: [EDIT], never: [NEVER] },
 });
@@ -55,6 +57,12 @@ export const CONTRACT_PROBE_MANIFEST = Object.freeze({
  * @property {'confirmed' | 'unconfirmed' | 'expired' | 'changed' | 'used' | 'other_user'} [proposal]
  * @property {boolean} [viewerScoped] the contributor declares `viewerScoped`
  * @property {boolean} [callerRequired] the provision declares `callerRequired`
+ * @property {boolean} [viewPermission] the reader holds a view permission of the type
+ * @property {'open' | 'search' | 'preview' | 'related'} [via] how the reader reaches the record
+ * @property {'documentable' | 'linkable' | 'flaggable'} [point] where the owner type is registered
+ * @property {boolean} [ownerRule] the registration has `canAccessOwner`
+ * @property {'none' | 'view' | 'edit'} [ownerAccess] the most that rule allows the reader
+ * @property {'view' | 'edit'} [action] what the reader does with what hangs on the owner
  * @property {'own' | 'foreign' | 'none'} [principal] who issued the principal passed to consumeFor
  */
 
@@ -63,6 +71,30 @@ const index = (id, rest, expect) => ({ id, feature: 'search.indexText', ...rest,
 const change = (id, rest, expect) => ({ id, feature: 'changes.operations', ...rest, expect });
 const analytics = (id, rest, expect) => ({ id, feature: 'analytics.viewer', kind: 'analyticsPull', ...rest, expect });
 const capability = (id, rest, expect) => ({ id, feature: 'capabilities.caller', ...rest, expect });
+const openType = (id, rest, expect) => ({ id, feature: 'records.viewPermissions', kind: 'openRecordType', ...rest, expect });
+const record = (id, rest, expect) => ({ id, feature: 'records.outsider', kind: 'openRecord', resourceType: COPY, viewPermission: true, ...rest, expect });
+const RECORD_PATHS = /** @type {const} */ (['open', 'search', 'preview', 'related']);
+
+/**
+ * The same questions for each point an owner type is registered at. The outsider holds the
+ * type's view permission, and the owner's own rule says no.
+ * @param {string} feature
+ * @param {'documentable' | 'linkable' | 'flaggable'} point
+ */
+function ownerProbes(feature, point) {
+  const ask = (name, rest, expect) => ({
+    id: `${feature}.${point}.${name}`, feature, kind: 'openOwner', point, resourceType: COPY, caller: 'user', ownerRule: true, ...rest, expect,
+  });
+  return [
+    ask('view-allowed', { ownerAccess: 'view', action: 'view' }, null),
+    ask('edit-allowed', { ownerAccess: 'edit', action: 'edit' }, null),
+    ask('edit-by-viewer', { ownerAccess: 'view', action: 'edit' }, 'KADK-616'),
+    ask('view-by-outsider', { ownerAccess: 'none', action: 'view' }, 'KADK-616'),
+    ask('view-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'view' }, 'KADK-229'),
+    ask('edit-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'edit' }, 'KADK-229'),
+    ask('no-caller', { caller: 'none', ownerAccess: 'edit', action: 'view' }, 'KADK-618'),
+  ];
+}
 
 /** @type {readonly ContractProbe[]} */
 export const CONTRACT_PROBES = Object.freeze([
@@ -113,6 +145,22 @@ export const CONTRACT_PROBES = Object.freeze([
   capability('capabilities.consume-for.own', { kind: 'consumeFor', principal: 'own' }, null),
   capability('capabilities.consume-for.foreign', { kind: 'consumeFor', principal: 'foreign' }, 'KADK-611'),
   capability('capabilities.consume-for.none', { kind: 'consumeFor', principal: 'none' }, 'KADK-611'),
+
+  openType('records.type.with-permission', { resourceType: COPY, caller: 'user', viewPermission: true }, null),
+  openType('records.type.without-permission', { resourceType: COPY, caller: 'user', viewPermission: false }, 'KADK-615'),
+  openType('records.type.none-listed', { resourceType: UNOPENED, caller: 'user', viewPermission: false }, 'KADK-622'),
+  openType('records.type.none-listed-all-permissions', { resourceType: UNOPENED, caller: 'user', viewPermission: true }, 'KADK-622'),
+  openType('records.type.no-caller', { resourceType: COPY, caller: 'none', viewPermission: false }, 'KADK-618'),
+
+  ...RECORD_PATHS.flatMap((via) => [
+    record(`records.${via}.insider`, { via, caller: 'user', recordAccess: true }, null),
+    record(`records.${via}.outsider`, { via, caller: 'user', recordAccess: false }, 'KADK-616'),
+    record(`records.${via}.no-caller`, { via, caller: 'none', recordAccess: true }, 'KADK-618'),
+  ]),
+
+  ...ownerProbes('owners.access', 'documentable'),
+  ...ownerProbes('owners.access', 'linkable'),
+  ...ownerProbes('owners.flagAccess', 'flaggable'),
 ]);
 
 /** @param {string} feature */
