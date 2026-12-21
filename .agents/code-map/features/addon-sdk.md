@@ -24,12 +24,28 @@ aliases:
     describe,
     registerApprovable,
     approvals,
+    AddonCaller,
+    caller,
+    outcome counts,
+    registerOutcomeCounts,
+    index text,
+    registerIndexText,
+    searchIndex,
+    aiText,
+    change operation,
+    registerChangeOperation,
+    preview and apply,
+    viewer analytics,
+    consumeFor,
+    hostFeatures,
+    semantic search,
+    search agent,
   ]
 touches: [packages, contract, tests, docs]
 related: [addon-api, addon-testkit]
 owns:
   - packages/addon-sdk/**
-verified: 2026-12-18
+verified: 2026-12-22
 ---
 
 # Addon SDK
@@ -52,6 +68,7 @@ verified: 2026-12-18
 - Context facades: `packages/addon-sdk/src/context/`. Tier 1 members are split across `tier1PlatformMembers.ts`, `tier1DirectTypes.ts`, and `tier1HostTypes.ts`.
 - Manifest rules: `packages/addon-sdk/src/manifest/`. `manifestV2Isolation.ts` holds the `readAccess` / `writeAccess` / `hostServices` rules and the `manifestTableAccess` and `manifestHostServices` resolvers a host enforces.
 - Extension points: `packages/addon-sdk/src/extend/`. Approval registration is `approvableContract.ts` (`ApprovableDefinition`, optional `describe`, `ApprovalSummary`).
+- Search agent contract (2026-12-22): `context/addonCaller.ts` (`AddonCaller`, `assertUserCaller`, `AddonContractError`), `extend/searchContract.ts` (outcome counts, index text), `extend/changeContract.ts` (`defineChangeOperation`, preview and apply), `extend/analyticsContract.ts` (`viewerScopedAnalytics`), `context/capabilityCaller.ts` (`callerOnlyCapability`; `consumeFor` is on `CapabilitiesFacade` in `runtimeFacades.ts`), `extend/hostFeatures.ts` (`HOST_FEATURE_IDS`). Manifest side: `manifest/manifestV2Contributions.ts` holds the `changes`, `searchIndex` and `aiText` rules and the `manifestRecordTextPolicy` and `manifestChangePolicy` resolvers a host enforces. Client page: `docs/developer/technical/adk/search-and-changes.md`.
 - Data catalogues: `tier-matrix.json`, `banned-dependencies.json`, `browser-externals.json`, `process-pack-kinds.json` beside `package.json`. Every `@kassis/host-sdk` subpath declared in addon-api (`/studio` and `/documents` since 2026-12-16) needs a row in `browser-externals.json`.
 - Docs: `docs/developer/technical/adk/tiers.md` and `docs/developer/technical/reference/adk-error-codes.md`.
 
@@ -62,6 +79,9 @@ verified: 2026-12-18
 - A new guardrail key has to exist in `guardrails.json` and in the coding profile. `npm run ci:adk:guardrails-catalog` checks both.
 - Host interfaces the frontend compiles against live in `packages/addon-api/src/host/`, not here.
 - `manifestV2Rules.ts` is on the size baseline. New manifest rules go in a focused module called from `validateManifestV2.ts`, as `manifestV2Isolation.ts` does.
+- The search agent additions are optional members (`registerOutcomeCounts?`, `registerIndexText?`, `registerChangeOperation?`, `consumeFor?`): a host of host API 1 may not have them. Do not make them required inside major 1. Their tier matrix rows stay `tier2: false` until a host forwards them, because a host checks its tier 2 allow-list against the `tier2: true` rows.
+- Every handler of that contract takes the caller as an argument, and no caller is an error (KADK-618), never "everyone". Manifest defaults are closed: no `searchIndex` means not copied, no `aiText` means not sent to a model. Keep new handlers and fields to both rules.
+- A new `extends` id goes in `MANIFEST_EXTEND_POINT_IDS` and in the schema enum in the same order, and in the CLI `discovery/extension-points.json`.
 - `describe` on `registerApprovable` is optional. Title and `labelKey` values are i18n keys. The applier and the outcome hooks receive `ApprovalApplierContext`; `ctx.principal` is the approver. The facade is `guard`, `registerApplier`, and `applyRegistered`. Do not put a cutover switch or a legacy apply flag back on this contract.
 
 ## Tests
@@ -69,5 +89,6 @@ verified: 2026-12-18
 - `__tests__/unit/backend/contracts/addonSdk/defineAddon.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/manifestV2Validation.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/manifestIsolation.test.ts`
+- `__tests__/unit/backend/contracts/addonSdk/searchAgentContract.test.ts` (types in `fixtures/searchAgentContract.fixture.ts`, compiled by `addonSdkTypes.test.ts`)
 - `__tests__/unit/backend/contracts/addonSdk/addonSdkBoundary.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/guardrailCatalog.test.ts`

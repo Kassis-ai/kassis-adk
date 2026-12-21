@@ -127,6 +127,20 @@ Keys of table 5.3 left out on purpose:
 - `promptManager`: rendering happens inside `llm.invoke`.
 - `getQuestionnaireEngine`: it returns `createQuestionnaireEngine()` from the pure `@kassis/questionnaire-engine` package, which an addon can import directly.
 
+## Search agent contract
+
+Five optional additions inside host API 1. A host lists the ones it enforces in `hostFeatures` of its catalog (`HOST_FEATURE_IDS`, `hostFeaturesOf`). The full contract, with the host duties and the conformance probe, is the client page "Search, outcome counts and proposed changes".
+
+| Addition | SDK names | Host feature |
+| --- | --- | --- |
+| Outcome counts as the asking user | `ctx.extend.registerOutcomeCounts?`, `OutcomeCountsContribution` | `search.outcomeCounts` |
+| Text for the shared search index | `ctx.extend.registerIndexText?`, `IndexTextContribution`, manifest `resourceTypes[].searchIndex` and `aiText`, `manifestRecordTextPolicy` | `search.indexText` |
+| Change operations: preview, then apply | `ctx.extend.registerChangeOperation?`, `defineChangeOperation`, manifest `changes`, `manifestChangePolicy` | `changes.operations` |
+| Analytics by viewer | `AnalyticsPullArgs.viewer`, `viewerScopedAnalytics` | `analytics.viewer` |
+| Capabilities with a caller | `callerOnlyCapability`, `CapabilityProvision.forCaller`, `ctx.capabilities.consumeFor?` | `capabilities.caller` |
+
+Every handler takes the caller (`AddonCaller`) as an argument. No caller is an error, never "everyone": `assertUserCaller` throws `AddonContractError` with KADK-618. The three `ctx.extend` members and `consumeFor` are optional on the type, because a host of host API 1 may not have them. Manifest defaults are closed: a record type that says nothing is not copied into the index and its text is not sent to a model, and an operation that is not in `changes.operations` cannot be registered. A sealed type (`mnpi`) cannot declare `searchIndex: "copy"` or `aiText: true` (KADK-132).
+
 ## The 38 host `register*` methods
 
 | Host method                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | In `AddonContext`                                                                                                     |

@@ -15,12 +15,17 @@ aliases:
     isolation probe,
     approvals.register,
     approvals.engine-only,
+    contracts probe,
+    contract conformance,
+    exerciseChangeOperation,
+    exerciseOutcomeCounts,
+    testCaller,
   ]
 touches: [packages, tests, docs]
 related: [addon-sdk, reference-addon, clean-room]
 owns:
   - packages/addon-testkit/**
-verified: 2026-12-18
+verified: 2026-12-22
 ---
 
 # Addon testkit
@@ -41,6 +46,7 @@ verified: 2026-12-18
 
 - Cases: `packages/addon-testkit/src/conformance/`. One folder per surface (`routes/`, `jobs/`, `mcp/`, `permissions/`, `tables/`, `ui-registration/`, `isolation/`, `approvals/`). `approvals/cases.mjs` checks the catalog. `approvals/registration.mjs` checks `describe` and `ctx.principal`.
 - `isolation/`: probe manifests and operations sent to `POST /api/v1/adk/conformance/isolation`. The host answers with its guard decision and runs nothing. `*.test-support.mjs` is test code and is left out of `dist/` by `tsconfig.json`.
+- `contributions/`: the search agent contract. `probes.mjs` holds the probe manifest and the expected KADK code of each probe, sent per feature to `POST /api/v1/adk/conformance/contracts`. `snapshot.mjs` calls the host only for the features its catalog lists in `hostFeatures`. `cases.mjs` passes an unlisted feature untested. `exercise.mjs` is the offline side for addon authors (`exerciseOutcomeCounts`, `exerciseChangeOperation`, `exerciseViewerAnalytics`, `indexRecordTextIssues`, `testCaller`), exported from `index.mjs`.
 - Lab publisher key: `packages/addon-testkit/fixtures/lab-publisher.pub`. The release writes the signed lab addon into `dist/fixtures/`.
 - Docs: `docs/developer/technical/adk/maintainers.md` for the live lab.
 
@@ -49,10 +55,15 @@ verified: 2026-12-18
 - This repo does not start Postgres and does not build the dev host image. A missing image prints `blocked` and exits 0. See `clean-room`.
 - The lab public key must not be added to `packages/addon-api/trust/publisher-trust.json`.
 - The fake host in `hostConformance.test.mjs` serves each browser-externals module its own runtime names, so rows on a subpath pass there. A real host fails them until it serves them.
+- `index.d.ts` beside `package.json` is written by hand and is what the API report reads. A new export of `src/index.mjs` needs its type there.
+- A new optional host duty gets a feature id in the SDK `HOST_FEATURE_IDS` and probes in `contributions/probes.mjs`. Never test it on a host that does not list it, and always give it a probe the host must allow, so a host that refuses everything fails.
 - Do not decide in the Kassis host whether a change affects addons. Add the contract here or in `addon-api`, and let this suite judge the host.
 
 ## Tests
 
 - `packages/addon-testkit/src/conformance/hostConformance.test.mjs`
 - `packages/addon-testkit/src/conformance/isolation/isolationCases.test.mjs`
+- `packages/addon-testkit/src/conformance/contributions/contractCases.test.mjs`
+- `packages/addon-testkit/src/conformance/contributions/exercise.test.mjs`
+- `packages/addon-testkit/src/conformance/contributions/testContext.test.mjs`
 - `__tests__/unit/backend/core/adkTestingExport.test.ts`

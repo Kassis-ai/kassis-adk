@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-12-15
+**Last reviewed:** 2026-12-22
 
 ## Manifest
 
@@ -23,6 +23,9 @@
 | `process.packs[]`                              | Optional list of pack files under `process/`. Each entry is `{ key, kind, file }`. The key stays in the addon namespace (`<id>.case.application`). The file matches `schema/process-pack.schema.json`: `name`, `references` (other pack keys, never ids), `permissions`, `resourceTypes`, and a `body` object. `kassis-addon check` rejects a key outside the namespace, a dangling reference, an undeclared permission or record type, and a file that is missing or not listed. Kinds and the host-schema gap are in `process-pack-kinds.json`. Every current kind has `schema: null` (no published JSON Schema on the template or rule row), so check warns KADK-313 and does not validate `body`. On install and update the host installs every kind in `process-pack-kinds.json` as a draft (S2.53, S2.54), in that file's order. Case templates resolve flow and lifecycle keys to ids. Provenance columns are set. List and entity templates are left inactive, rules and prompts and emails are left disabled, and a template that has a publish flag stays unpublished. An unknown kind fails the install. An update whose body changed adds a new draft and leaves the previous row, so a running case stays on the ids it started with. A clone has empty provenance and is not updated or removed. Uninstall deletes unused rows; a row a case still references is kept with `retired_at` set and an audit row. Disable does not change these rows. Studio and Settings show “Provided by addon” and Clone. Null provenance still means administrator-authored (release step `20261116-process-pack-provenance`). |
 | `extends`                                      | Optional list of `ctx.extend` extension point ids the addon registers (for example `documentable`, `auditSubject`, `investigationDomain`). The host refuses a registration not named here. Tier 2 may use waves 1–6 on the tier matrix. |
 | `resourceTypes[].sensitivity`                  | Codex seal level: `standard`, `confidential`, or `mnpi`. Required on every `resourceTypes` entry when `database.ownedTables` is non-empty (KADK-124). |
+| `resourceTypes[].searchIndex`                  | `copy`, `inPlace` or `none`. Left out means `none`: the text is not copied into the shared search index. `copy` is refused on an `mnpi` type (KADK-132). See [Search, outcome counts and proposed changes](./search-and-changes.md). |
+| `resourceTypes[].aiText`                       | `true` when text of the type may be sent to a model. Left out means `false`. Refused on an `mnpi` type (KADK-132). |
+| `changes.operations` / `changes.never`         | Change operations the addon offers to the search agent as drafts, and operations that may never be proposed. Keys stay in the addon namespace (KADK-130, KADK-131). |
 | `ui.entryFile`                                 | Frontend bundle entry, usually `index.js`.                                                                                                                                                                            |
 | `ui.runtimeLoad`                               | When true, the host loads the page from the runtime catalog instead of a static import.                                                                                                                               |
 | `mcp.tools`                                    | Tool names. Tier 2 tools are forwarded. They are not imported into the host.                                                                                                                                          |
@@ -119,6 +122,7 @@ Rung 1, the default, is the server only. Rung 2 adds the UI. Rung 3 adds the UI 
 
 | Date       | Change                                                                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | Manifest v2 adds `resourceTypes[].searchIndex`, `resourceTypes[].aiText` and `changes`, and the `extends` ids `changeOperation`, `indexText` and `outcomeCounts`. All are optional and closed when left out. |
 | 2026-12-15 | Manifest v2 adds tier 1 `database.writeAccess[]` and `hostServices`. `database.readAccess` is read only. A table sits at one access level (KADK-322). Tier 2 cannot declare either field (KADK-321, KADK-225). |
 | 2026-12-12 | `AddonWidgetDefinition` adds `layout` (Bento layout hints) and `domains`. `registerWidget` takes an optional properties panel component. Host conformance checks the catalog's `widgets` section (Studio S15). |
 | 2026-12-12 | `@kassis/host-sdk` adds widget render props, Case View context, `User`, `WatchList`, `marketDataAPI`, `Slider`, buffered inputs and helpers, so Studio widgets can live in addons. Host conformance checks each name. |

@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-12-22
 
 The Addon Development Kit (ADK) is how a Kassis addon is created, checked, signed, and loaded. It is also how an AI coding agent is given a signed profile, and how an operator turns an addon on.
 
@@ -56,6 +56,7 @@ Tier 1 addons run in the host process. Tier 2 addons run in a child process and 
 8. [Publishing](./publishing.md)
 9. [AI agents](./ai-agents.md)
 10. [Operators](./operators.md)
+11. [Search, outcome counts and proposed changes](./search-and-changes.md)
 
 Kit maintainers in the kassis repository: [Maintainers](./maintainers.md).
 

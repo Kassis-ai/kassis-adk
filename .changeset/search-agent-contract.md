@@ -1,0 +1,17 @@
+---
+'@kassis/addon-sdk': minor
+'@kassis/addon-testkit': minor
+'@kassis/addon-cli': minor
+---
+
+Addon contract for the search agent, additive in host API 1. Every addition is optional. A host lists the features it enforces in `hostFeatures` of `GET /api/v1/adk/catalog`, and an addon that uses none of them loads as before.
+
+- `@kassis/addon-sdk`: `AddonCaller` is who asked, passed to every new handler as an argument. `assertAddonCaller` and `assertUserCaller` refuse a missing caller with KADK-618: no caller is an error, never "everyone".
+- Outcome counts (`search.outcomeCounts`): `ctx.extend.registerOutcomeCounts?` takes a `count(caller, query)` handler that returns how past records of a type ended, grouped by declared outcome and reason codes, counted as the asking user.
+- Text for the search index (`search.indexText`): manifest `resourceTypes[].searchIndex` (`copy`, `inPlace`, `none`; left out means `none`) and `resourceTypes[].aiText` (left out means `false`). `ctx.extend.registerIndexText?` hands the host passages with the parent record, dates, status and a content hash. The host stores no access decision and asks the record's own access check when a passage is shown. A sealed type (`mnpi`) cannot declare `copy` or `aiText` (KADK-132). `manifestRecordTextPolicy` resolves the closed defaults for a host.
+- Change operations (`changes.operations`): manifest `changes.operations` and `changes.never`. `ctx.extend.registerChangeOperation?` takes an operation with a `preview(caller, request)` step that changes nothing and an `apply(caller, confirmed)` step that rechecks access and reports applied, sent for approval, skipped or failed. An operation cannot be registered without both steps (the type, `defineChangeOperation`, and KADK-228). New codes KADK-130, KADK-131, KADK-226, KADK-227, KADK-619. `manifestChangePolicy` resolves the lists for a host.
+- Analytics by viewer (`analytics.viewer`): `AnalyticsPullArgs.viewer` and `viewerScopedAnalytics`, which refuses a pull without a signed-in viewer.
+- Capabilities with a caller (`capabilities.caller`): `CapabilityProvision.forCaller`, `callerRequired`, `callerOnlyCapability` and `ctx.capabilities.consumeFor?(principal, capabilityId)`.
+- New `extends` ids `changeOperation`, `indexText`, `outcomeCounts`. New tier matrix rows for the four methods, tier 1 only. `HOST_FEATURE_IDS`, `HOST_FEATURE_METHODS` and `hostFeaturesOf` name the features. KADK-620 and KADK-621 are the refusals for record text that may not be indexed or sent to a model.
+- `@kassis/addon-testkit`: `kassis-host-conformance` adds the `contracts.*` cases. A feature the host does not list passes untested and the host is not called. A listed feature is probed through `POST /api/v1/adk/conformance/contracts` and fails a host that runs a handler without a user, copies text of an in-place or sealed type, shows a passage without asking the record's access check, registers an operation without a preview, proposes an operation listed in `changes.never`, or applies an unconfirmed proposal. New offline helpers `exerciseOutcomeCounts`, `exerciseChangeOperation`, `exerciseViewerAnalytics`, `indexRecordTextIssues`, `testCaller` and `testServiceCaller`. The test context has `capabilities.consumeFor`.
+- `@kassis/addon-cli`: `list_extension_points` lists the three new points, and the client docs gain the page "Search, outcome counts and proposed changes".
