@@ -388,22 +388,13 @@ export type RiskFactorsContribution = {
   request: RiskSubscriberRegistration;
 };
 
-export type AnalyticsPullArgs = {
-  datasetId: string;
-  asOf?: string;
-  filter?: JsonObject;
-};
-
-/** Host-specific: the host types rows and filters as untyped maps. */
-export type AnalyticsContributorContribution = {
-  id?: string;
-  record?: Tier2OwnedRecord;
-  contributor: {
-    contributorId: string;
-    datasets: Array<{ datasetId: string; grain: string }>;
-    pull: (args: AnalyticsPullArgs) => Promise<JsonObject[]>;
-  };
-};
+export type {
+  AnalyticsContributorContribution,
+  AnalyticsDataset,
+  AnalyticsPullArgs,
+  ViewerAnalyticsContributor,
+  ViewerAnalyticsPullArgs,
+} from './analyticsContract.js';
 
 export type GraphRiskMirrorInput = {
   graphId: string;

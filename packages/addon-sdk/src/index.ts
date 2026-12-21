@@ -8,6 +8,18 @@ export type {
   AddonTier,
   TenantScope,
 } from './context/addonIdentity.js';
+export {
+  AddonContractError,
+  assertAddonCaller,
+  assertUserCaller,
+  type AddonCaller,
+} from './context/addonCaller.js';
+export {
+  callerOnlyCapability,
+  type CallerOnlyCapability,
+  type CapabilityConsumer,
+  type CapabilityForCaller,
+} from './context/capabilityCaller.js';
 export type {
   AddonDeclarations,
   AddonTypeMap,
@@ -188,14 +200,33 @@ export {
 
 export type { AddonExtensionPoints } from './extend/addonExtensionPoints.js';
 export type * from './extend/extensionContributions.js';
+export { viewerScopedAnalytics } from './extend/analyticsContract.js';
+export type * from './extend/searchContract.js';
+export type * from './extend/changeContract.js';
+export { CHANGE_KINDS, defineChangeOperation } from './extend/changeContract.js';
+export {
+  HOST_FEATURE_IDS,
+  HOST_FEATURE_METHODS,
+  hostFeaturesOf,
+  type HostFeatureId,
+} from './extend/hostFeatures.js';
 
 export type * from './manifest/manifestV2Types.js';
 export {
   MANIFEST_EXTEND_POINT_IDS,
   MANIFEST_RESOURCE_SENSITIVITY_LEVELS,
+  MANIFEST_SEALED_SENSITIVITY_LEVELS,
+  MANIFEST_SEARCH_INDEX_MODES,
   type ManifestExtendPointId,
   type ManifestResourceSensitivity,
+  type ManifestSearchIndexMode,
 } from './manifest/manifestV2Catalog.js';
+export {
+  manifestChangePolicy,
+  manifestRecordTextPolicy,
+  type ManifestChangePolicy,
+  type ManifestRecordTextPolicy,
+} from './manifest/manifestV2Contributions.js';
 export { ADDON_MANIFEST_V2_SCHEMA } from './manifest/manifestV2Schema.js';
 export {
   addonDataSchemaName,

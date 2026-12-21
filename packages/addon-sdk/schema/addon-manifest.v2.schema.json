@@ -343,6 +343,14 @@
           },
           "icon": { "type": "string" },
           "sensitivity": { "$ref": "#/$defs/resourceSensitivityLevel" },
+          "searchIndex": {
+            "description": "How the shared search index reaches this type. copy: the host pulls passages from the addon. inPlace: searched through the addon, nothing is copied. none (the default): not indexed. copy is refused on an mnpi type (KADK-132).",
+            "$ref": "#/$defs/searchIndexMode"
+          },
+          "aiText": {
+            "description": "True when text of this type may be sent to a model. Absent means false. Refused on an mnpi type (KADK-132).",
+            "type": "boolean"
+          },
           "viewPermissions": { "type": "array", "items": { "type": "string" } },
           "access": { "type": "string" },
           "table": { "$ref": "#/$defs/tableName" },
@@ -368,6 +376,23 @@
               "changed": { "$ref": "#/$defs/dottedName" }
             }
           }
+        }
+      }
+    },
+    "changes": {
+      "description": "Changes the addon may offer as a draft. The host refuses an operation that is in neither list (KADK-226).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operations": {
+          "description": "Operations registered through ctx.extend.registerChangeOperation.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dottedName" }
+        },
+        "never": {
+          "description": "Operations that are never registered, proposed, or applied (KADK-227).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dottedName" }
         }
       }
     },
@@ -535,6 +560,7 @@
         "automationAction",
         "automationFields",
         "automationTrigger",
+        "changeOperation",
         "communicable",
         "deletable",
         "documentable",
@@ -543,10 +569,12 @@
         "flaggable",
         "graphRiskMirror",
         "importQuestionnairePack",
+        "indexText",
         "investigationDomain",
         "investigationTemplate",
         "licenseFeatures",
         "linkable",
+        "outcomeCounts",
         "predictionCapability",
         "questionnaireDomain",
         "questionnaireDomainAdapter",
@@ -558,6 +586,10 @@
     "resourceSensitivityLevel": {
       "type": "string",
       "enum": ["standard", "confidential", "mnpi"]
+    },
+    "searchIndexMode": {
+      "type": "string",
+      "enum": ["copy", "inPlace", "none"]
     }
   }
 }

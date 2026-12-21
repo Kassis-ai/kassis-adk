@@ -104,6 +104,7 @@ export const MANIFEST_V2_KEYS = {
   hostServices: true,
   extends: true,
   resourceTypes: true,
+  changes: true,
   ui: true,
   metadata: true,
 } as const satisfies Record<keyof AddonManifestV2, true>;

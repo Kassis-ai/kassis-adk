@@ -32,6 +32,8 @@ import type {
   RiskFactorsContribution,
   ShutdownHookContribution,
 } from './extensionContributions.js';
+import type { ChangeOperationContribution } from './changeContract.js';
+import type { IndexTextContribution, OutcomeCountsContribution } from './searchContract.js';
 
 export interface AddonExtensionPoints {
   registerInvestigationDomain(input: InvestigationDomainContribution): Disposable;
@@ -62,4 +64,10 @@ export interface AddonExtensionPoints {
   registerGraphRiskMirror(input: GraphRiskMirrorContribution): Disposable;
   registerPredictionCapability(input: PredictionCapabilityContribution): Disposable;
   registerShutdownHook(input: ShutdownHookContribution): Disposable;
+  /** On a host that declares `search.outcomeCounts`. How past records of a type ended, as the caller. */
+  registerOutcomeCounts?(input: OutcomeCountsContribution): Disposable;
+  /** On a host that declares `search.indexText`. Text of a `searchIndex: 'copy'` record type. */
+  registerIndexText?(input: IndexTextContribution): Disposable;
+  /** On a host that declares `changes.operations`. A change offered as a draft, with its preview. */
+  registerChangeOperation?(input: ChangeOperationContribution): Disposable;
 }

@@ -9,7 +9,7 @@ sidebar_label: ADK error codes
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Unassigned
-**Last reviewed:** 2026-11-16 (KADK-125 to KADK-129, KADK-223, KADK-313, KADK-314, KADK-316 to KADK-318, KADK-729 to KADK-732)
+**Last reviewed:** 2026-12-22 (KADK-130 to KADK-132, KADK-226 to KADK-228, KADK-618 to KADK-621)
 
 Every check of the addon development kit reports a stable `KADK-NNN` code with a message, a fix hint and a link to this page. The catalog is data: `packages/addon-sdk/codes/kadk-codes.json`, read through `listKadkCodes()` and `getKadkCode()` in `@kassis/addon-sdk`. A test keeps this page and the catalog in step (one anchor per code, no extra anchors).
 
@@ -288,6 +288,33 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Fix: Declare '\{value\}' in resourceTypes, or remove it from the pack.
 - Reported by: `kassis-addon check`
 
+<a id="kadk-130"></a>
+
+### KADK-130 Change operation outside the addon namespace
+
+- Severity: error
+- Message: `Change operation '{value}' at {path} must start with {prefixes}`
+- Fix: Rename the operation so it starts with \{prefixes\}.
+- Reported by: `validateManifestV2` in `@kassis/addon-sdk`
+
+<a id="kadk-131"></a>
+
+### KADK-131 Change operation is both offered and never proposed
+
+- Severity: error
+- Message: `Change operation '{value}' at {path} is also listed in changes.operations`
+- Fix: List '\{value\}' once: in changes.operations when it may be proposed, or in changes.never when it may not.
+- Reported by: `validateManifestV2` in `@kassis/addon-sdk`
+
+<a id="kadk-132"></a>
+
+### KADK-132 Sealed record type sends text out
+
+- Severity: error
+- Message: `{path} is not allowed on a record type whose sensitivity is '{level}'`
+- Fix: Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '\{level\}'.
+- Reported by: `validateManifestV2` in `@kassis/addon-sdk`
+
 ## 2xx Boundaries
 
 <a id="kadk-201"></a>
@@ -514,6 +541,33 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Message: `hostServices is allowed only for tier 1 addons`
 - Fix: Remove hostServices. A tier 2 addon reaches the host through ctx facades only.
 - Reported by: `validateManifestV2`, `kassis-addon check`, and the host at install
+
+<a id="kadk-226"></a>
+
+### KADK-226 Change operation is not declared
+
+- Severity: error
+- Message: `Add-on '{id}' registered change operation '{value}', which is not in changes.operations`
+- Fix: Add '\{value\}' to changes.operations in the manifest.
+- Reported by: `ctx.extend.registerChangeOperation` on a host that declares `changes.operations`
+
+<a id="kadk-227"></a>
+
+### KADK-227 Change operation may never be proposed
+
+- Severity: error
+- Message: `Add-on '{id}': change operation '{value}' is listed in changes.never`
+- Fix: An operation in changes.never is not registered, proposed, or applied. Remove the registration, or ask the user to make the change on its own screen.
+- Reported by: `ctx.extend.registerChangeOperation` and the proposal store on a host that declares `changes.operations`
+
+<a id="kadk-228"></a>
+
+### KADK-228 Change operation has no preview
+
+- Severity: error
+- Message: `Change operation '{value}' has no {missing} function`
+- Fix: Give the operation a preview and an apply function. An operation is applied only after its preview was shown and confirmed.
+- Reported by: `defineChangeOperation` in `@kassis/addon-sdk` and `ctx.extend.registerChangeOperation`
 
 ## 3xx Data
 
@@ -955,6 +1009,42 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Fix: Use a record type the addon owns: one it registered through ctx.extend, or one in its namespace. Core record types are reached only through the facade operations that apply their API checks.
 - Reported by: `ctx.core.approvals`, `ctx.core.entities.link` and `ctx.core.documents.indexText` (3b)
 
+<a id="kadk-618"></a>
+
+### KADK-618 Caller is required
+
+- Severity: error
+- Message: `{operation} needs {need}`
+- Fix: Pass the caller the host issued for the signed-in user. A call without a caller is refused. It is never answered as if every user had asked.
+- Reported by: `assertAddonCaller` and `assertUserCaller` in `@kassis/addon-sdk`, and a host that declares `search.outcomeCounts`, `changes.operations`, `analytics.viewer` or `capabilities.caller`
+
+<a id="kadk-619"></a>
+
+### KADK-619 Change is not confirmed
+
+- Severity: error
+- Message: `Add-on '{id}': {operation} was refused because the proposal is {state}`
+- Fix: Apply only an operation the user confirmed from a stored proposal. An expired, changed, or already used proposal is refused.
+- Reported by: The proposal store on a host that declares `changes.operations`
+
+<a id="kadk-620"></a>
+
+### KADK-620 Record text refused for the search index
+
+- Severity: error
+- Message: `Add-on '{id}' offered text of record type '{value}', whose searchIndex is '{mode}'`
+- Fix: Set searchIndex to 'copy' on the record type in the manifest. Text of a sealed type, an in-place type, or a type that did not opt in is never copied.
+- Reported by: `ctx.extend.registerIndexText` on a host that declares `search.indexText`
+
+<a id="kadk-621"></a>
+
+### KADK-621 Record text refused for a model
+
+- Severity: error
+- Message: `Add-on '{id}': text of record type '{value}' was refused for a model because the type does not declare aiText`
+- Fix: Set aiText to true on the record type in the manifest. Text of a sealed type, or of a type that did not opt in, is never sent to a model.
+- Reported by: The search agent on a host that declares `search.indexText`
+
 ## 7xx Attestation
 
 <a id="kadk-701"></a>
@@ -1231,6 +1321,7 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 | Date       | Change                                                                                                                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | Search agent contract. KADK-130 to KADK-132 for manifest `changes` and for a sealed record type that sends text out. KADK-226 to KADK-228 for a change operation that is undeclared, never proposed, or has no preview. KADK-618 when a handler is called without the caller it needs. KADK-619 when a change is applied without a valid confirmation. KADK-620 and KADK-621 when record text is refused for the search index or for a model. |
 | 2026-11-16 | KADK-729 when a manifest v2 addon declares a record type and has no canAccess handler. KADK-730 when that handler returns true or only throws. KADK-731 when owned tables have no onDelete handler. KADK-732 when that handler is empty or only throws. `kassis-addon check` and `certify` report them. Enable refuses the same addon. |
 | 2026-11-16 | KADK-125 to KADK-129 and KADK-314, KADK-316 to KADK-318 when a process pack key, file, permission, record type, or reference is wrong. KADK-313 warns when the kind has no host JSON Schema, so the body is not checked. |
 | 2026-11-16 | KADK-723 soft budgets without BUDGETS.md reason. KADK-724–728 engineering practice (timeouts, pagination, i18n, idempotent handlers, no module state). `kassis-addon budgets` / `engineering`; certify applies the same gates. |

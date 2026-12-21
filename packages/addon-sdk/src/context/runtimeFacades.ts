@@ -6,6 +6,7 @@ import type { Disposable } from '../disposable.js';
 import type { JsonObject, JsonSchema, JsonValue } from '../json.js';
 import type { CapabilityContracts } from './addonDeclarations.js';
 import type { AddonPrincipal } from './addonIdentity.js';
+import type { CapabilityForCaller } from './capabilityCaller.js';
 import type {
   JobsHost,
   LlmDirectRequest,
@@ -167,7 +168,15 @@ export interface HttpFacade {
 export type CapabilityProvision<C extends object = object> = {
   capabilityId: string;
   version: string;
+  /** What plain `consume` returns. It has no caller, so it must not read records for a user. */
   implementation: C;
+  /**
+   * Builds the capability for one caller. A host that declares `capabilities.caller` serves
+   * `consumeFor` from it, with a caller issued to this addon.
+   */
+  forCaller?: CapabilityForCaller<C>;
+  /** True: the host refuses plain `consume` of this capability (KADK-618). */
+  callerRequired?: boolean;
 };
 
 export interface CapabilitiesFacade<Consumed extends CapabilityContracts = CapabilityContracts> {
@@ -175,4 +184,13 @@ export interface CapabilitiesFacade<Consumed extends CapabilityContracts = Capab
   provide<C extends object>(provision: CapabilityProvision<C>): Disposable;
   /** Null when no enabled addon provides it; every caller must handle null. */
   consume<K extends keyof Consumed & string>(capabilityId: K): Consumed[K] | null;
+  /**
+   * The capability, acting for `principal`. Present on a host that declares
+   * `capabilities.caller`. The principal must be one the host issued to this addon. Null when
+   * no enabled addon provides the capability with `forCaller`.
+   */
+  consumeFor?<K extends keyof Consumed & string>(
+    principal: AddonPrincipal,
+    capabilityId: K
+  ): Consumed[K] | null;
 }

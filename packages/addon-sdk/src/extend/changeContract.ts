@@ -1,0 +1,134 @@
+/**
+ * A change an addon offers as a draft. The addon supplies two steps per operation:
+ * `preview` (reads, changes nothing) and `apply` (writes the confirmed change). The host owns
+ * the proposal store, its hash and expiry, the scope checker, and the user's confirmation.
+ * `apply` runs only for a change the user confirmed from a stored preview.
+ *
+ * This is not a Loupe action and does not reuse one.
+ */
+import { createKadkIssue } from '../codes/kadkCodes.js';
+import { AddonContractError, type AddonCaller } from '../context/addonCaller.js';
+import type { JsonObject, JsonSchema } from '../json.js';
+import type { RecordRef } from './searchContract.js';
+
+export const CHANGE_KINDS = ['create', 'update', 'delete'] as const;
+
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+
+/** An i18n key and its parameters. The key is never a finished sentence. */
+export type ChangeText = {
+  readonly key: string;
+  readonly params?: Readonly<Record<string, string | number>>;
+};
+
+/** One typed operation. The host checks `args` against the operation's `input` schema first. */
+export type ChangeRequest = {
+  /** A key from the manifest `changes.operations`. */
+  readonly operation: string;
+  /** Null for a create. */
+  readonly target: RecordRef | null;
+  readonly args: JsonObject;
+};
+
+export type ChangeFieldChange = {
+  readonly field: string;
+  readonly labelKey: string;
+  /** Null when the field had no value. */
+  readonly from: string | null;
+  /** Null when the change clears the field. */
+  readonly to: string | null;
+};
+
+/** Something else the change does, for example the links a deleted node takes with it. */
+export type ChangeConsequence = {
+  readonly code: string;
+  readonly text: ChangeText;
+  readonly records?: readonly RecordRef[];
+  readonly tone?: 'neutral' | 'warn' | 'danger';
+};
+
+export type ChangeRefusalReason = 'forbidden' | 'not_found' | 'invalid' | 'conflict';
+
+export type ChangePreview =
+  | {
+      readonly status: 'ready';
+      /** The change as `apply` will receive it: resolved ids and normalised values. */
+      readonly change: ChangeRequest;
+      readonly summary: ChangeText;
+      /** Old and new value of every field the change touches. */
+      readonly changes: readonly ChangeFieldChange[];
+      readonly consequences: readonly ChangeConsequence[];
+      /** `held`: the caller's approval rules hold this change, and `apply` sends it for approval. */
+      readonly approval: 'none' | 'held';
+      /** Version of the target the preview read. Null for a create. */
+      readonly targetVersion: string | null;
+    }
+  | {
+      readonly status: 'refused';
+      readonly reason: ChangeRefusalReason;
+      readonly text?: ChangeText;
+    };
+
+/** What the host passes to `apply`: the previewed change, unchanged, after the user confirmed it. */
+export type ConfirmedChange = {
+  readonly change: ChangeRequest;
+  readonly targetVersion: string | null;
+  /** Unique per confirmed operation. A second `apply` with the same id reports `skipped`. */
+  readonly confirmationId: string;
+};
+
+export type ChangeApplyResult =
+  | { readonly status: 'applied'; readonly record: RecordRef | null }
+  /** Held by the caller's approval rules. Never reported as applied. */
+  | { readonly status: 'sent_for_approval'; readonly requestId: string }
+  | { readonly status: 'skipped'; readonly reason: 'already_applied' | 'no_change' }
+  | {
+      readonly status: 'failed';
+      readonly reason: ChangeRefusalReason | 'error';
+      readonly text?: ChangeText;
+    };
+
+/**
+ * One operation an addon can propose. `preview` and `apply` are both required: an operation
+ * without a preview cannot be registered (KADK-228).
+ */
+export type ChangeOperationContribution = {
+  /** In the manifest `changes.operations`, and not in `changes.never`. */
+  readonly key: string;
+  /** One of the addon's manifest `resourceTypes`. */
+  readonly resourceType: string;
+  readonly kind: ChangeKind;
+  readonly labelKey: string;
+  /** JSON Schema of `args`. The host refuses a request that does not match it. */
+  readonly input: JsonSchema;
+  /** For an update: the only fields a request may name. */
+  readonly fields?: readonly string[];
+  /** Reads only. Checks the caller's access itself and changes nothing. */
+  readonly preview: (caller: AddonCaller, request: ChangeRequest) => Promise<ChangePreview>;
+  /**
+   * Rechecks the caller's access and the target version itself, then writes in one
+   * transaction. Reports `conflict` when the target moved since the preview.
+   */
+  readonly apply: (caller: AddonCaller, confirmed: ConfirmedChange) => Promise<ChangeApplyResult>;
+};
+
+function missingStep(definition: Readonly<Record<string, unknown>>): string | null {
+  if (typeof definition['preview'] !== 'function') return 'preview';
+  if (typeof definition['apply'] !== 'function') return 'apply';
+  return null;
+}
+
+/**
+ * Returns the operation unchanged. Throws KADK-228 when `preview` or `apply` is not a
+ * function, so JavaScript that skipped the types still cannot offer a change without a preview.
+ */
+export function defineChangeOperation<const T extends ChangeOperationContribution>(
+  operation: T
+): T {
+  const missing = missingStep(operation);
+  if (missing) {
+    const value = typeof operation.key === 'string' ? operation.key : '';
+    throw new AddonContractError(createKadkIssue('KADK-228', 'changes', { value, missing }));
+  }
+  return operation;
+}

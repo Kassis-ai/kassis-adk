@@ -263,6 +263,33 @@
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-129"
     },
     {
+      "code": "KADK-130",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Change operation outside the addon namespace",
+      "message": "Change operation '{value}' at {path} must start with {prefixes}",
+      "fix": "Rename the operation so it starts with {prefixes}.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-130"
+    },
+    {
+      "code": "KADK-131",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Change operation is both offered and never proposed",
+      "message": "Change operation '{value}' at {path} is also listed in changes.operations",
+      "fix": "List '{value}' once: in changes.operations when it may be proposed, or in changes.never when it may not.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-131"
+    },
+    {
+      "code": "KADK-132",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Sealed record type sends text out",
+      "message": "{path} is not allowed on a record type whose sensitivity is '{level}'",
+      "fix": "Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '{level}'.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-132"
+    },
+    {
       "code": "KADK-201",
       "category": "boundaries",
       "severity": "error",
@@ -486,6 +513,33 @@
       "message": "hostServices is allowed only for tier 1 addons",
       "fix": "Remove hostServices. A tier 2 addon reaches the host through ctx facades only.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-225"
+    },
+    {
+      "code": "KADK-226",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation is not declared",
+      "message": "Add-on '{id}' registered change operation '{value}', which is not in changes.operations",
+      "fix": "Add '{value}' to changes.operations in the manifest.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-226"
+    },
+    {
+      "code": "KADK-227",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation may never be proposed",
+      "message": "Add-on '{id}': change operation '{value}' is listed in changes.never",
+      "fix": "An operation in changes.never is not registered, proposed, or applied. Remove the registration, or ask the user to make the change on its own screen.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-227"
+    },
+    {
+      "code": "KADK-228",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation has no preview",
+      "message": "Change operation '{value}' has no {missing} function",
+      "fix": "Give the operation a preview and an apply function. An operation is applied only after its preview was shown and confirmed.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-228"
     },
     {
       "code": "KADK-301",
@@ -918,6 +972,42 @@
       "message": "Add-on '{id}' called {operation} on record type '{value}', which is not open to it",
       "fix": "Use a record type the addon owns: one it registered through ctx.extend, or one in its namespace. Core record types are reached only through the facade operations that apply their API checks.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-617"
+    },
+    {
+      "code": "KADK-618",
+      "category": "security",
+      "severity": "error",
+      "title": "Caller is required",
+      "message": "{operation} needs {need}",
+      "fix": "Pass the caller the host issued for the signed-in user. A call without a caller is refused. It is never answered as if every user had asked.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-618"
+    },
+    {
+      "code": "KADK-619",
+      "category": "security",
+      "severity": "error",
+      "title": "Change is not confirmed",
+      "message": "Add-on '{id}': {operation} was refused because the proposal is {state}",
+      "fix": "Apply only an operation the user confirmed from a stored proposal. An expired, changed, or already used proposal is refused.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-619"
+    },
+    {
+      "code": "KADK-620",
+      "category": "security",
+      "severity": "error",
+      "title": "Record text refused for the search index",
+      "message": "Add-on '{id}' offered text of record type '{value}', whose searchIndex is '{mode}'",
+      "fix": "Set searchIndex to 'copy' on the record type in the manifest. Text of a sealed type, an in-place type, or a type that did not opt in is never copied.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-620"
+    },
+    {
+      "code": "KADK-621",
+      "category": "security",
+      "severity": "error",
+      "title": "Record text refused for a model",
+      "message": "Add-on '{id}': text of record type '{value}' was refused for a model because the type does not declare aiText",
+      "fix": "Set aiText to true on the record type in the manifest. Text of a sealed type, or of a type that did not opt in, is never sent to a model.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-621"
     },
     {
       "code": "KADK-701",

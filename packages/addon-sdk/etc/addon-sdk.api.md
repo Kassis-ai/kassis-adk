@@ -9,6 +9,19 @@
 // @public
 export const ADDON_MANIFEST_V2_SCHEMA: JsonSchema;
 
+// Warning: (ae-missing-release-tag) "AddonCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface AddonCaller {
+    readonly clearance: string | null;
+    // (undocumented)
+    readonly departmentIds: readonly number[];
+    // (undocumented)
+    readonly jurisdictionCodes: readonly string[];
+    readonly permissions: readonly string[];
+    readonly principal: AddonPrincipal;
+}
+
 // Warning: (ae-missing-release-tag) "AddonContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -57,6 +70,17 @@ export interface AddonContext<D extends AddonDeclarations = AddonDeclarations> {
     // (undocumented)
     readonly tenant: TenantScope;
     readonly widgets: WidgetSchemaFacade;
+}
+
+// Warning: (ae-missing-release-tag) "AddonContractError" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export class AddonContractError extends Error {
+    constructor(issue: KadkIssue);
+    // (undocumented)
+    readonly code: KadkIssue['code'];
+    // (undocumented)
+    readonly issue: KadkIssue;
 }
 
 // Warning: (ae-missing-release-tag) "AddonDataBatchResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -175,6 +199,7 @@ export interface AddonExtensionPoints {
     registerAutomationFields(input: AutomationFieldsContribution): Disposable;
     // (undocumented)
     registerAutomationTrigger(input: AutomationTriggerContribution): Disposable;
+    registerChangeOperation?(input: ChangeOperationContribution): Disposable;
     // (undocumented)
     registerCommunicable(input: CommunicableContribution): Disposable;
     // (undocumented)
@@ -189,6 +214,7 @@ export interface AddonExtensionPoints {
     registerFlaggable(input: FlaggableContribution): Disposable;
     // (undocumented)
     registerGraphRiskMirror(input: GraphRiskMirrorContribution): Disposable;
+    registerIndexText?(input: IndexTextContribution): Disposable;
     // (undocumented)
     registerInvestigationDomain(input: InvestigationDomainContribution): Disposable;
     // (undocumented)
@@ -197,6 +223,7 @@ export interface AddonExtensionPoints {
     registerLicenseFeatures(input: LicenseFeaturesContribution): Disposable;
     // (undocumented)
     registerLinkable(input: LinkableContribution): Disposable;
+    registerOutcomeCounts?(input: OutcomeCountsContribution): Disposable;
     // (undocumented)
     registerPredictionCapability(input: PredictionCapabilityContribution): Disposable;
     // (undocumented)
@@ -315,6 +342,8 @@ export interface AddonManifestV2 {
     readonly audit?: {
         readonly actions: readonly string[];
     };
+    // (undocumented)
+    readonly changes?: ManifestChanges;
     // (undocumented)
     readonly config?: {
         readonly schema: JsonSchema;
@@ -501,12 +530,18 @@ export type AnalyticsContributorContribution = {
     record?: Tier2OwnedRecord;
     contributor: {
         contributorId: string;
-        datasets: Array<{
-            datasetId: string;
-            grain: string;
-        }>;
+        datasets: AnalyticsDataset[];
         pull: (args: AnalyticsPullArgs) => Promise<JsonObject[]>;
+        viewerScoped?: boolean;
     };
+};
+
+// Warning: (ae-missing-release-tag) "AnalyticsDataset" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type AnalyticsDataset = {
+    datasetId: string;
+    grain: string;
 };
 
 // Warning: (ae-missing-release-tag) "AnalyticsPullArgs" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -516,6 +551,7 @@ export type AnalyticsPullArgs = {
     datasetId: string;
     asOf?: string;
     filter?: JsonObject;
+    viewer?: AddonCaller;
 };
 
 // Warning: (ae-missing-release-tag) "ApprovableAction" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -711,6 +747,16 @@ export type ApprovalSummaryText = {
     readonly params?: Readonly<Record<string, string | number>>;
 };
 
+// Warning: (ae-missing-release-tag) "assertAddonCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function assertAddonCaller(value: unknown, operation: string): AddonCaller;
+
+// Warning: (ae-missing-release-tag) "assertUserCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function assertUserCaller(value: unknown, operation: string): AddonCaller;
+
 // Warning: (ae-missing-release-tag) "AuditDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -853,13 +899,35 @@ export type AutomationTriggerContribution = {
     hidden?: boolean;
 };
 
+// Warning: (ae-missing-release-tag) "CallerOnlyCapability" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CallerOnlyCapability<C extends object = object> = {
+    capabilityId: string;
+    version: string;
+    forCaller: CapabilityForCaller<C>;
+};
+
+// Warning: (ae-missing-release-tag) "callerOnlyCapability" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function callerOnlyCapability<C extends object>(capability: CallerOnlyCapability<C>): CapabilityProvision<C>;
+
 // Warning: (ae-missing-release-tag) "CapabilitiesFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export interface CapabilitiesFacade<Consumed extends CapabilityContracts = CapabilityContracts> {
     consume<K extends keyof Consumed & string>(capabilityId: K): Consumed[K] | null;
+    consumeFor?<K extends keyof Consumed & string>(principal: AddonPrincipal, capabilityId: K): Consumed[K] | null;
     provide<C extends object>(provision: CapabilityProvision<C>): Disposable;
 }
+
+// Warning: (ae-missing-release-tag) "CapabilityConsumer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type CapabilityConsumer = {
+    readonly addonId: string;
+};
 
 // Warning: (ae-missing-release-tag) "CapabilityContracts" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -867,6 +935,11 @@ export interface CapabilitiesFacade<Consumed extends CapabilityContracts = Capab
 export type CapabilityContracts = {
     readonly [capabilityId: string]: object;
 };
+
+// Warning: (ae-missing-release-tag) "CapabilityForCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type CapabilityForCaller<C extends object = object> = (caller: AddonCaller, consumer: CapabilityConsumer) => C;
 
 // Warning: (ae-missing-release-tag) "CapabilityOffer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -884,6 +957,8 @@ export type CapabilityProvision<C extends object = object> = {
     capabilityId: string;
     version: string;
     implementation: C;
+    forCaller?: CapabilityForCaller<C>;
+    callerRequired?: boolean;
 };
 
 // Warning: (ae-missing-release-tag) "CapabilityRequirement" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -950,6 +1025,109 @@ export interface CasesFacade {
     // (undocumented)
     update(principal: AddonPrincipal, caseId: string, changes: JsonObject): Promise<CaseRecord>;
 }
+
+// Warning: (ae-missing-release-tag) "CHANGE_KINDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CHANGE_KINDS: readonly ['create', 'update', 'delete'];
+
+// Warning: (ae-missing-release-tag) "ChangeApplyResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeApplyResult = {
+    readonly status: 'applied';
+    readonly record: RecordRef | null;
+}
+/** Held by the caller's approval rules. Never reported as applied. */
+| {
+    readonly status: 'sent_for_approval';
+    readonly requestId: string;
+} | {
+    readonly status: 'skipped';
+    readonly reason: 'already_applied' | 'no_change';
+} | {
+    readonly status: 'failed';
+    readonly reason: ChangeRefusalReason | 'error';
+    readonly text?: ChangeText;
+};
+
+// Warning: (ae-missing-release-tag) "ChangeConsequence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeConsequence = {
+    readonly code: string;
+    readonly text: ChangeText;
+    readonly records?: readonly RecordRef[];
+    readonly tone?: 'neutral' | 'warn' | 'danger';
+};
+
+// Warning: (ae-missing-release-tag) "ChangeFieldChange" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeFieldChange = {
+    readonly field: string;
+    readonly labelKey: string;
+    readonly from: string | null;
+    readonly to: string | null;
+};
+
+// Warning: (ae-missing-release-tag) "ChangeKind" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+
+// Warning: (ae-missing-release-tag) "ChangeOperationContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeOperationContribution = {
+    readonly key: string;
+    readonly resourceType: string;
+    readonly kind: ChangeKind;
+    readonly labelKey: string;
+    readonly input: JsonSchema;
+    readonly fields?: readonly string[];
+    readonly preview: (caller: AddonCaller, request: ChangeRequest) => Promise<ChangePreview>;
+    readonly apply: (caller: AddonCaller, confirmed: ConfirmedChange) => Promise<ChangeApplyResult>;
+};
+
+// Warning: (ae-missing-release-tag) "ChangePreview" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangePreview = {
+    readonly status: 'ready';
+    readonly change: ChangeRequest;
+    readonly summary: ChangeText;
+    readonly changes: readonly ChangeFieldChange[];
+    readonly consequences: readonly ChangeConsequence[];
+    readonly approval: 'none' | 'held';
+    readonly targetVersion: string | null;
+} | {
+    readonly status: 'refused';
+    readonly reason: ChangeRefusalReason;
+    readonly text?: ChangeText;
+};
+
+// Warning: (ae-missing-release-tag) "ChangeRefusalReason" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeRefusalReason = 'forbidden' | 'not_found' | 'invalid' | 'conflict';
+
+// Warning: (ae-missing-release-tag) "ChangeRequest" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeRequest = {
+    readonly operation: string;
+    readonly target: RecordRef | null;
+    readonly args: JsonObject;
+};
+
+// Warning: (ae-missing-release-tag) "ChangeText" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeText = {
+    readonly key: string;
+    readonly params?: Readonly<Record<string, string | number>>;
+};
 
 // Warning: (ae-missing-release-tag) "CommunicableContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1080,6 +1258,15 @@ export interface CommunicationSendResult {
     readonly status: string;
 }
 
+// Warning: (ae-missing-release-tag) "ConfirmedChange" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ConfirmedChange = {
+    readonly change: ChangeRequest;
+    readonly targetVersion: string | null;
+    readonly confirmationId: string;
+};
+
 // Warning: (ae-missing-release-tag) "CoreFacades" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1150,6 +1337,11 @@ export interface DefineAddonInput<D extends AddonDeclarations, M extends AddonMa
     // (undocumented)
     readonly recordTypes?: readonly RecordTypeDefinition[];
 }
+
+// Warning: (ae-missing-release-tag) "defineChangeOperation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function defineChangeOperation<const T extends ChangeOperationContribution>(operation: T): T;
 
 // Warning: (ae-missing-release-tag) "DefinedAddon" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1694,6 +1886,26 @@ export type GuardrailGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 // @public (undocumented)
 export type GuardrailLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 
+// Warning: (ae-missing-release-tag) "HOST_FEATURE_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.operations', 'search.indexText', 'search.outcomeCounts'];
+
+// Warning: (ae-missing-release-tag) "HOST_FEATURE_METHODS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const HOST_FEATURE_METHODS: Readonly<Record<HostFeatureId, readonly string[]>>;
+
+// Warning: (ae-missing-release-tag) "HostFeatureId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type HostFeatureId = (typeof HOST_FEATURE_IDS)[number];
+
+// Warning: (ae-missing-release-tag) "hostFeaturesOf" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function hostFeaturesOf(catalog: unknown): readonly HostFeatureId[];
+
 // Warning: (ae-missing-release-tag) "HostJobRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1713,6 +1925,56 @@ export interface HttpFacade {
 //
 // @public (undocumented)
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD';
+
+// Warning: (ae-missing-release-tag) "IndexChangedPage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type IndexChangedPage = {
+    readonly ids: readonly string[];
+    readonly nextCursor: string | null;
+};
+
+// Warning: (ae-missing-release-tag) "IndexChangedQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type IndexChangedQuery = {
+    readonly cursor: string | null;
+    readonly limit: number;
+};
+
+// Warning: (ae-missing-release-tag) "IndexPassage" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type IndexPassage = {
+    readonly key: string;
+    readonly text: string;
+    readonly field?: string;
+    readonly page?: number;
+    readonly language?: string;
+};
+
+// Warning: (ae-missing-release-tag) "IndexRecordText" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type IndexRecordText = {
+    readonly record: RecordRef;
+    readonly status: string | null;
+    readonly createdAt: string | null;
+    readonly updatedAt: string;
+    readonly endedAt?: string | null;
+    readonly contentHash: string;
+    readonly passages: readonly IndexPassage[];
+    readonly alsoRequires?: readonly RecordRef[];
+};
+
+// Warning: (ae-missing-release-tag) "IndexTextContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type IndexTextContribution = {
+    readonly resourceType: string;
+    readonly read: (principal: AddonPrincipal, ids: readonly string[]) => Promise<readonly IndexRecordText[]>;
+    readonly listChanged: (principal: AddonPrincipal, query: IndexChangedQuery) => Promise<IndexChangedPage>;
+};
 
 // Warning: (ae-missing-release-tag) "InvestigationDomainContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2223,12 +2485,22 @@ export interface LocksFacade {
 // Warning: (ae-missing-release-tag) "MANIFEST_EXTEND_POINT_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-export const MANIFEST_EXTEND_POINT_IDS: readonly ['analyticsContributor', 'approvable', 'approvableFields', 'auditSubject', 'automationAction', 'automationFields', 'automationTrigger', 'communicable', 'deletable', 'documentable', 'echoStrategy', 'employeeDirectory', 'flaggable', 'graphRiskMirror', 'importQuestionnairePack', 'investigationDomain', 'investigationTemplate', 'licenseFeatures', 'linkable', 'predictionCapability', 'questionnaireDomain', 'questionnaireDomainAdapter', 'recordAccess', 'riskFactors', 'shutdownHook'];
+export const MANIFEST_EXTEND_POINT_IDS: readonly ['analyticsContributor', 'approvable', 'approvableFields', 'auditSubject', 'automationAction', 'automationFields', 'automationTrigger', 'changeOperation', 'communicable', 'deletable', 'documentable', 'echoStrategy', 'employeeDirectory', 'flaggable', 'graphRiskMirror', 'importQuestionnairePack', 'indexText', 'investigationDomain', 'investigationTemplate', 'licenseFeatures', 'linkable', 'outcomeCounts', 'predictionCapability', 'questionnaireDomain', 'questionnaireDomainAdapter', 'recordAccess', 'riskFactors', 'shutdownHook'];
 
 // Warning: (ae-missing-release-tag) "MANIFEST_RESOURCE_SENSITIVITY_LEVELS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 export const MANIFEST_RESOURCE_SENSITIVITY_LEVELS: readonly ['standard', 'confidential', 'mnpi'];
+
+// Warning: (ae-missing-release-tag) "MANIFEST_SEALED_SENSITIVITY_LEVELS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const MANIFEST_SEALED_SENSITIVITY_LEVELS: readonly ManifestResourceSensitivity[];
+
+// Warning: (ae-missing-release-tag) "MANIFEST_SEARCH_INDEX_MODES" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const MANIFEST_SEARCH_INDEX_MODES: readonly ['copy', 'inPlace', 'none'];
 
 // Warning: (ae-missing-release-tag) "MANIFEST_V1_FIELD_HOMES" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2244,6 +2516,29 @@ export type ManifestAuditActions<M> = M extends {
         readonly actions: infer L;
     };
 } ? ItemOf<L> : never;
+
+// Warning: (ae-missing-release-tag) "ManifestChangePolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestChangePolicy {
+    // (undocumented)
+    readonly never: readonly string[];
+    // (undocumented)
+    readonly operations: readonly string[];
+}
+
+// Warning: (ae-missing-release-tag) "manifestChangePolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestChangePolicy(manifest: unknown): ManifestChangePolicy;
+
+// Warning: (ae-missing-release-tag) "ManifestChanges" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestChanges {
+    readonly never?: readonly string[];
+    readonly operations?: readonly string[];
+}
 
 // Warning: (ae-forgotten-export) The symbol "FieldOf" needs to be exported by the entry point index.d.ts
 // Warning: (ae-missing-release-tag) "ManifestConsumedCapabilities" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2418,6 +2713,21 @@ export type ManifestPublishedEvents<M> = M extends {
     };
 } ? FieldOf<L, 'name'> : never;
 
+// Warning: (ae-missing-release-tag) "ManifestRecordTextPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestRecordTextPolicy {
+    readonly aiText: boolean;
+    readonly searchIndex: ManifestSearchIndexMode;
+    // (undocumented)
+    readonly type: string;
+}
+
+// Warning: (ae-missing-release-tag) "manifestRecordTextPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestRecordTextPolicy(manifest: unknown): readonly ManifestRecordTextPolicy[];
+
 // Warning: (ae-missing-release-tag) "ManifestResourceRelation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -2445,6 +2755,7 @@ export interface ManifestResourceType {
     };
     // (undocumented)
     readonly access?: string;
+    readonly aiText?: boolean;
     // (undocumented)
     readonly events?: {
         readonly deleted?: string;
@@ -2456,6 +2767,7 @@ export interface ManifestResourceType {
     readonly label: string;
     // (undocumented)
     readonly relations?: readonly ManifestResourceRelation[];
+    readonly searchIndex?: ManifestSearchIndexMode;
     // (undocumented)
     readonly sensitivity?: ManifestResourceSensitivity;
     // (undocumented)
@@ -2466,6 +2778,11 @@ export interface ManifestResourceType {
     // (undocumented)
     readonly viewPermissions?: readonly string[];
 }
+
+// Warning: (ae-missing-release-tag) "ManifestSearchIndexMode" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ManifestSearchIndexMode = (typeof MANIFEST_SEARCH_INDEX_MODES)[number];
 
 // Warning: (ae-missing-release-tag) "ManifestSecretKeys" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2651,6 +2968,57 @@ export interface NotificationTypeOptions {
     // (undocumented)
     readonly defaultChannels: readonly string[];
 }
+
+// Warning: (ae-missing-release-tag) "OutcomeCode" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutcomeCode = {
+    readonly code: string;
+    readonly labelKey: string;
+};
+
+// Warning: (ae-missing-release-tag) "OutcomeCount" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutcomeCount = {
+    readonly outcome: string;
+    readonly reason: string | null;
+    readonly count: number;
+};
+
+// Warning: (ae-missing-release-tag) "OutcomeCountsContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type OutcomeCountsContribution = {
+    readonly resourceType: string;
+    readonly outcomes: readonly OutcomeCode[];
+    readonly reasons?: readonly OutcomeCode[];
+    readonly count: OutcomeCountsHandler;
+};
+
+// Warning: (ae-missing-release-tag) "OutcomeCountsHandler" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutcomeCountsHandler = (caller: AddonCaller, query: OutcomeCountsQuery) => Promise<OutcomeCountsResult>;
+
+// Warning: (ae-missing-release-tag) "OutcomeCountsQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type OutcomeCountsQuery = {
+    readonly related?: readonly RecordRef[];
+    readonly from?: string;
+    readonly to?: string;
+    readonly limit: number;
+};
+
+// Warning: (ae-missing-release-tag) "OutcomeCountsResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type OutcomeCountsResult = {
+    readonly total: number;
+    readonly groups: readonly OutcomeCount[];
+    readonly truncated: boolean;
+};
 
 // Warning: (ae-missing-release-tag) "OwnerFlag" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3036,6 +3404,14 @@ export interface RateLimitResult {
     // (undocumented)
     readonly remaining: number;
 }
+
+// Warning: (ae-missing-release-tag) "RecordRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type RecordRef = {
+    readonly resourceType: string;
+    readonly id: string;
+};
 
 // Warning: (ae-missing-release-tag) "RecordTypeAuditSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3512,6 +3888,25 @@ export interface UserSummary {
 //
 // @public
 export function validateManifestV2(manifest: unknown, options?: ManifestValidationOptions): ManifestValidationResult;
+
+// Warning: (ae-missing-release-tag) "ViewerAnalyticsContributor" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ViewerAnalyticsContributor = {
+    contributorId: string;
+    datasets: AnalyticsDataset[];
+    pull: (viewer: AddonCaller, args: ViewerAnalyticsPullArgs) => Promise<JsonObject[]>;
+};
+
+// Warning: (ae-missing-release-tag) "ViewerAnalyticsPullArgs" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ViewerAnalyticsPullArgs = Omit<AnalyticsPullArgs, 'viewer'>;
+
+// Warning: (ae-missing-release-tag) "viewerScopedAnalytics" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function viewerScopedAnalytics(contributor: ViewerAnalyticsContributor): AnalyticsContributorContribution['contributor'];
 
 // Warning: (ae-missing-release-tag) "WidgetSchemaFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
