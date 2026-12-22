@@ -9,7 +9,7 @@ sidebar_label: ADK error codes
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Unassigned
-**Last reviewed:** 2026-12-22 (KADK-130 to KADK-133, KADK-226 to KADK-229, KADK-618 to KADK-622)
+**Last reviewed:** 2026-12-22 (KADK-130 to KADK-133, KADK-226 to KADK-229, KADK-618 to KADK-625)
 
 Every check of the addon development kit reports a stable `KADK-NNN` code with a message, a fix hint and a link to this page. The catalog is data: `packages/addon-sdk/codes/kadk-codes.json`, read through `listKadkCodes()` and `getKadkCode()` in `@kassis/addon-sdk`. A test keeps this page and the catalog in step (one anchor per code, no extra anchors).
 
@@ -312,7 +312,7 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 - Severity: error
 - Message: `{path} is not allowed on a record type whose sensitivity is '{level}'`
-- Fix: Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '\{level\}'.
+- Fix: Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '\{level\}'. A type that states no sensitivity, or one the kit does not know, is read as sealed: state 'standard' or 'confidential' to let text out.
 - Reported by: `validateManifestV2` in `@kassis/addon-sdk`
 
 <a id="kadk-133"></a>
@@ -584,8 +584,8 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 - Severity: warning
 - Message: `Owner type '{value}' was registered without canAccessOwner, so nobody can open what hangs on it`
-- Fix: Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it.
-- Reported by: `ownerAccessFinding` in `@kassis/addon-sdk`; a host that declares `owners.access` or `owners.flagAccess`. A warning: the registration still loads
+- Fix: Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it (KADK-625).
+- Reported by: `ownerAccessFinding` in `@kassis/addon-sdk`, when the owner type is registered. A warning: the registration still loads. The refusal of a read or write is KADK-625
 
 ## 3xx Data
 
@@ -1050,8 +1050,8 @@ A published code keeps its number, category and meaning. A retired code is marke
 ### KADK-620 Record text refused for the search index
 
 - Severity: error
-- Message: `Add-on '{id}' offered text of record type '{value}', whose searchIndex is '{mode}'`
-- Fix: Set searchIndex to 'copy' on the record type in the manifest. Text of a sealed type, an in-place type, or a type that did not opt in is never copied.
+- Message: `Add-on '{id}' offered text of record type '{value}' that the search index refuses: {reason}`
+- Fix: Set searchIndex to 'copy' on the record type in the manifest, and answer read only with the records that were asked for. Text of a sealed type, an in-place type, a type that did not opt in, or a record whose alsoRequires names an unknown, switched-off or sealed type is never copied.
 - Reported by: `ctx.extend.registerIndexText` on a host that declares `search.indexText`
 
 <a id="kadk-621"></a>
@@ -1071,6 +1071,33 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Message: `Add-on '{id}': {operation} on record type '{value}' was refused because the type lists no view permission`
 - Fix: List at least one permission in viewPermissions of the record type in the manifest.
 - Reported by: The host, on a host that declares `records.viewPermissions`
+
+<a id="kadk-623"></a>
+
+### KADK-623 Preview answers another change
+
+- Severity: error
+- Message: `The preview of change operation '{value}' answered with another {part}`
+- Fix: Return in preview.change the operation and the target that were asked for, args that match the input schema, the same local references, and only fields listed in fields.
+- Reported by: `changePreviewMismatches` in `@kassis/addon-sdk`; a host that declares `changes.operations`, before it stores a proposal
+
+<a id="kadk-624"></a>
+
+### KADK-624 Change batch refused
+
+- Severity: error
+- Message: `{operation} was refused because {reason}`
+- Fix: Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form.
+- Reported by: `changeBatchIssues`, `changeBatchResultIssues` and `resolveChangeLocalRefs` in `@kassis/addon-sdk`; a host that declares `changes.batch`
+
+<a id="kadk-625"></a>
+
+### KADK-625 Owner type open to nobody
+
+- Severity: error
+- Message: `{operation} on owner type '{value}' was refused because its registration has no canAccessOwner`
+- Fix: Pass canAccessOwner(caller, ownerId, action) in the registration of the owner type.
+- Reported by: A host that declares `owners.access` or `owners.flagAccess`
 
 ## 7xx Attestation
 
@@ -1348,6 +1375,7 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 | Date       | Change                                                                                                                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | Review fixes before the first release of the search agent contract. KADK-623 when a preview answers another operation, target or field than the one asked for. KADK-624 for a batch of changes that cannot be applied as one. KADK-625 is the refusal for an owner type without `canAccessOwner`, so KADK-229 stays a warning only. KADK-620 now says why text was refused, and KADK-132 covers a record type that states no level. |
 | 2026-12-22 | Closed defaults. KADK-133 warns when a record type lists no view permission: nobody can open it. KADK-229 warns when documents, party links or flags hang on a record type that brings no `canAccessOwner` rule. KADK-622 when a host refuses a record type that lists no view permission. |
 | 2026-12-22 | Search agent contract. KADK-130 to KADK-132 for manifest `changes` and for a sealed record type that sends text out. KADK-226 to KADK-228 for a change operation that is undeclared, never proposed, or has no preview. KADK-618 when a handler is called without the caller it needs. KADK-619 when a change is applied without a valid confirmation. KADK-620 and KADK-621 when record text is refused for the search index or for a model. |
 | 2026-11-16 | KADK-729 when a manifest v2 addon declares a record type and has no canAccess handler. KADK-730 when that handler returns true or only throws. KADK-731 when owned tables have no onDelete handler. KADK-732 when that handler is empty or only throws. `kassis-addon check` and `certify` report them. Enable refuses the same addon. |

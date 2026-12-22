@@ -286,7 +286,7 @@
       "severity": "error",
       "title": "Sealed record type sends text out",
       "message": "{path} is not allowed on a record type whose sensitivity is '{level}'",
-      "fix": "Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '{level}'.",
+      "fix": "Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '{level}'. A type that states no sensitivity, or one the kit does not know, is read as sealed: state 'standard' or 'confidential' to let text out.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-132"
     },
     {
@@ -556,7 +556,7 @@
       "severity": "warning",
       "title": "Owner type has no access rule",
       "message": "Owner type '{value}' was registered without canAccessOwner, so nobody can open what hangs on it",
-      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it.",
+      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it (KADK-625).",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-229"
     },
     {
@@ -1014,8 +1014,8 @@
       "category": "security",
       "severity": "error",
       "title": "Record text refused for the search index",
-      "message": "Add-on '{id}' offered text of record type '{value}', whose searchIndex is '{mode}'",
-      "fix": "Set searchIndex to 'copy' on the record type in the manifest. Text of a sealed type, an in-place type, or a type that did not opt in is never copied.",
+      "message": "Add-on '{id}' offered text of record type '{value}' that the search index refuses: {reason}",
+      "fix": "Set searchIndex to 'copy' on the record type in the manifest, and answer read only with the records that were asked for. Text of a sealed type, an in-place type, a type that did not opt in, or a record whose alsoRequires names an unknown, switched-off or sealed type is never copied.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-620"
     },
     {
@@ -1035,6 +1035,33 @@
       "message": "Add-on '{id}': {operation} on record type '{value}' was refused because the type lists no view permission",
       "fix": "List at least one permission in viewPermissions of the record type in the manifest.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-622"
+    },
+    {
+      "code": "KADK-623",
+      "category": "security",
+      "severity": "error",
+      "title": "Preview answers another change",
+      "message": "The preview of change operation '{value}' answered with another {part}",
+      "fix": "Return in preview.change the operation and the target that were asked for, args that match the input schema, the same local references, and only fields listed in fields.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-623"
+    },
+    {
+      "code": "KADK-624",
+      "category": "security",
+      "severity": "error",
+      "title": "Change batch refused",
+      "message": "{operation} was refused because {reason}",
+      "fix": "Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-624"
+    },
+    {
+      "code": "KADK-625",
+      "category": "security",
+      "severity": "error",
+      "title": "Owner type open to nobody",
+      "message": "{operation} on owner type '{value}' was refused because its registration has no canAccessOwner",
+      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration of the owner type.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-625"
     },
     {
       "code": "KADK-701",

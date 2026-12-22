@@ -4,6 +4,7 @@
  */
 import {
   callerOnlyCapability,
+  defineChangeBatch,
   defineChangeOperation,
   viewerScopedAnalytics,
   type AddonCaller,
@@ -11,6 +12,8 @@ import {
   type AddonDeclarations,
   type AddonManifestV2,
   type AddonPrincipal,
+  type ChangeBatch,
+  type ChangeBatchResult,
   type ChangeOperationContribution,
   type ChangePreview,
   type ChangeRequest,
@@ -69,6 +72,28 @@ const closeAlert = defineChangeOperation({
   preview,
   apply: async () => ({ status: 'applied', record: null }),
 });
+
+const alertBatch = defineChangeBatch({
+  key: 'acme.alert',
+  applyAll: async (_caller: AddonCaller, batch): Promise<ChangeBatchResult> => ({
+    committed: false,
+    results: batch.changes.map(({ ref }) => ({
+      ref,
+      result: { status: 'skipped', reason: 'rolled_back' },
+    })),
+  }),
+});
+
+/** The batch form is optional, and `preview` may read the changes drafted before it. */
+export const batched: ChangeOperationContribution = {
+  ...closeAlert,
+  preview: async (caller, request, context) =>
+    preview(caller, { ...request, args: { ...request.args, after: context?.earlier.length ?? 0 } }),
+  batch: alertBatch,
+};
+
+// @ts-expect-error a batch form cannot exist without applyAll
+export const noApplyAll: ChangeBatch = { key: 'acme.alert' };
 
 // @ts-expect-error an operation cannot be registered without a preview
 export const noPreview: ChangeOperationContribution = {

@@ -6,6 +6,7 @@
 export const HOST_FEATURE_IDS = [
   'analytics.viewer',
   'capabilities.caller',
+  'changes.batch',
   'changes.operations',
   'owners.access',
   'owners.flagAccess',
@@ -21,6 +22,7 @@ export type HostFeatureId = (typeof HOST_FEATURE_IDS)[number];
 export const HOST_FEATURE_METHODS: Readonly<Record<HostFeatureId, readonly string[]>> = {
   'analytics.viewer': [],
   'capabilities.caller': ['ctx.capabilities.consumeFor'],
+  'changes.batch': [],
   'changes.operations': ['ctx.extend.registerChangeOperation'],
   'owners.access': [],
   'owners.flagAccess': [],
@@ -30,10 +32,24 @@ export const HOST_FEATURE_METHODS: Readonly<Record<HostFeatureId, readonly strin
   'search.outcomeCounts': ['ctx.extend.registerOutcomeCounts'],
 };
 
-/** The known feature ids in a catalog's `hostFeatures`. Anything else is ignored. */
+/** The known feature ids in a catalog's `hostFeatures`. See `unknownHostFeaturesOf` for the rest. */
 export function hostFeaturesOf(catalog: unknown): readonly HostFeatureId[] {
   if (catalog === null || typeof catalog !== 'object') return [];
   const listed: unknown = (catalog as { readonly hostFeatures?: unknown }).hostFeatures;
   if (!Array.isArray(listed)) return [];
   return HOST_FEATURE_IDS.filter((id) => listed.includes(id));
+}
+
+/**
+ * What a catalog lists in `hostFeatures` that this kit version does not know: a misspelt id,
+ * or one of a later kit. Nothing tests such an entry, so a report must show it.
+ */
+export function unknownHostFeaturesOf(catalog: unknown): readonly string[] {
+  if (catalog === null || typeof catalog !== 'object') return [];
+  const listed: unknown = (catalog as { readonly hostFeatures?: unknown }).hostFeatures;
+  if (!Array.isArray(listed)) return [];
+  const known: readonly string[] = HOST_FEATURE_IDS;
+  return listed
+    .map((id: unknown) => (typeof id === 'string' ? id : JSON.stringify(id) ?? String(id)))
+    .filter((id) => !known.includes(id));
 }

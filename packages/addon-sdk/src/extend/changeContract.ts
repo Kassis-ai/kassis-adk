@@ -2,13 +2,15 @@
  * A change an addon offers as a draft. The addon supplies two steps per operation:
  * `preview` (reads, changes nothing) and `apply` (writes the confirmed change). The host owns
  * the proposal store, its hash and expiry, the scope checker, and the user's confirmation.
- * `apply` runs only for a change the user confirmed from a stored preview.
+ * `apply` runs only for a change the user confirmed from a stored preview. Several changes
+ * to one record are applied together through the optional `batch` (see changeBatch.ts).
  *
  * This is not a Loupe action and does not reuse one.
  */
 import { createKadkIssue } from '../codes/kadkCodes.js';
 import { AddonContractError, type AddonCaller } from '../context/addonCaller.js';
 import type { JsonObject, JsonSchema } from '../json.js';
+import { changeLocalRefsIn, type ChangeBatch, type ChangePreviewContext } from './changeBatch.js';
 import type { RecordRef } from './searchContract.js';
 
 export const CHANGE_KINDS = ['create', 'update', 'delete'] as const;
@@ -103,24 +105,44 @@ export type ChangeOperationContribution = {
   readonly input: JsonSchema;
   /** For an update: the only fields a request may name. */
   readonly fields?: readonly string[];
-  /** Reads only. Checks the caller's access itself and changes nothing. */
-  readonly preview: (caller: AddonCaller, request: ChangeRequest) => Promise<ChangePreview>;
+  /**
+   * Reads only. Checks the caller's access itself and changes nothing. A `ready` answer
+   * carries the operation and the target that were asked for, never another one. `context`
+   * is given when the change is one of several in a proposal.
+   */
+  readonly preview: (
+    caller: AddonCaller,
+    request: ChangeRequest,
+    context?: ChangePreviewContext
+  ) => Promise<ChangePreview>;
   /**
    * Rechecks the caller's access and the target version itself, then writes in one
    * transaction. Reports `conflict` when the target moved since the preview.
    */
   readonly apply: (caller: AddonCaller, confirmed: ConfirmedChange) => Promise<ChangeApplyResult>;
+  /**
+   * Optional. Operations that carry the same batch are applied together, all or none. Without
+   * it a host applies each change on its own and tells the user they are not applied together.
+   */
+  readonly batch?: ChangeBatch;
 };
 
 function missingStep(definition: Readonly<Record<string, unknown>>): string | null {
   if (typeof definition['preview'] !== 'function') return 'preview';
   if (typeof definition['apply'] !== 'function') return 'apply';
-  return null;
+  const batch = definition['batch'];
+  if (batch === undefined) return null;
+  const shaped = batch !== null && typeof batch === 'object';
+  const fields = shaped ? (batch as Readonly<Record<string, unknown>>) : {};
+  return typeof fields['key'] === 'string' && typeof fields['applyAll'] === 'function'
+    ? null
+    : 'batch applyAll';
 }
 
 /**
  * Returns the operation unchanged. Throws KADK-228 when `preview` or `apply` is not a
  * function, so JavaScript that skipped the types still cannot offer a change without a preview.
+ * The same for a `batch` without `applyAll`.
  */
 export function defineChangeOperation<const T extends ChangeOperationContribution>(
   operation: T
@@ -131,4 +153,52 @@ export function defineChangeOperation<const T extends ChangeOperationContributio
     throw new AddonContractError(createKadkIssue('KADK-228', 'changes', { value, missing }));
   }
   return operation;
+}
+
+export type ChangePreviewMismatch = 'operation' | 'target' | 'refs' | 'field';
+
+function sameTarget(asked: RecordRef | null, answered: RecordRef | null): boolean {
+  const left = asked ?? null;
+  const right = answered ?? null;
+  if (left === null || right === null) return left === right;
+  return left.resourceType === right.resourceType && left.id === right.id;
+}
+
+/**
+ * How a `ready` preview differs from what was asked. Empty: it answers the request. A host
+ * refuses a preview with a mismatch (KADK-623) before it stores or shows anything, and checks
+ * `change.args` against `input` itself.
+ */
+export function changePreviewMismatches(
+  operation: Pick<ChangeOperationContribution, 'key' | 'fields'>,
+  request: ChangeRequest,
+  preview: ChangePreview
+): ChangePreviewMismatch[] {
+  if (preview.status !== 'ready') return [];
+  const { change } = preview;
+  const asked = changeLocalRefsIn(request.args).sort();
+  const answered = changeLocalRefsIn(change.args).sort();
+  const allowed = operation.fields;
+  return [
+    ...(change.operation === request.operation && change.operation === operation.key
+      ? []
+      : (['operation'] as const)),
+    ...(sameTarget(change.target, request.target) ? [] : (['target'] as const)),
+    ...(asked.join('\n') === answered.join('\n') ? [] : (['refs'] as const)),
+    ...(allowed && Array.isArray(preview.changes) && preview.changes.some((row) => !allowed.includes(row.field))
+      ? (['field'] as const)
+      : []),
+  ];
+}
+
+/**
+ * What the user is shown and confirms, and so what a host hashes: the operation, the old and
+ * new values, the consequences, the approval note and the target version. Null for a refusal.
+ */
+export function previewContentToConfirm(
+  preview: ChangePreview
+): Omit<Extract<ChangePreview, { status: 'ready' }>, 'status'> | null {
+  if (preview.status !== 'ready') return null;
+  const { change, summary, changes, consequences, approval, targetVersion } = preview;
+  return { change, summary, changes, consequences, approval, targetVersion };
 }

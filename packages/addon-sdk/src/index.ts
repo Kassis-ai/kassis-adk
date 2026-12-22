@@ -208,11 +208,18 @@ export {
 export { viewerScopedAnalytics } from './extend/analyticsContract.js';
 export type * from './extend/searchContract.js';
 export type * from './extend/changeContract.js';
-export { CHANGE_KINDS, defineChangeOperation } from './extend/changeContract.js';
+export {
+  CHANGE_KINDS,
+  changePreviewMismatches,
+  defineChangeOperation,
+  previewContentToConfirm,
+} from './extend/changeContract.js';
+export * from './extend/changeBatch.js';
 export {
   HOST_FEATURE_IDS,
   HOST_FEATURE_METHODS,
   hostFeaturesOf,
+  unknownHostFeaturesOf,
   type HostFeatureId,
 } from './extend/hostFeatures.js';
 

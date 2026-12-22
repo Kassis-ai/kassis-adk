@@ -1031,6 +1031,11 @@ export interface CasesFacade {
 // @public (undocumented)
 export const CHANGE_KINDS: readonly ['create', 'update', 'delete'];
 
+// Warning: (ae-missing-release-tag) "CHANGE_LOCAL_REF_KEY" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const CHANGE_LOCAL_REF_KEY = "$changeRef";
+
 // Warning: (ae-missing-release-tag) "ChangeApplyResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1050,6 +1055,53 @@ export type ChangeApplyResult = {
     readonly reason: ChangeRefusalReason | 'error';
     readonly text?: ChangeText;
 };
+
+// Warning: (ae-missing-release-tag) "ChangeBatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeBatch = {
+    readonly key: string;
+    readonly applyAll: (caller: AddonCaller, batch: ConfirmedChangeBatch) => Promise<ChangeBatchResult>;
+};
+
+// Warning: (ae-missing-release-tag) "ChangeBatchIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeBatchIssue = 'empty' | 'no_target' | 'duplicate_ref' | 'mixed_target' | 'unknown_ref' | 'ref_not_create';
+
+// Warning: (ae-missing-release-tag) "changeBatchIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function changeBatchIssues(batch: unknown, kinds?: Readonly<Record<string, ChangeKind>>): ChangeBatchIssue[];
+
+// Warning: (ae-missing-release-tag) "ChangeBatchItemResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeBatchItemResult = ChangeApplyResult | {
+    readonly status: 'skipped';
+    readonly reason: 'rolled_back';
+};
+
+// Warning: (ae-missing-release-tag) "ChangeBatchResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeBatchResult = {
+    readonly committed: boolean;
+    readonly results: readonly {
+        readonly ref: string;
+        readonly result: ChangeBatchItemResult;
+    }[];
+};
+
+// Warning: (ae-missing-release-tag) "ChangeBatchResultIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangeBatchResultIssue = 'shape' | 'missing_result' | 'written_after_rollback' | 'rollback_without_failure' | 'failure_after_commit' | 'applied_on_unapplied';
+
+// Warning: (ae-missing-release-tag) "changeBatchResultIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function changeBatchResultIssues(batch: Pick<ConfirmedChangeBatch, 'changes'>, result: unknown): ChangeBatchResultIssue[];
 
 // Warning: (ae-missing-release-tag) "ChangeConsequence" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1076,6 +1128,18 @@ export type ChangeFieldChange = {
 // @public (undocumented)
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
 
+// Warning: (ae-missing-release-tag) "ChangeLocalRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeLocalRef = {
+    readonly $changeRef: string;
+};
+
+// Warning: (ae-missing-release-tag) "changeLocalRefsIn" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function changeLocalRefsIn(value: unknown): string[];
+
 // Warning: (ae-missing-release-tag) "ChangeOperationContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -1086,8 +1150,9 @@ export type ChangeOperationContribution = {
     readonly labelKey: string;
     readonly input: JsonSchema;
     readonly fields?: readonly string[];
-    readonly preview: (caller: AddonCaller, request: ChangeRequest) => Promise<ChangePreview>;
+    readonly preview: (caller: AddonCaller, request: ChangeRequest, context?: ChangePreviewContext) => Promise<ChangePreview>;
     readonly apply: (caller: AddonCaller, confirmed: ConfirmedChange) => Promise<ChangeApplyResult>;
+    readonly batch?: ChangeBatch;
 };
 
 // Warning: (ae-missing-release-tag) "ChangePreview" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -1106,6 +1171,24 @@ export type ChangePreview = {
     readonly reason: ChangeRefusalReason;
     readonly text?: ChangeText;
 };
+
+// Warning: (ae-missing-release-tag) "ChangePreviewContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangePreviewContext = {
+    readonly ref: string;
+    readonly earlier: readonly ProposedChange[];
+};
+
+// Warning: (ae-missing-release-tag) "ChangePreviewMismatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ChangePreviewMismatch = 'operation' | 'target' | 'refs' | 'field';
+
+// Warning: (ae-missing-release-tag) "changePreviewMismatches" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function changePreviewMismatches(operation: Pick<ChangeOperationContribution, 'key' | 'fields'>, request: ChangeRequest, preview: ChangePreview): ChangePreviewMismatch[];
 
 // Warning: (ae-missing-release-tag) "ChangeRefusalReason" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1267,6 +1350,16 @@ export type ConfirmedChange = {
     readonly confirmationId: string;
 };
 
+// Warning: (ae-missing-release-tag) "ConfirmedChangeBatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type ConfirmedChangeBatch = {
+    readonly target: RecordRef;
+    readonly targetVersion: string | null;
+    readonly confirmationId: string;
+    readonly changes: readonly ProposedChange[];
+};
+
 // Warning: (ae-missing-release-tag) "CoreFacades" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1337,6 +1430,11 @@ export interface DefineAddonInput<D extends AddonDeclarations, M extends AddonMa
     // (undocumented)
     readonly recordTypes?: readonly RecordTypeDefinition[];
 }
+
+// Warning: (ae-missing-release-tag) "defineChangeBatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function defineChangeBatch<const T extends ChangeBatch>(batch: T): T;
 
 // Warning: (ae-missing-release-tag) "defineChangeOperation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1891,7 +1989,7 @@ export type GuardrailLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.operations', 'owners.access', 'owners.flagAccess', 'records.outsider', 'records.viewPermissions', 'search.indexText', 'search.outcomeCounts'];
+export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.batch', 'changes.operations', 'owners.access', 'owners.flagAccess', 'records.outsider', 'records.viewPermissions', 'search.indexText', 'search.outcomeCounts'];
 
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_METHODS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2021,6 +2119,11 @@ export type InvestigationTemplateDefaults = {
     triggerDescription?: string;
     keyQuestion?: string;
 };
+
+// Warning: (ae-missing-release-tag) "isChangeLocalRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export function isChangeLocalRef(value: unknown): value is ChangeLocalRef;
 
 // Warning: (ae-missing-release-tag) "JobEnqueueOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3180,6 +3283,13 @@ export type PreferenceWriteResult = {
     readonly reason: 'too_large' | 'too_many_keys';
 };
 
+// Warning: (ae-missing-release-tag) "previewContentToConfirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function previewContentToConfirm(preview: ChangePreview): Omit<Extract<ChangePreview, {
+    status: 'ready';
+}>, 'status'> | null;
+
 // Warning: (ae-missing-release-tag) "PrincipalFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -3262,6 +3372,14 @@ export interface PromptsFacade {
 // @public (undocumented)
 export type PromptVariables = {
     readonly [name: string]: JsonValue | undefined;
+};
+
+// Warning: (ae-missing-release-tag) "ProposedChange" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ProposedChange = {
+    readonly ref: string;
+    readonly change: ChangeRequest;
 };
 
 // Warning: (ae-missing-release-tag) "PublishedEventDeclaration" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -3498,6 +3616,11 @@ export interface RecordTypeDefinition {
 //
 // @public
 export function requireGuardrailCatalogEntry(id: string): GuardrailCatalogEntry;
+
+// Warning: (ae-missing-release-tag) "resolveChangeLocalRefs" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function resolveChangeLocalRefs(value: JsonValue, created: Readonly<Record<string, string>>): JsonValue;
 
 // Warning: (ae-missing-release-tag) "ResourceId" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3904,6 +4027,11 @@ export interface UboEntityDirect {
     // (undocumented)
     readonly verificationScore: number;
 }
+
+// Warning: (ae-missing-release-tag) "unknownHostFeaturesOf" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function unknownHostFeaturesOf(catalog: unknown): readonly string[];
 
 // Warning: (ae-missing-release-tag) "UsersFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

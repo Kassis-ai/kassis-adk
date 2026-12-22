@@ -129,7 +129,7 @@ Keys of table 5.3 left out on purpose:
 
 ## Search agent contract
 
-Optional additions inside host API 1. A host lists the ones it enforces in `hostFeatures` of its catalog (`HOST_FEATURE_IDS`, `hostFeaturesOf`). The full contract, with the host duties and the conformance probe, is the client page "Search, outcome counts and proposed changes".
+Optional additions inside host API 1. A host lists the ones it enforces in `hostFeatures` of its catalog (`HOST_FEATURE_IDS`, `hostFeaturesOf`, `unknownHostFeaturesOf`). The full contract, with the host duties and the conformance probe, is the client page "Search, outcome counts and proposed changes".
 
 | Addition | SDK names | Host feature |
 | --- | --- | --- |
@@ -137,7 +137,8 @@ Optional additions inside host API 1. A host lists the ones it enforces in `host
 | Closed record types | manifest `resourceTypes[].viewPermissions`, `manifestRecordViewPolicy`, `manifestAccessFindings` | `records.viewPermissions` |
 | The addon's rule for what hangs on its records | `canAccessOwner` on `registerDocumentable`, `registerLinkable` and `registerFlaggable`, `ownerAccessAllows`, `ownerAccessFinding` | `owners.access`, `owners.flagAccess` |
 | Text for the shared search index | `ctx.extend.registerIndexText?`, `IndexTextContribution`, manifest `resourceTypes[].searchIndex` and `aiText`, `manifestRecordTextPolicy` | `search.indexText` |
-| Change operations: preview, then apply | `ctx.extend.registerChangeOperation?`, `defineChangeOperation`, manifest `changes`, `manifestChangePolicy` | `changes.operations` |
+| Change operations: preview, then apply | `ctx.extend.registerChangeOperation?`, `defineChangeOperation`, manifest `changes`, `manifestChangePolicy`, `changePreviewMismatches`, `previewContentToConfirm` | `changes.operations` |
+| Several confirmed changes to one record, all or none | `batch` on the operation, `defineChangeBatch`, `resolveChangeLocalRefs`, `changeBatchIssues`, `changeBatchResultIssues` | `changes.batch` |
 | Analytics by viewer | `AnalyticsPullArgs.viewer`, `viewerScopedAnalytics` | `analytics.viewer` |
 | Capabilities with a caller | `callerOnlyCapability`, `CapabilityProvision.forCaller`, `ctx.capabilities.consumeFor?` | `capabilities.caller` |
 

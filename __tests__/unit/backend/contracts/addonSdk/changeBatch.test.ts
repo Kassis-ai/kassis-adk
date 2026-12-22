@@ -1,0 +1,217 @@
+import {
+  AddonContractError,
+  CHANGE_LOCAL_REF_KEY,
+  changeBatchIssues,
+  changeBatchResultIssues,
+  changeLocalRefsIn,
+  changePreviewMismatches,
+  defineChangeBatch,
+  defineChangeOperation,
+  getKadkCode,
+  isChangeLocalRef,
+  previewContentToConfirm,
+  resolveChangeLocalRefs,
+  type ChangeBatchResult,
+  type ChangeOperationContribution,
+  type ChangePreview,
+  type ChangeRequest,
+  type ConfirmedChangeBatch,
+} from '@kassis/addon-sdk';
+import { describe, expect, it } from 'vitest';
+
+const GRAPH = { resourceType: 'acme:graph', id: 'g1' };
+const ADD_NODE = 'acme.graph.node.add';
+const ADD_LINK = 'acme.graph.link.add';
+const RENAME = 'acme.graph.rename';
+const KINDS = { [ADD_NODE]: 'create', [ADD_LINK]: 'create', [RENAME]: 'update' } as const;
+
+function change(operation: string, args: ChangeRequest['args']): ChangeRequest {
+  return { operation, target: GRAPH, args };
+}
+
+function batchOf(...changes: ConfirmedChangeBatch['changes']): ConfirmedChangeBatch {
+  return { target: GRAPH, targetVersion: '4', confirmationId: 'conf-1', changes };
+}
+
+const nodeThenLink = batchOf(
+  { ref: 'c1', change: change(ADD_NODE, { name: 'Acme Ltd' }) },
+  { ref: 'c2', change: change(ADD_LINK, { from: 'n7', to: { $changeRef: 'c1' } }) }
+);
+
+function codeOf(run: () => unknown): string {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof AddonContractError) return error.code;
+    throw error;
+  }
+  return 'no refusal';
+}
+
+describe('local references', () => {
+  it('are objects with the one key and a name', () => {
+    expect(CHANGE_LOCAL_REF_KEY).toBe('$changeRef');
+    expect(isChangeLocalRef({ $changeRef: 'c1' })).toBe(true);
+    for (const value of [{ $changeRef: '' }, { $changeRef: 1 }, { $changeRef: 'c1', id: 'n1' }, 'c1', null, ['c1']]) {
+      expect(isChangeLocalRef(value)).toBe(false);
+    }
+  });
+
+  it('are found anywhere in args, once each', () => {
+    const args = { to: { $changeRef: 'c1' }, also: [{ node: { $changeRef: 'c2' } }, { $changeRef: 'c1' }] };
+    expect(changeLocalRefsIn(args)).toEqual(['c1', 'c2']);
+    expect(changeLocalRefsIn({ name: 'c1' })).toEqual([]);
+  });
+
+  it('resolve to the ids the addon made, and to nothing else', () => {
+    const args = { from: 'n7', to: { $changeRef: 'c1' }, tags: [{ $changeRef: 'c1' }, 'x'] };
+    expect(resolveChangeLocalRefs(args, { c1: 'n42' })).toEqual({ from: 'n7', to: 'n42', tags: ['n42', 'x'] });
+    expect(codeOf(() => resolveChangeLocalRefs(args, {}))).toBe('KADK-624');
+    expect(codeOf(() => resolveChangeLocalRefs({ to: { $changeRef: 'toString' } }, {}))).toBe('KADK-624');
+    expect(args.to).toEqual({ $changeRef: 'c1' });
+  });
+});
+
+describe('changeBatchIssues', () => {
+  it('accepts changes to one target, and a reference to an earlier change that creates', () => {
+    expect(changeBatchIssues(nodeThenLink, KINDS)).toEqual([]);
+    expect(changeBatchIssues(nodeThenLink)).toEqual([]);
+  });
+
+  it('refuses an empty batch, a batch without a target and a repeated ref', () => {
+    expect(changeBatchIssues(batchOf())).toEqual(['empty']);
+    expect(changeBatchIssues(null)).toEqual(['empty']);
+    expect(changeBatchIssues({ ...nodeThenLink, target: null })).toEqual(['no_target']);
+    const twice = batchOf(nodeThenLink.changes[0]!, { ref: 'c1', change: change(RENAME, { name: 'x' }) });
+    expect(changeBatchIssues(twice, KINDS)).toEqual(['duplicate_ref']);
+  });
+
+  it('refuses a change about another record', () => {
+    const other = { operation: RENAME, target: { resourceType: 'acme:graph', id: 'g2' }, args: {} };
+    expect(changeBatchIssues(batchOf(nodeThenLink.changes[0]!, { ref: 'c2', change: other }), KINDS)).toEqual(['mixed_target']);
+    const none = { operation: ADD_NODE, target: null, args: {} };
+    expect(changeBatchIssues(batchOf({ ref: 'c1', change: none }), KINDS)).toEqual(['mixed_target']);
+  });
+
+  it('refuses a reference to a later change, to itself, to no change, or to one that creates nothing', () => {
+    const [node, link] = nodeThenLink.changes as [ConfirmedChangeBatch['changes'][number], ConfirmedChangeBatch['changes'][number]];
+    expect(changeBatchIssues(batchOf(link, node), KINDS)).toEqual(['unknown_ref']);
+    expect(changeBatchIssues(batchOf({ ref: 'c1', change: change(ADD_LINK, { to: { $changeRef: 'c1' } }) }), KINDS)).toEqual(['unknown_ref']);
+    expect(changeBatchIssues(batchOf({ ref: 'c1', change: change(ADD_LINK, { to: { $changeRef: 'c9' } }) }), KINDS)).toEqual(['unknown_ref']);
+    const onRename = batchOf(
+      { ref: 'c1', change: change(RENAME, { name: 'x' }) },
+      { ref: 'c2', change: change(ADD_LINK, { to: { $changeRef: 'c1' } }) }
+    );
+    expect(changeBatchIssues(onRename, KINDS)).toEqual(['ref_not_create']);
+    expect(changeBatchIssues(onRename, {})).toEqual(['ref_not_create']);
+  });
+});
+
+describe('changeBatchResultIssues', () => {
+  const applied = { status: 'applied', record: null } as const;
+  const result = (committed: boolean, ...results: ChangeBatchResult['results'][number]['result'][]): unknown => ({
+    committed,
+    results: results.map((item, index) => ({ ref: `c${index + 1}`, result: item })),
+  });
+
+  it('accepts all applied, and nothing written with the failure named', () => {
+    expect(changeBatchResultIssues(nodeThenLink, result(true, applied, applied))).toEqual([]);
+    const rolledBack = result(false, { status: 'skipped', reason: 'rolled_back' }, { status: 'failed', reason: 'conflict' });
+    expect(changeBatchResultIssues(nodeThenLink, rolledBack)).toEqual([]);
+    const held = result(true, { status: 'sent_for_approval', requestId: 'r1' }, { status: 'sent_for_approval', requestId: 'r1' });
+    expect(changeBatchResultIssues(nodeThenLink, held)).toEqual([]);
+  });
+
+  it('refuses an answer that is not one result per change, in order', () => {
+    expect(changeBatchResultIssues(nodeThenLink, null)).toEqual(['shape']);
+    expect(changeBatchResultIssues(nodeThenLink, { results: [] })).toEqual(['shape']);
+    expect(changeBatchResultIssues(nodeThenLink, result(true, applied))).toEqual(['missing_result']);
+    const swapped = { committed: true, results: [{ ref: 'c2', result: applied }, { ref: 'c1', result: applied }] };
+    expect(changeBatchResultIssues(nodeThenLink, swapped)).toEqual(['missing_result']);
+  });
+
+  it('refuses a rollback that wrote something or names no failure', () => {
+    const half = result(false, applied, { status: 'failed', reason: 'invalid' });
+    expect(changeBatchResultIssues(nodeThenLink, half)).toEqual(['written_after_rollback']);
+    const silent = result(false, { status: 'skipped', reason: 'rolled_back' }, { status: 'skipped', reason: 'rolled_back' });
+    expect(changeBatchResultIssues(nodeThenLink, silent)).toEqual(['rollback_without_failure']);
+  });
+
+  it('refuses a commit that reports a failure, or a link applied to a node that was not', () => {
+    const failed = result(true, applied, { status: 'failed', reason: 'error' });
+    expect(changeBatchResultIssues(nodeThenLink, failed)).toEqual(['failure_after_commit']);
+    const dangling = result(true, { status: 'sent_for_approval', requestId: 'r1' }, applied);
+    expect(changeBatchResultIssues(nodeThenLink, dangling)).toEqual(['applied_on_unapplied']);
+  });
+});
+
+describe('batch form of an operation', () => {
+  const batch = defineChangeBatch({ key: 'acme.graph', applyAll: async () => ({ committed: true, results: [] }) });
+  const operation = {
+    key: ADD_NODE,
+    resourceType: 'acme:graph',
+    kind: 'create',
+    labelKey: 'acme.changes.node.add',
+    input: { type: 'object' },
+    preview: async () => ({ status: 'refused', reason: 'forbidden' }) as const,
+    apply: async () => ({ status: 'failed', reason: 'forbidden' }) as const,
+  } satisfies ChangeOperationContribution;
+
+  it('is optional, and must have applyAll when given (KADK-228)', () => {
+    expect(defineChangeOperation(operation).key).toBe(ADD_NODE);
+    expect(defineChangeOperation({ ...operation, batch }).batch).toBe(batch);
+    const broken = { ...operation, batch: { key: 'acme.graph' } } as unknown as ChangeOperationContribution;
+    expect(codeOf(() => defineChangeOperation(broken))).toBe('KADK-228');
+    expect(codeOf(() => defineChangeBatch({ key: 'acme.graph' } as never))).toBe('KADK-228');
+    expect(codeOf(() => defineChangeBatch({ key: '', applyAll: batch.applyAll }))).toBe('KADK-228');
+  });
+
+  it('has catalogued refusal codes', () => {
+    for (const code of ['KADK-623', 'KADK-624', 'KADK-625'] as const) expect(getKadkCode(code).severity).toBe('error');
+  });
+});
+
+describe('changePreviewMismatches', () => {
+  const operation = { key: RENAME, fields: ['name'] };
+  const asked = change(RENAME, { name: 'New name' });
+  const ready = (extra: Partial<Extract<ChangePreview, { status: 'ready' }>> = {}): ChangePreview => ({
+    status: 'ready',
+    change: asked,
+    summary: { key: 'acme.changes.rename.summary' },
+    changes: [{ field: 'name', labelKey: 'acme.fields.name', from: 'Old name', to: 'New name' }],
+    consequences: [],
+    approval: 'none',
+    targetVersion: '4',
+    ...extra,
+  });
+
+  it('is empty for a preview that answers the request, and for a refusal', () => {
+    expect(changePreviewMismatches(operation, asked, ready())).toEqual([]);
+    expect(changePreviewMismatches(operation, asked, { status: 'refused', reason: 'forbidden' })).toEqual([]);
+  });
+
+  it('names another operation, another target, another field and other local references', () => {
+    const other = { resourceType: 'acme:graph', id: 'g2' };
+    expect(changePreviewMismatches(operation, asked, ready({ change: { ...asked, operation: ADD_NODE } }))).toEqual(['operation']);
+    expect(changePreviewMismatches(operation, asked, ready({ change: { ...asked, target: other } }))).toEqual(['target']);
+    expect(changePreviewMismatches(operation, asked, ready({ change: { ...asked, target: null } }))).toEqual(['target']);
+    const owner = [{ field: 'ownerId', labelKey: 'acme.fields.owner', from: 1, to: 2 }];
+    expect(changePreviewMismatches(operation, asked, ready({ changes: owner }))).toEqual(['field']);
+    expect(changePreviewMismatches({ key: RENAME }, asked, ready({ changes: owner }))).toEqual([]);
+    const withRef = { ...asked, args: { name: 'x', parent: { $changeRef: 'c1' } } };
+    expect(changePreviewMismatches(operation, asked, ready({ change: withRef }))).toEqual(['refs']);
+    expect(changePreviewMismatches({ key: ADD_NODE }, asked, ready())).toEqual(['operation']);
+  });
+
+  it('names what a host hashes: everything the user is shown, and the target version', () => {
+    expect(Object.keys(previewContentToConfirm(ready()) ?? {})).toEqual([
+      'change',
+      'summary',
+      'changes',
+      'consequences',
+      'approval',
+      'targetVersion',
+    ]);
+    expect(previewContentToConfirm({ status: 'refused', reason: 'not_found' })).toBeNull();
+  });
+});
