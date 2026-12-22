@@ -10,6 +10,7 @@ import {
   callerOnlyCapability,
   defineChangeOperation,
   hostFeaturesOf,
+  unknownHostFeaturesOf,
   manifestChangePolicy,
   manifestRecordTextPolicy,
   validateManifestV2,
@@ -123,6 +124,46 @@ describe('manifest: search index and AI text', () => {
     ]);
     expect(manifestRecordTextPolicy(null)).toEqual([]);
     expect(manifestRecordTextPolicy({ resourceTypes: 'all' })).toEqual([]);
+  });
+
+  it('seals a stored level it cannot read: other letter case, spaces, an unknown word, none at all', () => {
+    for (const sensitivity of ['MNPI', 'Mnpi', ' mnpi', 'mnpi ', 'secret', '', null, undefined, 3, ['standard']]) {
+      const manifest = { resourceTypes: [{ type: 'a:stored', sensitivity, searchIndex: 'copy', aiText: true }] };
+      expect(manifestRecordTextPolicy(manifest), String(sensitivity)).toEqual([
+        { type: 'a:stored', searchIndex: 'none', aiText: false },
+      ]);
+    }
+    const inPlace = { resourceTypes: [{ type: 'a:stored', sensitivity: 'MNPI', searchIndex: 'inPlace', aiText: true }] };
+    expect(manifestRecordTextPolicy(inPlace)).toEqual([{ type: 'a:stored', searchIndex: 'inPlace', aiText: false }]);
+  });
+
+  it('gives a type listed twice one row with the most closed reading', () => {
+    const open = { type: 'a:twice', sensitivity: 'standard', searchIndex: 'copy', aiText: true };
+    const rows = (second: Record<string, unknown>): unknown =>
+      manifestRecordTextPolicy({ resourceTypes: [open, { type: 'a:twice', ...second }] });
+    expect(rows({ sensitivity: 'mnpi' })).toEqual([{ type: 'a:twice', searchIndex: 'none', aiText: false }]);
+    expect(rows({ sensitivity: 'standard', searchIndex: 'inPlace', aiText: true })).toEqual([
+      { type: 'a:twice', searchIndex: 'inPlace', aiText: true },
+    ]);
+    expect(rows({ sensitivity: 'standard', searchIndex: 'copy' })).toEqual([
+      { type: 'a:twice', searchIndex: 'copy', aiText: false },
+    ]);
+    expect(manifestRecordTextPolicy({ resourceTypes: [{ type: 'a:twice', sensitivity: 'mnpi' }, open] })).toEqual([
+      { type: 'a:twice', searchIndex: 'none', aiText: false },
+    ]);
+  });
+
+  it('asks a type that lets text out to state a level the kit knows (KADK-132)', () => {
+    const sealedIssues = (manifest: unknown): string[] =>
+      issuesOf(manifest).filter((issue) => issue.startsWith('KADK-132'));
+    const { sensitivity: _level, ...unstated } = resourceType({ searchIndex: 'copy', aiText: true });
+    expect(sealedIssues(manifestWith({ resourceTypes: [unstated] }))).toEqual([
+      'KADK-132 resourceTypes[0].searchIndex',
+      'KADK-132 resourceTypes[0].aiText',
+    ]);
+    const { sensitivity: _other, ...quiet } = resourceType({ searchIndex: 'inPlace' });
+    expect(sealedIssues(manifestWith({ resourceTypes: [quiet] }))).toEqual([]);
+    expect(sealedIssues(manifestWith({ resourceTypes: [resourceType({ searchIndex: 'copy', aiText: true })] }))).toEqual([]);
   });
 });
 
@@ -284,6 +325,26 @@ describe('callerOnlyCapability', () => {
     const bound = provision.forCaller?.(caller(), { addonId: 'party-management' });
     expect(bound?.owners('e1')).toEqual(['e1', 'party-management', 7]);
   });
+
+  it('refuses forCaller without a caller or without the consumer, before the provider runs (KADK-618)', () => {
+    let ran = 0;
+    const counted = callerOnlyCapability({
+      capabilityId: 'acme.ownership',
+      version: '1.0.0',
+      forCaller: () => ((ran += 1), { owners: () => ['everything'] }),
+    });
+    const forCaller = counted.forCaller as unknown as (caller?: unknown, consumer?: unknown) => unknown;
+    const consumer = { addonId: 'party-management' };
+    for (const missing of [undefined, null, {}, { principal: { kind: 'user' } }]) {
+      expect(thrownBy(() => forCaller(missing, consumer)).code).toBe('KADK-618');
+    }
+    for (const unnamed of [undefined, null, {}, { addonId: '' }]) {
+      expect(thrownBy(() => forCaller(caller(), unnamed)).code).toBe('KADK-618');
+    }
+    expect(ran).toBe(0);
+    forCaller(caller(), consumer);
+    expect(ran).toBe(1);
+  });
 });
 
 describe('hostFeaturesOf', () => {
@@ -294,6 +355,14 @@ describe('hostFeaturesOf', () => {
     ]);
     for (const catalog of [null, undefined, {}, { hostFeatures: 'search.indexText' }, 'catalog']) {
       expect(hostFeaturesOf(catalog)).toEqual([]);
+      expect(unknownHostFeaturesOf(catalog)).toEqual([]);
     }
+  });
+
+  it('names what a catalog lists that this kit version does not know', () => {
+    const catalog = { hostFeatures: ['search.indexText', 'made.up', 'Search.IndexText', 7] };
+    expect(unknownHostFeaturesOf(catalog)).toEqual(['made.up', 'Search.IndexText', '7']);
+    expect(unknownHostFeaturesOf({ hostFeatures: [...HOST_FEATURE_IDS] })).toEqual([]);
+    expect(HOST_FEATURE_METHODS['changes.batch']).toEqual([]);
   });
 });

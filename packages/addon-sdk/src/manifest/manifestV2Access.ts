@@ -28,9 +28,18 @@ function declaredTypes(manifest: unknown): Array<ManifestRecordViewPolicy & { in
   });
 }
 
-/** The view permissions of every declared record type, as a host must read them. */
+/**
+ * The view permissions of every declared record type, as a host must read them: one row per
+ * type. A type listed twice keeps only the permissions every entry names, so the reading is
+ * never wider than any one entry.
+ */
 export function manifestRecordViewPolicy(manifest: unknown): readonly ManifestRecordViewPolicy[] {
-  return declaredTypes(manifest).map(({ type, viewPermissions }) => ({ type, viewPermissions }));
+  const byType = new Map<string, readonly string[]>();
+  for (const { type, viewPermissions } of declaredTypes(manifest)) {
+    const first = byType.get(type);
+    byType.set(type, first ? first.filter((name) => viewPermissions.includes(name)) : viewPermissions);
+  }
+  return [...byType].map(([type, viewPermissions]) => ({ type, viewPermissions }));
 }
 
 /** KADK-133 (a warning) for each record type that nobody can open. */

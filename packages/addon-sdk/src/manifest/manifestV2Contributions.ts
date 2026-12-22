@@ -6,6 +6,7 @@
  */
 import { createKadkIssue, type KadkIssue } from '../codes/kadkCodes.js';
 import {
+  MANIFEST_RESOURCE_SENSITIVITY_LEVELS,
   MANIFEST_SEALED_SENSITIVITY_LEVELS,
   MANIFEST_SEARCH_INDEX_MODES,
   type ManifestSearchIndexMode,
@@ -46,8 +47,19 @@ function stringEntries(list: unknown, basePath: string): Entry[] {
   );
 }
 
+/**
+ * Text leaves only a type whose level is a known one that is not sealed. A missing level, an
+ * unknown one and a known one in other letter case (a stored `MNPI`) all count as sealed.
+ */
 function isSealed(sensitivity: unknown): boolean {
-  return MANIFEST_SEALED_SENSITIVITY_LEVELS.some((level) => level === sensitivity);
+  const known = MANIFEST_RESOURCE_SENSITIVITY_LEVELS.some((level) => level === sensitivity);
+  return !known || MANIFEST_SEALED_SENSITIVITY_LEVELS.some((level) => level === sensitivity);
+}
+
+/** `none` closes most, then `inPlace`, then `copy`. */
+function moreClosed(left: ManifestSearchIndexMode, right: ManifestSearchIndexMode): ManifestSearchIndexMode {
+  const rank = (mode: ManifestSearchIndexMode): number => (mode === 'none' ? 0 : mode === 'inPlace' ? 1 : 2);
+  return rank(left) <= rank(right) ? left : right;
 }
 
 function indexModeOf(value: unknown): ManifestSearchIndexMode {
@@ -55,24 +67,36 @@ function indexModeOf(value: unknown): ManifestSearchIndexMode {
 }
 
 /**
- * The text policy of every declared record type. Reads the manifest defensively: a sealed
- * type never resolves to `copy` or to AI text, whatever the stored manifest says.
+ * The text policy of every declared record type, one row per type. Reads the manifest
+ * defensively: a sealed type never resolves to `copy` or to AI text, whatever the stored
+ * manifest says, and a type listed twice gets the most closed reading of its entries.
  */
 export function manifestRecordTextPolicy(manifest: unknown): readonly ManifestRecordTextPolicy[] {
   const list = recordOf(manifest)['resourceTypes'];
   if (!Array.isArray(list)) return [];
-  return list.flatMap((item: unknown) => {
-    if (!isRecord(item) || typeof item['type'] !== 'string') return [];
+  const byType = new Map<string, ManifestRecordTextPolicy>();
+  for (const item of list as readonly unknown[]) {
+    if (!isRecord(item) || typeof item['type'] !== 'string') continue;
     const sealed = isSealed(item['sensitivity']);
     const declared = indexModeOf(item['searchIndex']);
-    return [
-      {
-        type: item['type'],
-        searchIndex: sealed && declared === 'copy' ? 'none' : declared,
-        aiText: !sealed && item['aiText'] === true,
-      },
-    ];
-  });
+    const row: ManifestRecordTextPolicy = {
+      type: item['type'],
+      searchIndex: sealed && declared === 'copy' ? 'none' : declared,
+      aiText: !sealed && item['aiText'] === true,
+    };
+    const first = byType.get(row.type);
+    byType.set(
+      row.type,
+      first
+        ? {
+            type: row.type,
+            searchIndex: moreClosed(first.searchIndex, row.searchIndex),
+            aiText: first.aiText && row.aiText,
+          }
+        : row
+    );
+  }
+  return [...byType.values()];
 }
 
 /** The declared change operations. A key in both lists counts as never proposed. */
@@ -116,13 +140,17 @@ function changeIssues(manifest: ManifestRecord, id: string): KadkIssue[] {
   ];
 }
 
-/** KADK-132: a sealed record type neither copies its text nor sends it to a model. */
+/**
+ * KADK-132: a sealed record type neither copies its text nor sends it to a model. A type
+ * that states no level is read as sealed, so the check and the host agree.
+ */
 function sealedTextIssues(manifest: ManifestRecord): KadkIssue[] {
   const list = manifest['resourceTypes'];
   if (!Array.isArray(list)) return [];
   return list.flatMap((item: unknown, index) => {
     if (!isRecord(item) || !isSealed(item['sensitivity'])) return [];
-    const level = String(item['sensitivity']);
+    const stated: unknown = item['sensitivity'];
+    const level = typeof stated === 'string' ? stated : 'not declared';
     const fields = [
       ...(item['searchIndex'] === 'copy' ? ['searchIndex'] : []),
       ...(item['aiText'] === true ? ['aiText'] : []),

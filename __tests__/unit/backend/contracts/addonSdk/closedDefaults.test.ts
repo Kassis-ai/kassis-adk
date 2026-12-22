@@ -28,6 +28,21 @@ const manifest = {
 };
 
 describe('a record type that lists no view permission (KADK-133)', () => {
+  it('reads a type listed twice with the permissions every entry names', () => {
+    const twice = {
+      resourceTypes: [
+        { type: 'acme:note', viewPermissions: ['acme-notes.view', 'acme-notes.audit'] },
+        { type: 'acme:note', viewPermissions: ['acme-notes.view'] },
+        { type: 'acme:draft', viewPermissions: ['acme-notes.view'] },
+        { type: 'acme:draft' },
+      ],
+    };
+    expect(manifestRecordViewPolicy(twice)).toEqual([
+      { type: 'acme:note', viewPermissions: ['acme-notes.view'] },
+      { type: 'acme:draft', viewPermissions: [] },
+    ]);
+  });
+
   it('is reported per type as a warning', () => {
     const findings = manifestAccessFindings(manifest);
     expect(findings.map((row) => [row.code, row.path])).toEqual([

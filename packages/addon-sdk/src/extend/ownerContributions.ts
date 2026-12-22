@@ -80,7 +80,10 @@ export type OwnerAccessRegistration = {
   readonly canAccessOwner?: OwnerAccessRule | undefined;
 };
 
-/** KADK-229 when an owner type is registered without a rule. The registration still loads. */
+/**
+ * KADK-229, a warning, when an owner type is registered without a rule. The registration
+ * still loads. A host that refuses a read or write of such an owner uses KADK-625.
+ */
 export function ownerAccessFinding(contribution: OwnerAccessRegistration): KadkIssue | null {
   return typeof contribution.canAccessOwner === 'function'
     ? null
