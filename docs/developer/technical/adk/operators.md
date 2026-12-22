@@ -70,7 +70,7 @@ On-prem uses `docker-compose.onprem.yml`. Air-gapped install uses the bundle fro
 
 The catalog is built from `@kassis/addon-sdk` tier-matrix data and the host registries. It lists facade method names with tier flags and the permission each call needs, capability ids with version and owning addon, event names with their JSON schemas, host slot, deep-link and source names, and reserved permission namespaces. It does not return capability implementations, settings values, tenant rows, or secrets.
 
-`hostFeatures` lists the optional contract features this host enforces: `analytics.viewer`, `capabilities.caller`, `changes.operations`, `owners.access`, `owners.flagAccess`, `records.outsider`, `records.viewPermissions`, `search.indexText` and `search.outcomeCounts`. A feature is listed only when the host enforces all of its duties. `kassis-host-conformance` tests each listed feature through `POST /api/v1/adk/conformance/contracts` and skips the others. The duties and the probe contract are in [Search, outcome counts and proposed changes](./search-and-changes.md#for-a-host).
+`hostFeatures` lists the optional contract features this host enforces: `analytics.viewer`, `capabilities.caller`, `changes.batch`, `changes.operations`, `owners.access`, `owners.flagAccess`, `records.outsider`, `records.viewPermissions`, `search.indexText` and `search.outcomeCounts`. A feature is listed only when the host enforces all of its duties. `kassis-host-conformance` tests each listed feature through `POST /api/v1/adk/conformance/contracts` and skips the others. The duties and the probe contract are in [Search, outcome counts and proposed changes](./search-and-changes.md#for-a-host).
 
 ## Process packs (kind 1)
 

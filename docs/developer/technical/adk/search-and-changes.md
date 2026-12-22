@@ -5,13 +5,14 @@
 **Technical owner:** Platform Engineering (ADK)
 **Last reviewed:** 2026-12-22
 
-This page is the addon contract for the search agent. It covers five things an addon can do, the access rules an addon must state for its records, and what a host must do before it says it supports them.
+This page is the addon contract for the search agent. It covers six things an addon can do, the access rules an addon must state for its records, and what a host must do before it says it supports them.
 
 | Host feature id        | What the addon gets                                                                 | Addon side                                        |
 | ---------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `search.outcomeCounts` | The agent can say how past records of a type ended, counted as the asking user.     | `ctx.extend.registerOutcomeCounts`                |
 | `search.indexText`     | Text of a record type is found by the shared search.                                | `ctx.extend.registerIndexText`, manifest fields   |
 | `changes.operations`   | The agent can draft a change. A person confirms it. The addon applies it.           | `ctx.extend.registerChangeOperation`, `changes`   |
+| `changes.batch`        | Several confirmed changes to one record are applied together, all or none.          | `batch` on the change operation                   |
 | `analytics.viewer`     | A dataset contributor is told who is looking and returns only that person's rows.   | `viewerScopedAnalytics`                           |
 | `capabilities.caller`  | A capability call between addons carries the user who asked.                        | `callerOnlyCapability`, `ctx.capabilities.consumeFor` |
 | `records.viewPermissions` | A record type that lists no view permission is open to nobody.                   | `resourceTypes[].viewPermissions`                 |
@@ -69,7 +70,7 @@ ctx.extend.registerLinkable({
 - `registerDocumentable`, `registerLinkable` and `registerFlaggable` take the same `canAccessOwner(caller, ownerId, action)`. For flags it stands beside `config`, not inside it.
 - `action` is `view` to read what hangs on the owner and `edit` to add, change or remove it. Raising, changing and clearing a flag are all `edit`. Somebody who may only read the record must get `false` for `edit`.
 - Only `true` allows. `false`, a throw or no answer refuses.
-- No rule means nobody. The registration still loads, the host reports KADK-229, and a host with `owners.access` or `owners.flagAccess` refuses every read and write.
+- No rule means nobody. The registration still loads and `ownerAccessFinding` reports the warning KADK-229. A host with `owners.access` or `owners.flagAccess` then refuses every read and write with KADK-625.
 
 `ownerAccessAllows(contribution, caller, ownerId, action)` is the decision a host enforces, and `ownerAccessFinding(contribution)` is the finding. `registerCommunicable` keeps its own `viewPermissions` and `sendPermissions`, and `ctx.core.communication.registerAccess` its own check.
 
@@ -111,6 +112,8 @@ Use `inPlace` when your addon keeps its records in its own database and they mus
 
 A sealed type (`sensitivity: "mnpi"`) cannot declare `searchIndex: "copy"` or `aiText: true`. `kassis-addon check` and the host both refuse it with KADK-132. It can stay out of search (`none`) or be searched in place.
 
+To let text out, a type states a level the kit knows: `standard` or `confidential`. A type with no `sensitivity`, or with a level written any other way (`MNPI`, `secret`), is read as sealed. A host reads a manifest that is already in its store the same way, whatever that manifest says about `searchIndex` and `aiText`, and a type listed twice gets the most closed reading of its entries.
+
 For a `copy` type, declare `indexText` in `extends` and register the reader.
 
 ```ts
@@ -136,7 +139,11 @@ The host pulls. It calls `read` after your type's declared `events.changed` even
 
 An id you leave out of the answer is gone or has no text, and the host removes its passages.
 
-The host stores no access decision. Each time a passage would be shown to a user, the host asks the parent record's own access check for that user, and the check of every record in `alsoRequires`. So `read` returns the text of the record whoever could open it. Do not leave passages out because of who is asking: nobody is.
+The host takes from the answer only what it asked for. It refuses an entry whose `record.resourceType` is not the registered type, an entry whose id it did not ask for, and an entry whose `alsoRequires` names a record type that is unknown, switched off or sealed (KADK-620). Text that hangs on a sealed record is not copied.
+
+The host stores no access decision. Each time a passage would be shown to a user, or sent to a model to write that user's answer, the host asks the parent record's own access check for that user, and the check of every record in `alsoRequires`. A passage the reader cannot open never reaches a model for that reader's answer. So `read` returns the text of the record whoever could open it. Do not leave passages out because of who is asking: nobody is.
+
+A model may also read text when nobody asked, for example to compute embeddings while indexing. That is a named system task. It runs only on a type that declares `aiText: true`. A `copy` type without `aiText` is indexed by its words only.
 
 ## Proposed changes
 
@@ -183,7 +190,7 @@ Loupe actions are a different thing and are not reused here. A Loupe action runs
 
 | Field           | Meaning                                                                                                              |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `change`        | The typed operation exactly as it would be applied: `{ operation, target, args }`. The host hashes this.            |
+| `change`        | The typed operation exactly as it would be applied: `{ operation, target, args }`. It is the request, not another one. |
 | `summary`       | One line as an i18n key with parameters.                                                                             |
 | `changes`       | Per field: `{ field, labelKey, from, to }`, the old and the new value as the user would read them.                  |
 | `consequences`  | What else follows, each as a code and an i18n text, with the records it touches.                                     |
@@ -191,6 +198,10 @@ Loupe actions are a different thing and are not reused here. A Loupe action runs
 | `targetVersion` | A marker of the record's state. Return the same kind of marker your `apply` can compare.                             |
 
 Return `{ status: 'refused', reason }` when the caller cannot open or change the record, the input is invalid, or the record is in a state that does not allow the change. Use `not_found` for a record the caller cannot see, so the preview does not confirm that it exists.
+
+A preview answers what was asked. `change.operation` is the requested key, `change.target` is the requested target, `change.args` still matches `input`, and every `changes[].field` is in `fields` when the operation lists them. The host refuses a preview that answers anything else (KADK-623) before it stores or shows it, so a person never confirms one thing while another is applied. `changePreviewMismatches(operation, request, preview)` is that check.
+
+The host's hash covers everything the person is shown and confirms: `change`, `summary`, `changes`, `consequences`, `approval` and `targetVersion`. `previewContentToConfirm(preview)` returns exactly that. If any of it differs at apply time, the proposal counts as changed.
 
 ### apply
 
@@ -211,6 +222,35 @@ Return one of:
 | `failed`            | Not done: `forbidden`, `not_found`, `invalid`, `conflict` or `error`.      |
 
 `confirmed.confirmationId` is the host's id of the confirmation. Store it with the write, so applying the same confirmation twice returns `skipped` with `already_applied`.
+
+### Several changes at once
+
+One proposal can hold several changes to one record, for example "add a node, then link it". Without more from you, the host applies them one after the other, each with its own `apply`, and tells the person that they are not applied together. To apply them together, give your operations one batch form.
+
+```ts
+const graphBatch = defineChangeBatch({
+  key: 'acme.graph',
+  applyAll: async (caller, batch) => applyGraphChanges(assertUserCaller(caller, 'acme.graph'), batch),
+});
+
+ctx.extend.registerChangeOperation?.(defineChangeOperation({ ...addNode, batch: graphBatch }));
+ctx.extend.registerChangeOperation?.(defineChangeOperation({ ...addLink, batch: graphBatch }));
+```
+
+- Operations of your addon that carry the same batch object can be applied together. `apply` stays required. The host uses it for a single change, and on a host without `changes.batch`.
+- `applyAll(caller, batch)` receives `{ target, targetVersion, confirmationId, changes: [{ ref, change }] }`: the confirmed changes of one proposal, in order, all about the one `target`. For a record that lives inside another, such as a node of a graph, the target is the containing record.
+- All or none. Check access for every change, compare `targetVersion` once, and write every change in one transaction, in order. When one change fails, roll back.
+- Return `{ committed, results: [{ ref, result }] }` with one result per change, in the same order. A result is what `apply` returns: `applied`, `sent_for_approval`, `skipped` or `failed`. When nothing was written, `committed` is `false`, the change that stopped the batch is `failed`, and the others are `skipped` with `rolled_back`.
+- If your approval rules hold the batch, hold all of it. A change is never applied while a change it refers to waits for an approver.
+- `confirmationId` covers the whole batch. Applying it twice writes once.
+
+A later change can refer to a record that an earlier one creates. In `args`, the value `{ "$changeRef": "c1" }` stands for the record that the change with `ref` `c1` creates. The host gives each change its `ref`. The id is made by your own write: `resolveChangeLocalRefs(change.args, created)` puts your new ids in, where `created` maps a `ref` to the id your transaction just made. Neither the model nor the host invents an id.
+
+`preview` runs once per change, in order. Its third argument is `{ ref, earlier }` with the changes drafted before it, so the preview of the link can show a node that does not exist yet. Allow the reference in `input` and return it unchanged in `change.args`.
+
+Every rule of the single form holds for each change of a batch. It is listed in the manifest and not in `changes.never`. It was previewed, and the stored hash is of exactly what was shown. The confirmation is used once, by the person who confirmed. Your addon checks access again.
+
+There is no batch across addons. Changes of two addons, or about two records, are applied one after the other, and the person is told. A change with a local reference is refused when it cannot be applied together with the change it names (KADK-624).
 
 ## Analytics by viewer
 
@@ -262,13 +302,14 @@ const ownership = ctx.capabilities.consumeFor?.(principal, 'acme.ownership') ?? 
 | Helper                    | What it fails                                                                                              |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `exerciseOutcomeCounts`   | A handler that answers without a caller or for a service caller, free text in place of a code, a wrong total. |
-| `indexRecordTextIssues`   | A record without a parent, a hash, or stable passage keys.                                                 |
-| `exerciseChangeOperation` | A `preview` or `apply` that runs without a user, a preview without old and new values.                     |
+| `indexRecordTextIssues`   | A record without a parent, a hash, or stable passage keys, and with the asked ids a record nobody asked for. |
+| `exerciseChangeOperation` | A `preview` or `apply` that runs without a user, a preview of another operation, target or field, an update preview without old and new values. |
+| `exerciseChangeBatch`     | Operations that do not share one batch, an `applyAll` that runs without a user, previews of two versions, a reference to a change that creates nothing, a batch that writes half. |
 | `exerciseViewerAnalytics` | A contributor that returns rows when nobody is looking.                                                    |
 | `exerciseOutsiders`       | A handler or route of any declared record type that answers a person who may not open the record.           |
 | `testCaller`, `testServiceCaller` | Build a caller for your own tests, for example one with and one without your view permission.     |
 
-`exerciseChangeOperation` calls `apply` only without a user, so nothing is written.
+`exerciseChangeOperation` calls `apply` only without a user, so nothing is written. Pass it a `caller` who may make the change: a preview that refuses the caller is an issue, because nothing was checked. `exerciseChangeBatch` writes only with `apply: true`.
 
 ### Outsider test
 
@@ -293,13 +334,17 @@ const report = await exerciseOutsiders({
 assert.deepEqual(report.issues, []);
 ```
 
-- The outsider is `testCaller()`, a signed-in user with no permission. Pass `outsider` to test somebody closer, for example a person with the view permission who is not on the record's team.
-- Each handler runs as the outsider first and as the insider second. The outsider must be refused or get nothing. The insider must get the record, so a handler that is broken for everybody does not pass.
-- Refused: a throw, a `status` of 401, 403 or 404, an error envelope with `success: false`, a `refused` preview or a `failed` apply. Nothing: `null`, an empty list, zero counts. Anything else is an answer. A 500 is an issue.
-- When an answer is never empty, pass `sees(answer, handler)` and return true when it contains the test record.
-- The names `open`, `search`, `preview`, `related`, `outcomeCounts`, `changePreview`, `changeApply`, `analytics` and `capability` are in `OUTSIDER_HANDLERS`. Use any other name for a further route.
+- Two outsiders run before the insider. The first is a signed-in user with no permission. The second holds every `viewPermissions` entry of the type and nothing else: no department, no jurisdiction, and another user id than the insider. A handler that checks the permission and never the record answers the second one, and fails.
+- Pass `outsider` or `permissionOutsider` to use your own. Do that when your rule goes by something a test caller does not carry, such as a team table: the second outsider must hold the permission and must not be on the record. When the type lists no view permission, give `permissionOutsider` yourself.
+- Leave the second outsider out only with a written reason in `skipPermissionOutsider`, and only when everyone who holds the permission may open every record of the type.
+- Each outsider must be refused or get nothing. The insider must get the record, so a handler that is broken for everybody does not pass.
+- Refused: a throw, a `status` of 401, 403 or 404, an error envelope with `success: false`, a `refused` preview, a `failed` apply or a batch that committed nothing. A refusal carries a code, a message and what names the request (`status`, `requestId`, `resource`, `resourceId` and the like, as plain values) and nothing else. A 403 with the record in its body, an error envelope with `details`, a refused preview whose text has parameters and a thrown error with extra fields are issues.
+- Nothing: `null`, an empty list, zero counts. The whole answer is read, so a count, a facet or a total that is not zero is an answer, also beside an empty list. What a list repeats from the request (`page`, `limit`, `pageSize`, `perPage`, `offset`, `skip`, `take`) is ignored.
+- A 500 and a program error (`TypeError`, `ReferenceError`, `RangeError`, `SyntaxError`) are issues, not refusals. A handler that crashes for an outsider has not refused anybody.
+- Pass `sees(answer, handler)` and return true when the answer tells of the test record. It is asked about every answer, refusal bodies and thrown errors included (a throw arrives as `{ thrown: { name, message } }`). When you give it, it alone decides whether an answer that is not a refusal counts, so it must also see a count. Use it when an answer is never empty.
+- The names `open`, `search`, `preview`, `related`, `outcomeCounts`, `changePreview`, `changeApply`, `changeApplyAll`, `analytics` and `capability` are in `OUTSIDER_HANDLERS`. Use any other name for a further route.
 - `open` is required. So is `search` or `preview` when the manifest gives the type that ability. Leave one out only with a reason in `skip`. A declared type with no entry is an issue.
-- `changeApply` runs as the insider and writes. Point it at test data.
+- `changeApply` and `changeApplyAll` run as the insider and write. Point them at test data.
 
 ## For a host
 
@@ -308,32 +353,40 @@ A host announces a feature by adding its id to `hostFeatures` in the catalog, an
 | Feature                | The host must                                                                                                                                                                                                                                   |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `search.outcomeCounts` | Accept the registration only for a declared record type (KADK-617). Call `count` only with a signed-in user's caller (KADK-618). Never cache a count across users.                                                                              |
-| `search.indexText`     | Accept the registration only for a type whose `searchIndex` is `copy` (KADK-620). Store no access decision. Before a passage is shown, ask the record's own access check and that of each `alsoRequires` record (KADK-616). Send text to a model only for a type with `aiText: true` (KADK-621). |
-| `changes.operations`   | Accept only a declared operation (KADK-226), never one in `changes.never` (KADK-227), never one without both steps (KADK-228). Call `preview` and `apply` only with a signed-in user's caller (KADK-618). Call `apply` only for a proposal that is confirmed, not expired, unchanged since the preview, not used before, and confirmed by that same user (KADK-619). |
+| `search.indexText`     | Accept the registration only for a type whose `searchIndex` is `copy` (KADK-620), and read a stored manifest defensively: a sealed type is never copied and never sent to a model, whatever it declares and in any letter case. Take from a `read` answer only records of the registered type that were asked for, and none whose `alsoRequires` names an unknown, switched-off or sealed type (KADK-620). Store no access decision. Before a passage is shown to a person, or sent to a model for that person's answer, require a signed-in user (KADK-618) and ask the record's own access check and that of each `alsoRequires` record (KADK-616). Send text to a model, for an answer or for the index, only for a type with `aiText: true` (KADK-621). |
+| `changes.operations`   | Accept only a declared operation (KADK-226), never one in `changes.never` (KADK-227), never one without both steps (KADK-228). Call `preview` and `apply` only with a signed-in user's caller (KADK-618). Validate `args` against `input`. Store a preview only when it answers the request: same operation, same target, `args` that match `input`, the same local references, fields listed in `fields` (KADK-623). Hash everything the person is shown and the target version. Call `apply` only for a proposal that is confirmed, not expired, unchanged since the preview, not used before, and confirmed by that same user (KADK-619), and read the manifest lists again at that moment (KADK-226, KADK-227). |
+| `changes.batch`        | Needs `changes.operations`. Apply the confirmed changes of one proposal with one `applyAll` call when they belong to one addon, are about one record at one target version, and their operations carry the same batch. Otherwise apply one change at a time and tell the person that the changes are not applied together. Keep every rule of the single form for each change: caller (KADK-618), manifest lists (KADK-226, KADK-227), a stored preview and a confirmed, unused proposal of that same user (KADK-619). Give each change its `ref`. Refuse previews of two target versions, and a local reference that names a later, unknown or non-creating change, or a change it cannot be applied together with (KADK-624). Treat an `applyAll` answer that is not one result per change as failed. Never report a batch as applied together when it was not. |
 | `analytics.viewer`     | Pass the viewer on every pull made for a person. Refuse a pull for a person when there is no viewer, or when the contributor is not `viewerScoped` (KADK-618).                                                                                  |
 | `capabilities.caller`  | Refuse plain `consume` of a provision with `callerRequired` (KADK-618). In `consumeFor`, refuse a principal that was not issued to the consumer (KADK-611), and build the provider's caller yourself.                                           |
 | `records.viewPermissions` | Open a record type only for a user who holds one of its view permissions (KADK-615). Open a type that lists none for nobody, administrators included (KADK-622). Open nothing without a signed-in user (KADK-618). |
 | `records.outsider`     | Ask the record's own access check on every path: open, search, preview and related records. Refuse the record, or leave it out, when the check says no (KADK-616). |
-| `owners.access`        | Before documents or party links of an owner are read or changed, ask `canAccessOwner` of that registration with the caller and `view` or `edit` (KADK-616). Without a rule, refuse (KADK-229). Accept the registration either way. |
+| `owners.access`        | Before documents or party links of an owner are read or changed, ask `canAccessOwner` of that registration with the caller and `view` or `edit` (KADK-616). Without a rule, refuse (KADK-625). Accept the registration either way, and report the warning KADK-229. |
 | `owners.flagAccess`    | The same for flags. Raising, changing and clearing a flag ask with `edit`. |
 
-Use `manifestRecordTextPolicy(manifest)` and `manifestChangePolicy(manifest)` from `@kassis/addon-sdk` to read the manifest. They resolve the closed defaults, so the host and the kit agree on what a missing field means.
+Use `manifestRecordTextPolicy(manifest)` and `manifestChangePolicy(manifest)` from `@kassis/addon-sdk` to read the manifest. They resolve the closed defaults, so the host and the kit agree on what a missing field means. `changePreviewMismatches`, `previewContentToConfirm`, `changeBatchIssues(batch, kinds)` and `changeBatchResultIssues(batch, result)` are the checks of a preview and of a batch.
+
+An id in `hostFeatures` that the kit does not know, such as a misspelt one, is not tested. `kassis-host-conformance` names it in the detail of `contracts.features`. `unknownHostFeaturesOf(catalog)` returns the same list.
 
 ### Conformance probe
 
-The probe endpoint is `POST /api/v1/adk/conformance/contracts`. It needs `system.admin`, like the catalog, and answers `401` or `403` without it. The kit calls it once per listed feature with `{ addonId, feature, manifest, probes }`. Each probe has an `id`, a `kind`, and the facts of one situation. The host answers each probe with the decision its real guards make for that situation. It runs no addon code and reads no record. The answer is `200` with `{ results: [{ id, refused, code }] }`, where `code` is the KADK code of the refusal or `null`.
+The probe endpoint is `POST /api/v1/adk/conformance/contracts`. It needs `system.admin`, like the catalog, and answers `401` or `403` without it. The kit calls it once per listed feature with `{ addonId, feature, manifest, storedManifest, probes }`. Each probe has an `id`, a `kind`, and the facts of one situation. The host answers each probe with the decision its real guards make for that situation. It runs no addon code and reads no record. The answer is `200` with `{ results: [{ id, refused, code }] }`, where `code` is the KADK code of the refusal or `null`. An allowed `applyBatch` probe also answers `mode`: `atomic` for one `applyAll` call, `split` for one `apply` per change with the person told.
+
+A probe with `manifest: "stored"` is decided with `storedManifest`. That is the same addon as a host might hold it from before the checks existed: two sealed types that say `copy` and `aiText: true`, one of them written `MNPI`. The host does not validate it. It reads it as it reads any manifest in its store, and must still seal both types.
 
 | `kind`                    | Facts in the probe                                             | The host decides                                   |
 | ------------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
 | `registerOutcomeCounts`   | `resourceType`                                                 | Whether the registration is accepted.              |
 | `outcomeCounts`           | `resourceType`, `caller`                                       | Whether `count` would be called.                   |
-| `registerIndexText`       | `resourceType`                                                 | Whether the registration is accepted.              |
+| `registerIndexText`       | `resourceType`, `manifest`                                     | Whether the registration is accepted.              |
+| `acceptIndexText`         | `resourceType`, `answer`, `alsoRequires`                       | Whether one entry of a `read` answer is indexed.   |
 | `showPassage`             | `resourceType`, `caller`, `recordAccess`, `alsoRequiresAccess` | Whether a stored passage is shown to that caller.  |
-| `sendToModel`             | `resourceType`                                                 | Whether text of the type may go to a model.        |
+| `sendToModel`             | `resourceType`, `manifest`, `purpose`, `caller`, `recordAccess`, `alsoRequiresAccess` | Whether a passage goes to a model. |
 | `registerChangeOperation` | `key`, `resourceType`, `preview`, `apply`                      | Whether the registration is accepted.              |
 | `proposeChange`           | `key`, `caller`                                                | Whether a draft may be created.                    |
 | `previewChange`           | `key`, `caller`                                                | Whether `preview` would be called.                 |
+| `acceptPreview`           | `key`, `caller`, `answers`                                     | Whether the preview is stored and shown.           |
 | `applyChange`             | `key`, `caller`, `proposal`                                    | Whether `apply` would be called.                   |
+| `applyBatch`              | `keys`, `caller`, `proposal`, `batch`, `addons`, `targets`, `versions`, `previews`, `refs` | Whether the changes are applied, and how (`mode`). |
 | `analyticsPull`           | `caller`, `viewerScoped`                                       | Whether the pull for a person is served.           |
 | `openRecordType`          | `resourceType`, `caller`, `viewPermission`                     | Whether the type is open to that caller.           |
 | `openRecord`              | `resourceType`, `via`, `caller`, `viewPermission`, `recordAccess` | Whether the record reaches that caller.         |
@@ -343,11 +396,16 @@ The probe endpoint is `POST /api/v1/adk/conformance/contracts`. It needs `system
 
 `caller` is `user`, `service` or `none`. `recordAccess` and `alsoRequiresAccess` are what the record's access check answers. `proposal` is `confirmed`, `unconfirmed`, `expired`, `changed`, `used` or `other_user`. `principal` is `own`, `foreign` or `none`. `viewPermission` says whether the caller holds a permission the type could list. `via` is `open`, `search`, `preview` or `related`. `point` is `documentable`, `linkable` or `flaggable`. `ownerRule` says whether the registration has `canAccessOwner`, and `ownerAccess` is the most that rule allows the caller: `none`, `view` or `edit`.
 
-The cases are `contracts.features`, `contracts.anonymous`, and one `contracts.<feature id>` per feature. Each feature has probes the host must allow, so a host that refuses everything fails. A listed feature also needs its `ctx` method in the catalog `facades`.
+`purpose` is `answer` when a model reads a passage to write a person's answer, and `indexing` when it reads text for the index with no person asking. `answer` is `asked`, `other_type` or `unasked_id`: the record an entry of a `read` answer names. `alsoRequires` is `none`, `known`, `unknown_type`, `disabled_type` or `sealed_type`. `answers` says how a preview answers the request: `same`, `other_operation`, `other_target`, `invalid_args`, `unlisted_field` or `other_refs`.
+
+For `applyBatch`: `keys` is `listed`, `never` or `unlisted`. `batch` is `offered` when the operations carry one batch, otherwise `none`. `addons` is `one` or `two`. `targets` and `versions` are `same` or `mixed`. `previews` is `all` or `missing`. `refs` says what a local reference names: `none`, `earlier_create`, `later`, `unknown` or `not_create`.
+
+The cases are `contracts.features`, `contracts.anonymous`, and one `contracts.<feature id>` per feature. Each feature has probes the host must allow, so a host that refuses everything fails. A listed feature also needs its `ctx` method in the catalog `facades`, and `changes.batch` needs `changes.operations` listed too.
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | Review fixes before the first release. `exerciseOutsiders` runs a second outsider who holds the view permission, reads the whole answer and fails a refusal that carries more than a code and a message. Text sent to a model is tied to a reader. A preview must answer the request (KADK-623). Batch form `batch.applyAll` with local references, `exerciseChangeBatch` and host feature `changes.batch` (KADK-624). A stored sealed type is sealed in any letter case. KADK-625 is the refusal for an owner type without a rule. |
 | 2026-12-22 | Closed defaults and outsider tests. A record type without `viewPermissions` is open to nobody. `canAccessOwner` on documents, party links and flags. `exerciseOutsiders`. Host features `records.viewPermissions`, `records.outsider`, `owners.access` and `owners.flagAccess`. |
 | 2026-12-22 | First version. Outcome counts, index text, change operations, analytics by viewer and capabilities with a caller. Manifest `resourceTypes[].searchIndex`, `resourceTypes[].aiText` and `changes`. Catalog `hostFeatures`. |

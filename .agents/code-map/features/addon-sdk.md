@@ -35,6 +35,8 @@ aliases:
     change operation,
     registerChangeOperation,
     preview and apply,
+    change batch,
+    applyAll,
     viewer analytics,
     consumeFor,
     hostFeatures,
@@ -72,8 +74,8 @@ verified: 2026-12-22
 - Context facades: `packages/addon-sdk/src/context/`. Tier 1 members are split across `tier1PlatformMembers.ts`, `tier1DirectTypes.ts`, and `tier1HostTypes.ts`.
 - Manifest rules: `packages/addon-sdk/src/manifest/`. `manifestV2Isolation.ts` holds the `readAccess` / `writeAccess` / `hostServices` rules and the `manifestTableAccess` and `manifestHostServices` resolvers a host enforces.
 - Extension points: `packages/addon-sdk/src/extend/`. Approval registration is `approvableContract.ts` (`ApprovableDefinition`, optional `describe`, `ApprovalSummary`).
-- Search agent contract (2026-12-22): `context/addonCaller.ts` (`AddonCaller`, `assertUserCaller`, `AddonContractError`), `extend/searchContract.ts` (outcome counts, index text), `extend/changeContract.ts` (`defineChangeOperation`, preview and apply), `extend/analyticsContract.ts` (`viewerScopedAnalytics`), `context/capabilityCaller.ts` (`callerOnlyCapability`; `consumeFor` is on `CapabilitiesFacade` in `runtimeFacades.ts`), `extend/hostFeatures.ts` (`HOST_FEATURE_IDS`). Manifest side: `manifest/manifestV2Contributions.ts` holds the `changes`, `searchIndex` and `aiText` rules and the `manifestRecordTextPolicy` and `manifestChangePolicy` resolvers a host enforces. Client page: `docs/developer/technical/adk/search-and-changes.md`.
-- Closed defaults: `manifest/manifestV2Access.ts` (KADK-133, `manifestRecordViewPolicy`) and `extend/ownerContributions.ts` (`canAccessOwner(caller, ownerId, action)` on documents, party links and flags, `ownerAccessAllows`, KADK-229).
+- Search agent contract (2026-12-22): `context/addonCaller.ts` (`AddonCaller`, `assertUserCaller`, `AddonContractError`), `extend/searchContract.ts` (outcome counts, index text), `extend/changeContract.ts` (`defineChangeOperation`, preview and apply, `changePreviewMismatches`), `extend/changeBatch.ts` (the optional batch form: `defineChangeBatch`, `applyAll`, local references `$changeRef`, `changeBatchIssues`), `extend/analyticsContract.ts` (`viewerScopedAnalytics`), `context/capabilityCaller.ts` (`callerOnlyCapability`; `consumeFor` is on `CapabilitiesFacade` in `runtimeFacades.ts`), `extend/hostFeatures.ts` (`HOST_FEATURE_IDS`, `unknownHostFeaturesOf`). Manifest side: `manifest/manifestV2Contributions.ts` holds the `changes`, `searchIndex` and `aiText` rules and the `manifestRecordTextPolicy` and `manifestChangePolicy` resolvers a host enforces. They read a stored manifest defensively: a level they cannot read is sealed, and a type listed twice gets the most closed reading. Client page: `docs/developer/technical/adk/search-and-changes.md`.
+- Closed defaults: `manifest/manifestV2Access.ts` (KADK-133, `manifestRecordViewPolicy`) and `extend/ownerContributions.ts` (`canAccessOwner(caller, ownerId, action)` on documents, party links and flags, `ownerAccessAllows`, KADK-229 as the warning and KADK-625 as the host's refusal).
 - Data catalogues: `tier-matrix.json`, `banned-dependencies.json`, `browser-externals.json`, `process-pack-kinds.json` beside `package.json`. Every `@kassis/host-sdk` subpath declared in addon-api (`/studio` and `/documents` since 2026-12-16) needs a row in `browser-externals.json`.
 - Docs: `docs/developer/technical/adk/tiers.md` and `docs/developer/technical/reference/adk-error-codes.md`.
 
@@ -97,5 +99,6 @@ verified: 2026-12-22
 - `__tests__/unit/backend/contracts/addonSdk/manifestIsolation.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/searchAgentContract.test.ts` (types in `fixtures/searchAgentContract.fixture.ts`, compiled by `addonSdkTypes.test.ts`)
 - `__tests__/unit/backend/contracts/addonSdk/closedDefaults.test.ts`
+- `__tests__/unit/backend/contracts/addonSdk/changeBatch.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/addonSdkBoundary.test.ts`
 - `__tests__/unit/backend/contracts/addonSdk/guardrailCatalog.test.ts`
