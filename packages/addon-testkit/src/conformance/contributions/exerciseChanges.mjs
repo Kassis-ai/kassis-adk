@@ -1,10 +1,12 @@
 /**
  * Offline checks of a change operation and of its batch form. `preview` runs as a user.
  * `apply` and `applyAll` are called without a caller and with a service caller, and must
- * refuse. `applyAll` runs as a user only when the test asks for it, because it writes.
+ * refuse. `applyAll` runs as a user only when the test asks for it, because it writes: see
+ * exerciseBatchApply.mjs for what is then proved.
  */
-import { changeBatchIssues, changeBatchResultIssues, changePreviewMismatches } from '@kassis/addon-sdk';
+import { changeBatchIssues, changePreviewMismatches } from '@kassis/addon-sdk';
 
+import { batchApplySetupIssues, exerciseBatchApply } from './exerciseBatchApply.mjs';
 import { callerIssues, isI18nKey, isRecord, isText, testCaller } from './exerciseShared.mjs';
 
 const KINDS = new Set(['create', 'update', 'delete']);
@@ -105,22 +107,24 @@ function batchSetupIssues(operations, input) {
     ...(operations.every((item) => isRecord(item) && item.batch === batch) ? [] : ['every operation must carry the same batch object']),
     ...(isRecord(target) && isText(target.resourceType) && isText(target.id) ? [] : ['target is required']),
     ...(Array.isArray(input.changes) && input.changes.length > 0 ? [] : ['changes are required']),
+    ...batchApplySetupIssues(input),
   ];
 }
 
 /**
  * Checks the batch form of operations of one addon. Each change is previewed in order as
- * `caller`, with the earlier changes as context. Every preview must be ready, answer what was
- * asked and return one target version. With `apply: true` the batch is then applied once as
- * `caller`: that writes, so point it at test data.
+ * `caller`, with the earlier previewed changes as context. Every preview must be ready, answer
+ * what was asked and return one target version. `applyAll` gets the previewed changes, as a
+ * host sends them. With `apply: true` the batch is then applied: that writes, so point it at
+ * test data and give `snapshot` and `shows`.
  * @param {object[]} operations definitions that carry the same `batch`
- * @param {{ target: { resourceType: string, id: string }, changes: { operation: string, args?: object, ref?: string }[], caller?: object, apply?: boolean }} input
+ * @param {{ target: { resourceType: string, id: string }, changes: { operation: string, args?: object, ref?: string }[], caller?: object, apply?: boolean, snapshot?: () => unknown, shows?: (ref: string, state: unknown) => unknown, outsider?: object, skipOutsider?: string }} input
  */
 export async function exerciseChangeBatch(operations, input) {
   const list = Array.isArray(operations) ? operations : [];
   const given = isRecord(input) ? input : {};
   const issues = batchSetupIssues(list, given);
-  if (issues.length > 0) return { ok: false, issues, previews: [], result: null };
+  if (issues.length > 0) return { ok: false, issues, previews: [], result: null, checked: [] };
   const byKey = new Map(list.map((item) => [item.key, item]));
   const { batch } = list[0];
   const caller = given.caller ?? testCaller();
@@ -138,7 +142,8 @@ export async function exerciseChangeBatch(operations, input) {
     const preview = await definition.preview(caller, change, { ref, earlier: [...changes] });
     issues.push(...previewAnswerIssues(definition, change, preview).map((issue) => `${ref}: ${issue}`));
     previews.push(preview);
-    changes.push({ ref, change });
+    const previewed = isRecord(preview) && preview.status === 'ready' && isRecord(preview.change);
+    changes.push({ ref, change: previewed ? preview.change : change });
   }
   const versions = [...new Set(previews.filter((preview) => isRecord(preview) && preview.status === 'ready').map((preview) => preview.targetVersion))];
   if (versions.length > 1) issues.push('the previews of one batch must return one targetVersion');
@@ -147,8 +152,7 @@ export async function exerciseChangeBatch(operations, input) {
   issues.push(...changeBatchIssues(confirmed, kinds).map((code) => `batch: ${code}`));
   const unconfirmed = { ...confirmed, confirmationId: 'testkit-not-confirmed' };
   issues.push(...(await callerIssues((who) => batch.applyAll(who, unconfirmed), 'applyAll')));
-  if (given.apply !== true || issues.length > 0) return { ok: issues.length === 0, issues, previews, result: null };
-  const result = await batch.applyAll(caller, confirmed);
-  issues.push(...changeBatchResultIssues(confirmed, result).map((code) => `applyAll result: ${code}`));
-  return { ok: issues.length === 0, issues, previews, result };
+  if (given.apply !== true || issues.length > 0) return { ok: issues.length === 0, issues, previews, result: null, checked: [] };
+  const applied = await exerciseBatchApply(batch, confirmed, { ...given, caller });
+  return { ok: applied.issues.length === 0, issues: applied.issues, previews, result: applied.result, checked: applied.checked };
 }

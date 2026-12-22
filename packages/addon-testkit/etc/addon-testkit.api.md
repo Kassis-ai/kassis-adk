@@ -75,6 +75,17 @@ export interface AuditSubject {
     readonly type: string;
 }
 
+// Warning: (ae-missing-release-tag) "BatchApplyCheck" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type BatchApplyCheck =
+| 'moved_version'
+| 'outsider'
+| 'apply'
+| 'held'
+| 'rollback'
+| 'second_apply';
+
 // Warning: (ae-missing-release-tag) "BatchChangeInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -158,9 +169,18 @@ input: {
     readonly changes: readonly BatchChangeInput[];
     readonly caller?: TestCaller;
     readonly apply?: boolean;
+    readonly snapshot?: () => unknown;
+    readonly shows?: (ref: string, state: unknown) => boolean | Promise<boolean>;
+    readonly outsider?: TestCaller;
+    readonly skipOutsider?: string;
+    readonly expectRollback?: boolean;
 }
 ): Promise<
-ContributionExercise & { readonly previews: readonly unknown[]; readonly result: unknown }
+ContributionExercise & {
+    readonly previews: readonly unknown[];
+    readonly result: unknown;
+    readonly checked: readonly BatchApplyCheck[];
+}
 >;
 
 // Warning: (ae-missing-release-tag) "exerciseChangeOperation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)

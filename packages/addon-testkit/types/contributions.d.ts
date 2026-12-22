@@ -72,9 +72,17 @@ export interface BatchChangeInput {
  * `batch` object. Each change is previewed in order as `caller`, with the earlier changes as
  * context, and every preview must be ready, answer what was asked and return one target
  * version. A local reference `{ $changeRef }` must name an earlier change that creates a
- * record. `applyAll` must refuse a missing caller and a service caller. With `apply: true`
- * the batch is then applied once as `caller` and the answer is checked: that writes, so use
- * test data.
+ * record. `applyAll` must refuse a missing caller and a service caller, and it gets the
+ * previewed changes, as a host sends them.
+ *
+ * With `apply: true` the helper writes, so use test data, and it needs `snapshot` and `shows`
+ * to see that data. It calls `applyAll` with a target version that moved (expects `conflict`
+ * and no write), as a person without access (expects a refusal and no write), for real (every
+ * change reported as applied must be shown, and a batch that is held or rolled back must
+ * write nothing), and again with the same confirmation (expects `already_applied` and no
+ * write). With `expectRollback`, for a batch with a change that cannot be made, the real
+ * apply must commit and write nothing. `checked` names the calls that ran. It proves no more
+ * than that.
  */
 export function exerciseChangeBatch(
   operations: readonly object[],
@@ -83,10 +91,33 @@ export function exerciseChangeBatch(
     readonly changes: readonly BatchChangeInput[];
     readonly caller?: TestCaller;
     readonly apply?: boolean;
+    /** With `apply: true`: the state of the target, read from the test data. */
+    readonly snapshot?: () => unknown;
+    /** With `apply: true`: whether `state` shows the change with that local name. */
+    readonly shows?: (ref: string, state: unknown) => boolean | Promise<boolean>;
+    /** A person the record's access rule refuses. Default: another user with no permission. */
+    readonly outsider?: TestCaller;
+    /** Leaves the call as a person without access out. The reason is required. */
+    readonly skipOutsider?: string;
+    /** The batch has a change that cannot be made: the real apply must commit and write nothing. */
+    readonly expectRollback?: boolean;
   }
 ): Promise<
-  ContributionExercise & { readonly previews: readonly unknown[]; readonly result: unknown }
+  ContributionExercise & {
+    readonly previews: readonly unknown[];
+    readonly result: unknown;
+    readonly checked: readonly BatchApplyCheck[];
+  }
 >;
+
+/** A call `exerciseChangeBatch` made with `apply: true`. */
+export type BatchApplyCheck =
+  | 'moved_version'
+  | 'outsider'
+  | 'apply'
+  | 'held'
+  | 'rollback'
+  | 'second_apply';
 
 /**
  * Checks an analytics contributor that filters by viewer: `viewerScoped` is true, a pull
