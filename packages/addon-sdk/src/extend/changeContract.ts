@@ -78,7 +78,12 @@ export type ChangePreview =
 export type ConfirmedChange = {
   readonly change: ChangeRequest;
   readonly targetVersion: string | null;
-  /** Unique per confirmed operation. A second `apply` with the same id reports `skipped`. */
+  /**
+   * Unique per confirmed operation. A second `apply` with the same id writes nothing and
+   * reports the present state: `sent_for_approval` with the same `requestId` while the approval
+   * waits, `skipped` with `already_applied` once the change is applied, and `failed` when the
+   * approval was declined. It never says applied while something waits.
+   */
   readonly confirmationId: string;
 };
 

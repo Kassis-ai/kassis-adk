@@ -90,12 +90,13 @@ function graphAddon(options = {}) {
     key: 'acme.graph',
     applyAll: async (caller, confirmed) => {
       if (!may(caller) && !(options.noAccessRecheck && assertUserCaller(caller, 'acme.graph'))) return { committed: false, results: confirmed.changes.map(({ ref }) => ({ ref, result: { status: 'failed', reason: 'forbidden' } })) };
+      if (applied.has(confirmed.confirmationId) && options.repeat) return options.repeat(confirmed, held);
       if (applied.has(confirmed.confirmationId) && !options.noDedupe) return { committed: true, results: confirmed.changes.map(({ ref }) => ({ ref, result: { status: 'skipped', reason: 'already_applied' } })) };
       const draft = structuredClone(graph);
       const created = {};
       const results = [];
       let failedAt = confirmed.targetVersion === String(graph.version) || options.ignoreVersion ? -1 : 0;
-      if (failedAt < 0 && options.held) return { committed: false, results: held(confirmed) };
+      if (failedAt < 0 && options.held) return (options.repeat && applied.add(confirmed.confirmationId), { committed: false, results: held(confirmed) });
       for (const [index, { ref, change }] of confirmed.changes.entries()) {
         if (failedAt >= 0) break;
         try {
@@ -237,10 +238,10 @@ describe('exerciseChangeBatch', () => {
 
   it('fails a handler that does not know a confirmation it already applied', async () => {
     const { result } = await applied({ noDedupe: true });
-    expect(result.issues).toEqual(['a second applyAll with the same confirmationId must report already_applied for every change']);
+    expect(result.issues).toEqual(['a second applyAll with the same confirmationId must answer committed: true with already_applied for every change']);
     const twice = await applied({ noDedupe: true, noVersionBump: true });
     expect(twice.result.issues).toEqual([
-      'a second applyAll with the same confirmationId must report already_applied for every change',
+      'a second applyAll with the same confirmationId must answer committed: true with already_applied for every change',
       'a second applyAll with the same confirmationId wrote again',
     ]);
   });
@@ -285,6 +286,28 @@ describe('exerciseChangeBatch', () => {
     expect(whole.graph.version).toBe(4);
     const part = await applied({ partHeld: true });
     expect(part.result.issues).toEqual(['applyAll result: held_but_committed']);
+  });
+
+  it('wants a repeat to report the present state: held with the same request, or already applied', async () => {
+    const skippedAll = (confirmed) => confirmed.changes.map(({ ref }) => ({ ref, result: { status: 'skipped', reason: 'already_applied' } }));
+    const heldAgain = await applied({ held: true, repeat: (confirmed, held) => ({ committed: false, results: held(confirmed) }) });
+    expect(heldAgain.result.issues).toEqual([]);
+    const done = await applied({ repeat: (confirmed) => ({ committed: true, results: skippedAll(confirmed) }) });
+    expect(done.result.issues).toEqual([]);
+    const claimed = await applied({ held: true, repeat: (confirmed) => ({ committed: true, results: skippedAll(confirmed) }) });
+    expect(claimed.result.issues).toEqual(['a second applyAll on a batch held for approval claimed it is applied, while the approval still waits']);
+    expect(claimed.graph.version).toBe(4);
+  });
+
+  it('fails a repeat that is held and committed, a held repeat with another request, and already applied without committed', async () => {
+    const skippedAll = (confirmed) => confirmed.changes.map(({ ref }) => ({ ref, result: { status: 'skipped', reason: 'already_applied' } }));
+    const heldIssue = ['a second applyAll on a batch held for approval must answer sent_for_approval with the same requestId and committed: false'];
+    const committed = await applied({ held: true, repeat: (confirmed, held) => ({ committed: true, results: held(confirmed) }) });
+    expect(committed.result.issues).toEqual(heldIssue);
+    const other = await applied({ held: true, repeat: (confirmed) => ({ committed: false, results: confirmed.changes.map(({ ref }) => ({ ref, result: { status: 'sent_for_approval', requestId: 'r2' } })) }) });
+    expect(other.result.issues).toEqual(heldIssue);
+    const uncommitted = await applied({ repeat: (confirmed) => ({ committed: false, results: skippedAll(confirmed) }) });
+    expect(uncommitted.result.issues).toEqual(['a second applyAll with the same confirmationId must answer committed: true with already_applied for every change']);
   });
 
   it('fails a reference to a later change, or to a change that creates nothing', async () => {

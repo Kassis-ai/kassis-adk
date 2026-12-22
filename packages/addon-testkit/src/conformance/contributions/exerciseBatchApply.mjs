@@ -3,7 +3,8 @@
  * addon's data, so the test gives it two functions that read the test data: `snapshot()`
  * returns the state of the target, and `shows(ref, state)` says whether that state shows the
  * change with that local name. Four calls follow, in this order: a target version that moved,
- * a caller without access, the real apply, and the same confirmation again. With
+ * a caller without access, the real apply, and the same confirmation again, which must
+ * report the present state: still held with the same request, or already applied. With
  * `expectRollback` the real apply must commit and write nothing, and there is no fourth call.
  */
 import { changeBatchOutcome, changeBatchResultIssues } from '@kassis/addon-sdk';
@@ -114,9 +115,14 @@ export async function exerciseBatchApply(batch, confirmed, input) {
 
   const again = await attempt(() => batch.applyAll(input.caller, confirmed));
   const second = resultsOf(again.answer);
-  const sameRequest = outcome === 'held' && stable(second.map((row) => row.requestId)) === stable(resultsOf(result).map((row) => row.requestId));
-  const skipped = second.length === confirmed.changes.length && second.every((row) => row.status === 'skipped' && row.reason === 'already_applied');
-  if (!skipped && !sameRequest) issues.push('a second applyAll with the same confirmationId must report already_applied for every change');
+  const repeated = changeBatchOutcome(confirmed, again.answer);
+  if (outcome === 'held') {
+    const sameRequest = repeated === 'held' && stable(second.map((row) => row.requestId)) === stable(resultsOf(result).map((row) => row.requestId));
+    if (repeated === 'applied') issues.push('a second applyAll on a batch held for approval claimed it is applied, while the approval still waits');
+    else if (!sameRequest) issues.push('a second applyAll on a batch held for approval must answer sent_for_approval with the same requestId and committed: false');
+  } else if (repeated !== 'applied' || !second.every((row) => row.status === 'skipped' && row.reason === 'already_applied')) {
+    issues.push('a second applyAll with the same confirmationId must answer committed: true with already_applied for every change');
+  }
   if (stable(await input.snapshot()) !== end) issues.push('a second applyAll with the same confirmationId wrote again');
   checked.push('second_apply');
   return { issues, result, checked };

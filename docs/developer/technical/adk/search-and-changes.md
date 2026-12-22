@@ -221,7 +221,7 @@ Return one of:
 | `skipped`           | Nothing to do: `already_applied` or `no_change`.                           |
 | `failed`            | Not done: `forbidden`, `not_found`, `invalid`, `conflict` or `error`.      |
 
-`confirmed.confirmationId` is the host's id of the confirmation. Store it with the write, so applying the same confirmation twice returns `skipped` with `already_applied`.
+`confirmed.confirmationId` is the host's id of the confirmation. Store it with the write, so applying the same confirmation twice writes once. A repeated call reports the present state. While an approval waits, it answers `sent_for_approval` with the same `requestId`. Once the change is applied, it answers `skipped` with `already_applied`. If the approval was declined, it answers `failed`. It never says applied while something waits.
 
 ### Several changes at once
 
@@ -242,7 +242,7 @@ ctx.extend.registerChangeOperation?.(defineChangeOperation({ ...addLink, batch: 
 - All or none. Check access for every change, compare `targetVersion` once, and write every change in one transaction, in order. When one change fails, roll back.
 - Return `{ committed, results: [{ ref, result }] }` with one result per change, in the same order. A result is what `apply` returns: `applied`, `sent_for_approval`, `skipped` or `failed`. `committed` is `true` only when the whole batch is written. When a change stops the batch, `committed` is `false`, that change is `failed`, and the others are `skipped` with `rolled_back`.
 - A batch is never part applied and part held. If your approval rules hold any change, write nothing, send the whole batch for approval as one request, and answer `committed: false` with every result `sent_for_approval` and the same `requestId`. When that request is approved, apply the whole batch in one transaction, or none of it. A preview says `approval: 'held'` for a change your rules hold, so the person knows before confirming that the whole selection waits.
-- `confirmationId` covers the whole batch. Applying it twice writes once: the second call answers `already_applied` for every change.
+- `confirmationId` covers the whole batch. Applying it twice writes once, and the second call reports the present state. While the batch is held, it answers `committed: false` with `sent_for_approval` and the same `requestId`. Once the batch is written, it answers `committed: true` with `already_applied` for every change. If the approval was declined, it answers `committed: false` with the refusal.
 
 A later change can refer to a record that an earlier one creates. In `args`, the value `{ "$changeRef": "c1" }` stands for the record that the change with `ref` `c1` creates. The host gives each change its `ref`. The id is made by your own write: `resolveChangeLocalRefs(change.args, created)` puts your new ids in, where `created` maps a `ref` to the id your transaction just made. Neither the model nor the host invents an id. A reference is exactly `{ "$changeRef": name }`. An object with that key and anything else is refused (KADK-624).
 
@@ -318,7 +318,7 @@ With `apply: true` the helper calls `applyAll` on your test data, with the previ
 1. A target version that moved. The answer must be `committed: false` with `conflict`, and the snapshot must not change.
 2. A person without access. The answer must be a refusal, and the snapshot must not change. The helper builds that person, with no permission. Pass `outsider` to choose one, or `skipOutsider: '<reason>'` to leave the call out.
 3. The real apply. Every change reported as `applied` must be shown by `shows`. A batch that reports nothing committed, or that is held for approval, must leave the snapshot unchanged.
-4. The same `confirmationId` again. Every change must be `already_applied`, and the snapshot must not change.
+4. The same `confirmationId` again. The answer must report the present state and the snapshot must not change: `committed: true` with `already_applied` for every change after an apply, and `committed: false` with the same `requestId` for a batch that is held. A repeat that says applied while the approval waits fails.
 
 To prove all or none when a change fails, give a batch whose last change cannot be made and pass `expectRollback: true`: the real apply must then commit nothing and leave the snapshot unchanged, and there is no fourth call.
 
@@ -354,7 +354,7 @@ assert.deepEqual(report.issues, []);
 - Refused: a throw, a `status` of 401, 403 or 404, an error envelope with `success: false`, a `refused` preview, a `failed` apply or a batch that committed nothing. A refusal carries a code, a message and what names the request (`status`, `requestId`, `resource`, `resourceId` and the like, as plain values) and nothing else. A 403 with the record in its body, an error envelope with `details`, a refused preview whose text has parameters and a thrown error with extra fields are issues.
 - Nothing: `null`, an empty list, zero counts. The whole answer is read, so a count, a facet or a total that is not zero is an answer, also beside an empty list. What a list repeats from the request (`page`, `limit`, `pageSize`, `perPage`, `offset`, `skip`, `take`) is ignored.
 - A 500 and a program error (`TypeError`, `ReferenceError`, `RangeError`, `SyntaxError`) are issues, not refusals. A handler that crashes for an outsider has not refused anybody.
-- Pass `sees(answer, handler)` and return true when the answer tells of the test record. It is asked about every answer, refusal bodies and thrown errors included (a throw arrives as `{ thrown: { name, message } }`). When you give it, it alone decides whether an answer that is not a refusal counts, so it must also see a count. Use it when an answer is never empty.
+- Pass `sees(answer, handler)` and return true when the answer tells of the test record. It is asked about every answer, refusal bodies and thrown errors included (a throw arrives as `{ thrown: { name, message } }`). When you give it, it alone decides whether an answer that is not a refusal counts, so it must also see a count. Use it when an answer is never empty. Without `sees`, a count or a range in a response header of a route (`x-total-count`, `content-range`) is read like a `total` in the body.
 - The names `open`, `search`, `preview`, `related`, `outcomeCounts`, `changePreview`, `changeApply`, `changeApplyAll`, `analytics` and `capability` are in `OUTSIDER_HANDLERS`. Use any other name for a further route.
 - `open` is required. So is `search` or `preview` when the manifest gives the type that ability. Leave one out only with a reason in `skip`. A declared type with no entry is an issue.
 - `changeApply` and `changeApplyAll` run as the insider and write. Point them at test data.

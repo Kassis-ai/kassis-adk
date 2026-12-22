@@ -92,6 +92,15 @@ function isHttpAnswer(answer) {
 }
 
 /**
+ * A count or a range in a response header tells of records as a `total` in the body does.
+ * @param {unknown} headers a plain object, a `Headers` or a `Map`
+ */
+function headersTell(headers) {
+  const entries = isRecord(headers) && typeof headers.entries === 'function' ? [...headers.entries()] : isRecord(headers) ? Object.entries(headers) : [];
+  return entries.some(([name, value]) => /total|count|content-range/i.test(String(name)) && !/^(0|.*\/0)?$/.test(String(value).trim()));
+}
+
+/**
  * `refused`: a refusal that says no more than a code and a message. `leaky`: a refusal that
  * carries more. `nothing`: an answer with no record, count or facet in it. `broken`: a server
  * error, which proves neither.
@@ -108,7 +117,7 @@ export function classifyAnswer(answer, handler) {
     if (REFUSED_STATUSES.has(Number(answer.status))) return isBareRefusal(body) && isBareRefusal(beside) ? 'refused' : 'leaky';
     if (Number(answer.status) >= 400) return 'broken';
     const inner = classifyAnswer(body, handler);
-    return isBlank(beside) ? inner : 'answered';
+    return isBlank(beside) && !headersTell(answer.headers) ? inner : 'answered';
   }
   const says = ['error', 'message', 'code'].some((key) => !isBlank(answer[key]));
   if (answer.success === false && says) return isBareRefusal(answer) ? 'refused' : 'leaky';

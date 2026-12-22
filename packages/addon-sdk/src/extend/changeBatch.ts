@@ -36,7 +36,12 @@ export type ConfirmedChangeBatch = {
   readonly target: RecordRef;
   /** The one `targetVersion` every preview returned. */
   readonly targetVersion: string | null;
-  /** The host's id of the confirmation. Applying it twice writes once. */
+  /**
+   * The host's id of the confirmation. Applying it twice writes once, and the second call
+   * reports the present state: held with the same `requestId` and `committed: false` while the
+   * approval waits, `already_applied` with `committed: true` once the batch is written, and
+   * `failed` when the approval was declined.
+   */
   readonly confirmationId: string;
   /** The confirmed changes as their previews returned them, in the order they are applied. */
   readonly changes: readonly ProposedChange[];

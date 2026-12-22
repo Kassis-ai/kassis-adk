@@ -107,6 +107,9 @@ describe('exerciseOutsiders', () => {
     expect(await outsider({ success: true, data: [], facets: { title: ['Secret title'] } })).toBe('answered');
     expect(await outsider({ status: 200, body: { success: true, data: [], total: 1 } })).toBe('answered');
     expect(await outsider({ status: 200, body: { success: true, data: [] }, record: RECORD })).toBe('answered');
+    expect(await outsider({ status: 200, headers: { 'X-Total-Count': '1' }, body: { success: true, data: [] } })).toBe('answered');
+    expect(await outsider({ status: 200, headers: new Map([['content-range', 'items 0-0/1']]), body: [] })).toBe('answered');
+    expect(await outsider({ status: 200, headers: { 'x-total-count': '0', 'content-range': 'items */0', 'content-type': 'application/json' }, body: { success: true, data: [] } })).toBe('nothing');
     expect(await outsider({ success: true, data: [], pagination: { page: 1, limit: 20, total: 0 } })).toBe('nothing');
     expect(await outsider({ items: [], total: 0, page: 2, pageSize: 50 })).toBe('nothing');
   });

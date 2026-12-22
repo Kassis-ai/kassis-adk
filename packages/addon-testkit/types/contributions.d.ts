@@ -79,8 +79,8 @@ export interface BatchChangeInput {
  * to see that data. It calls `applyAll` with a target version that moved (expects `conflict`
  * and no write), as a person without access (expects a refusal and no write), for real (every
  * change reported as applied must be shown, and a batch that is held or rolled back must
- * write nothing), and again with the same confirmation (expects `already_applied` and no
- * write). With `expectRollback`, for a batch with a change that cannot be made, the real
+ * write nothing), and again with the same confirmation (expects the present state and no
+ * write: `already_applied` after an apply, the same held request while an approval waits). With `expectRollback`, for a batch with a change that cannot be made, the real
  * apply must commit and write nothing. `checked` names the calls that ran. It proves no more
  * than that.
  */
