@@ -6,7 +6,6 @@
 import { manifestChangePolicy, manifestRecordTextPolicy, manifestRecordViewPolicy } from '@kassis/addon-sdk';
 
 import { decideBatch } from './fakeHostBatch.test-support.mjs';
-import { decideRecordCopy } from './fakeHostCopies.test-support.mjs';
 
 /**
  * Each flag is one way a host gets the contract wrong.
@@ -35,8 +34,6 @@ import { decideRecordCopy } from './fakeHostCopies.test-support.mjs';
  * @property {boolean} [anyLocalRef] apply a batch whatever its local references name
  * @property {boolean} [mixedVersions] apply a batch whose previews saw two versions of the target
  * @property {boolean} [batchWithoutPreviews] apply a batch with a change that has no stored preview
- * @property {boolean} [anyCopyStore] take a record copy declared for a table the addon does not own
- * @property {boolean} [incompleteCopies] take a record copy whose rule names no code and no gap
  * @property {boolean} [refuseAll]
  */
 
@@ -140,8 +137,6 @@ function decide(probe, manifest, options) {
       if (callerProblem(probe, options)) return 'KADK-618';
       if (options.storedAccessDecision) return null;
       return probe.recordAccess === true && probe.alsoRequiresAccess === true ? null : 'KADK-616';
-    case 'declareRecordCopy':
-      return decideRecordCopy(probe.database, options);
     case 'acceptIndexText':
       return readAnswerProblem(probe, options);
     case 'sendToModel':

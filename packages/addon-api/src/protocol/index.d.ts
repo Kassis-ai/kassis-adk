@@ -48,12 +48,6 @@ export interface ManifestSnapshot {
     readonly ownedTables?: readonly string[];
     readonly readAccess?: readonly string[];
     readonly writeAccess?: readonly { readonly table?: string }[];
-    readonly recordCopies?: readonly {
-      readonly store?: string;
-      readonly access?: { readonly gap?: unknown };
-      readonly erasure?: { readonly gap?: unknown };
-      readonly retention?: { readonly gap?: unknown };
-    }[];
   };
   readonly hostServices?: readonly string[];
   readonly resourceTypes?: readonly {
@@ -78,9 +72,7 @@ export interface ManifestSurfaceDiff {
   readonly capabilities: NameListDiff;
   /**
    * `owned:`, `read:` and `write:` table entries, then `index:<type>=copy` and `ai:<type>` for
-   * record text the addon lets out, and `propose:<key>` for a change it may draft. `copy:<table>`
-   * is a copy of record text the addon keeps, and `copy-gap:<table>:<rule>` a rule of that copy
-   * (`access`, `erasure` or `retention`) that states a gap.
+   * record text the addon lets out, and `propose:<key>` for a change it may draft.
    */
   readonly dataAccess: NameListDiff;
   readonly hostServices: NameListDiff;

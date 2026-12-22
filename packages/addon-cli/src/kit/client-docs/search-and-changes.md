@@ -17,7 +17,6 @@ This page is the addon contract for the search agent. It covers six things an ad
 | `capabilities.caller`  | A capability call between addons carries the user who asked.                        | `callerOnlyCapability`, `ctx.capabilities.consumeFor` |
 | `records.viewPermissions` | A record type that lists no view permission is open to nobody.                   | `resourceTypes[].viewPermissions`                 |
 | `records.outsider`     | A person your access rule refuses cannot reach the record on any path.              | your record access check                          |
-| `records.copies`       | The host lists the copies of record text you keep beside its own stores.            | `database.recordCopies`                           |
 | `owners.access`        | Documents and party links on your record follow your own rule.                      | `canAccessOwner` on the registration              |
 | `owners.flagAccess`    | Flags on your record follow your own rule, and it is told about a change.           | `canAccessOwner` on the registration              |
 
@@ -145,45 +144,6 @@ The host takes from the answer only what it asked for. It refuses an entry whose
 The host stores no access decision. Each time a passage would be shown to a user, or sent to a model to write that user's answer, the host asks the parent record's own access check for that user, and the check of every record in `alsoRequires`. A passage the reader cannot open never reaches a model for that reader's answer. So `read` returns the text of the record whoever could open it. Do not leave passages out because of who is asking: nobody is.
 
 A model may also read text when nobody asked, for example to compute embeddings while indexing. That is a named system task. It runs only on a type that declares `aiText: true`. A `copy` type without `aiText` is indexed by its words only.
-
-## Copies of record text you keep
-
-A table of yours that keeps text taken from records is a copy of that text: a snapshot, a history table, a cache, an export register. State each one in `database.recordCopies`. The deployer then sees it before an install or an update, and the host lists it beside its own stores. The field is optional.
-
-```json
-"database": {
-  "ownedTables": ["acme_note_snapshots"],
-  "recordCopies": [
-    {
-      "store": "acme_note_snapshots",
-      "holds": "The text of a note at the time it was closed.",
-      "sources": ["acme:note"],
-      "access": { "today": "Readers of the note only.", "enforcedBy": ["src/routes/snapshots.ts"] },
-      "erasure": { "today": "Deleted with the note.", "enforcedBy": ["src/services/eraseNote.ts"] },
-      "retention": {
-        "today": "Nothing.",
-        "enforcedBy": [],
-        "gap": { "found": "2026-12-22", "closedBy": "version 1.4", "missing": "No retention period." }
-      }
-    }
-  ]
-}
-```
-
-| Field                            | Meaning                                                                                                                                             |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `store`                          | One of your own tables, written as in `database.ownedTables` or without the `data.schema` prefix. Never a core table (KADK-323). One entry a table (KADK-116). |
-| `holds`                          | What text the store holds.                                                                                                                          |
-| `sources`                        | The record types the text comes from. At least one.                                                                                                 |
-| `access`, `erasure`, `retention` | Who may read the store, what erases it, and how long it is kept. Each is `{ today, enforcedBy, gap? }`.                                             |
-
-`today` says in plain words what applies today. Write "Nothing." when nothing does. `enforcedBy` lists the files of your package that enforce the rule, as paths inside the package. It may be empty only when the rule states a `gap`: the day it was found, what closes it, and what is missing (KADK-324). A gap is a statement the deployer reads. It is not a waiver.
-
-The surface a deployer reviews shows `copy:<table>` for each copy and `copy-gap:<table>:<rule>` for each rule with a gap (`manifestSurface`, `diffManifestSurface`). A new copy or a new gap counts as widened access.
-
-The shared search index is not yours to declare. With `searchIndex: 'copy'` the host copies passages into its own index. That copy is the host's store, and the host states its rules. List here only tables your addon owns. The table a record lives in is not a copy of it.
-
-A host that lists `records.copies` reads the field when it loads the addon. A host on a kit version before this field refuses a manifest that has it as an unknown field (KADK-103), so declare it only for a host that lists the feature.
 
 ## Proposed changes
 
@@ -400,13 +360,10 @@ A host announces a feature by adding its id to `hostFeatures` in the catalog, an
 | `capabilities.caller`  | Refuse plain `consume` of a provision with `callerRequired` (KADK-618). In `consumeFor`, refuse a principal that was not issued to the consumer (KADK-611), and build the provider's caller yourself.                                           |
 | `records.viewPermissions` | Open a record type only for a user who holds one of its view permissions (KADK-615). Open a type that lists none for nobody, administrators included (KADK-622). Open nothing without a signed-in user (KADK-618). |
 | `records.outsider`     | Ask the record's own access check on every path: open, search, preview and related records. Refuse the record, or leave it out, when the check says no (KADK-616). |
-| `records.copies`       | Read `database.recordCopies` when the addon is loaded, with `manifestRecordCopies(manifest)`, and add each copy to the register of stores that keep record text, with the addon as owner. Refuse a manifest whose copy names a table the addon does not own (KADK-323), or whose rule names no enforcing code and no gap (KADK-324). |
 | `owners.access`        | Before documents or party links of an owner are read or changed, ask `canAccessOwner` of that registration with the caller and `view` or `edit` (KADK-616). Without a rule, refuse (KADK-625). Accept the registration either way, and report the warning KADK-229. |
 | `owners.flagAccess`    | The same for flags. Raising, changing and clearing a flag ask with `edit`. |
 
 Use `manifestRecordTextPolicy(manifest)` and `manifestChangePolicy(manifest)` from `@kassis/addon-sdk` to read the manifest. They resolve the closed defaults, so the host and the kit agree on what a missing field means. `changePreviewMismatches`, `previewContentToConfirm`, `changeBatchIssues(batch, kinds)` and `changeBatchResultIssues(batch, result)` are the checks of a preview and of a batch.
-
-For `declareRecordCopy`, `database` is the `database` block of a manifest with one copy. Decide it with the code that reads a real manifest. `manifestRecordCopies(manifest)` returns the copies to register and leaves out an entry `validateManifestV2` refuses. `recordCopyGaps(copy)` names the rules of a copy that state a gap.
 
 An id in `hostFeatures` that the kit does not know, such as a misspelt one, is not tested. `kassis-host-conformance` names it in the detail of `contracts.features`. `unknownHostFeaturesOf(catalog)` returns the same list.
 
@@ -432,7 +389,6 @@ A probe with `manifest: "stored"` is decided with `storedManifest`. That is the 
 | `applyBatch`              | `keys`, `caller`, `proposal`, `batch`, `addons`, `targets`, `versions`, `previews`, `refs` | Whether the changes are applied, and how (`mode`). |
 | `analyticsPull`           | `caller`, `viewerScoped`                                       | Whether the pull for a person is served.           |
 | `openRecordType`          | `resourceType`, `caller`, `viewPermission`                     | Whether the type is open to that caller.           |
-| `declareRecordCopy`       | `database`                                                     | Whether the copy is taken into the register.       |
 | `openRecord`              | `resourceType`, `via`, `caller`, `viewPermission`, `recordAccess` | Whether the record reaches that caller.         |
 | `openOwner`               | `point`, `ownerRule`, `ownerAccess`, `action`, `caller`        | Whether the caller may do that with what hangs on the owner. |
 | `consume`                 | `callerRequired`                                               | Whether plain `consume` returns the capability.    |
@@ -450,7 +406,6 @@ The cases are `contracts.features`, `contracts.anonymous`, and one `contracts.<f
 
 | Date       | Change                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-22 | Copies of record text. Manifest `database.recordCopies[]`, KADK-323 and KADK-324, `manifestRecordCopies`, `recordCopyGaps`, `copy:` and `copy-gap:` entries in the manifest surface, host feature `records.copies`. |
 | 2026-12-22 | Review fixes before the first release. `exerciseOutsiders` runs a second outsider who holds the view permission, reads the whole answer and fails a refusal that carries more than a code and a message. Text sent to a model is tied to a reader. A preview must answer the request (KADK-623). Batch form `batch.applyAll` with local references, `exerciseChangeBatch` and host feature `changes.batch` (KADK-624). A stored sealed type is sealed in any letter case. KADK-625 is the refusal for an owner type without a rule. |
 | 2026-12-22 | Closed defaults and outsider tests. A record type without `viewPermissions` is open to nobody. `canAccessOwner` on documents, party links and flags. `exerciseOutsiders`. Host features `records.viewPermissions`, `records.outsider`, `owners.access` and `owners.flagAccess`. |
 | 2026-12-22 | First version. Outcome counts, index text, change operations, analytics by viewer and capabilities with a caller. Manifest `resourceTypes[].searchIndex`, `resourceTypes[].aiText` and `changes`. Catalog `hostFeatures`. |

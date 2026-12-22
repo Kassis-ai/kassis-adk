@@ -9,7 +9,7 @@ sidebar_label: ADK error codes
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Unassigned
-**Last reviewed:** 2026-12-22 (KADK-130 to KADK-133, KADK-226 to KADK-229, KADK-323, KADK-324, KADK-618 to KADK-625)
+**Last reviewed:** 2026-12-22 (KADK-130 to KADK-133, KADK-226 to KADK-229, KADK-618 to KADK-625)
 
 Every check of the addon development kit reports a stable `KADK-NNN` code with a message, a fix hint and a link to this page. The catalog is data: `packages/addon-sdk/codes/kadk-codes.json`, read through `listKadkCodes()` and `getKadkCode()` in `@kassis/addon-sdk`. A test keeps this page and the catalog in step (one anchor per code, no extra anchors).
 
@@ -778,24 +778,6 @@ A published code keeps its number, category and meaning. A retired code is marke
 - Fix: List '\{value\}' once: in database.ownedTables, database.readAccess or database.writeAccess.
 - Reported by: `validateManifestV2` and `kassis-addon check`
 
-<a id="kadk-323"></a>
-
-### KADK-323 Record copy in a table the addon does not own
-
-- Severity: error
-- Message: `{path} names '{value}', which is not in database.ownedTables`
-- Fix: Declare a copy of record text only for a table listed in database.ownedTables. A copy the host keeps, such as the search index, is declared by the host.
-- Reported by: `validateManifestV2`, `kassis-addon check`; a host that declares `records.copies`
-
-<a id="kadk-324"></a>
-
-### KADK-324 Record copy rule names no code and no gap
-
-- Severity: error
-- Message: `{path} of record copy '{value}' has an empty enforcedBy and no gap`
-- Fix: Name the code that enforces the rule in enforcedBy, or state a gap with the day it was found, what closes it and what is missing.
-- Reported by: `validateManifestV2`, `kassis-addon check`; a host that declares `records.copies`
-
 ## 4xx Events
 
 <a id="kadk-401"></a>
@@ -1393,7 +1375,6 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 | Date       | Change                                                                                                                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-22 | Copies of record text. KADK-323 when `database.recordCopies` names a table the addon does not own. KADK-324 when one of its rules names no enforcing code and no gap. |
 | 2026-12-22 | Review fixes before the first release of the search agent contract. KADK-623 when a preview answers another operation, target or field than the one asked for. KADK-624 for a batch of changes that cannot be applied as one. KADK-625 is the refusal for an owner type without `canAccessOwner`, so KADK-229 stays a warning only. KADK-620 now says why text was refused, and KADK-132 covers a record type that states no level. |
 | 2026-12-22 | Closed defaults. KADK-133 warns when a record type lists no view permission: nobody can open it. KADK-229 warns when documents, party links or flags hang on a record type that brings no `canAccessOwner` rule. KADK-622 when a host refuses a record type that lists no view permission. |
 | 2026-12-22 | Search agent contract. KADK-130 to KADK-132 for manifest `changes` and for a sealed record type that sends text out. KADK-226 to KADK-228 for a change operation that is undeclared, never proposed, or has no preview. KADK-618 when a handler is called without the caller it needs. KADK-619 when a change is applied without a valid confirmation. KADK-620 and KADK-621 when record text is refused for the search index or for a model. |

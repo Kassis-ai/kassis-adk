@@ -5,7 +5,6 @@
  */
 import type { AddonTier } from '../context/addonIdentity.js';
 import type { JsonSchema } from '../json.js';
-import type { ManifestRecordCopy } from './manifestV2RecordCopies.js';
 import type {
   ManifestExtendPointId,
   ManifestResourceSensitivity,
@@ -95,8 +94,6 @@ export interface ManifestDatabase {
   readonly readAccess?: readonly string[];
   /** Tier 1 only: core tables the addon reads and writes rows of, each with a justification. */
   readonly writeAccess?: readonly ManifestWriteGrant[];
-  /** Owned tables that keep text taken from records, each with its three rules. */
-  readonly recordCopies?: readonly ManifestRecordCopy[];
 }
 
 /** Uninstall handling for data in `data.schema`. Required when `database.ownedTables` is non-empty. */

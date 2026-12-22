@@ -50,7 +50,7 @@ verified: 2026-12-18
 
 ## Where it lives
 
-- Protocol: `packages/addon-api/src/protocol/`. Canonical JSON is `canonicalJson.mjs`. Evidence summary is `evidenceSummary.mjs`. `manifestSurface` lists tables, text that leaves the addon, proposable changes, and `copy:` / `copy-gap:` for `database.recordCopies`.
+- Protocol: `packages/addon-api/src/protocol/`. Canonical JSON is `canonicalJson.mjs`. Evidence summary is `evidenceSummary.mjs`.
 - Trust seed and key: `packages/addon-api/trust/publisher-trust.json` and `packages/addon-api/keys/addon_verification_public.key`.
 - Coding profiles: `packages/addon-api/profiles/`. The signed profile is `addon-coding-agent.json`. The unsigned draft is `addon-coding-agent.v3.draft.json`.
 - Host facades: `packages/addon-api/src/host/`. One file per surface (`approvals.ts`, `documents.ts`, `entities.ts`, and the rest).

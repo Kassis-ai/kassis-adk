@@ -749,24 +749,6 @@
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-322"
     },
     {
-      "code": "KADK-323",
-      "category": "data",
-      "severity": "error",
-      "title": "Record copy in a table the addon does not own",
-      "message": "{path} names '{value}', which is not in database.ownedTables",
-      "fix": "Declare a copy of record text only for a table listed in database.ownedTables. A copy the host keeps, such as the search index, is declared by the host.",
-      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-323"
-    },
-    {
-      "code": "KADK-324",
-      "category": "data",
-      "severity": "error",
-      "title": "Record copy rule names no code and no gap",
-      "message": "{path} of record copy '{value}' has an empty enforcedBy and no gap",
-      "fix": "Name the code that enforces the rule in enforcedBy, or state a gap with the day it was found, what closes it and what is missing.",
-      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-324"
-    },
-    {
       "code": "KADK-401",
       "category": "events",
       "severity": "error",

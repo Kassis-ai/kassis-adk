@@ -174,37 +174,3 @@ describe('a host feature id this kit version does not know', () => {
     expect(row?.detail).toBe('hostFeatures: search.indexText');
   });
 });
-
-describe('copies of record text an addon declares', () => {
-  it('sends the database block of a manifest with one copy in each probe', () => {
-    const { probes } = contractProbeRequest('records.copies');
-    expect(probes.map((probe) => probe.id)).toEqual([
-      'copies.declare.complete',
-      'copies.declare.with-gap',
-      'copies.declare.core-table',
-      'copies.declare.table-not-owned',
-      'copies.declare.no-code-and-no-gap',
-    ]);
-    for (const probe of probes) expect(probe.database.recordCopies).toHaveLength(1);
-  });
-
-  it('passes a host that reads the field as the kit does', () => {
-    expect(failing({})).toEqual([]);
-  });
-
-  it('fails a host that takes a copy in a table the addon does not own', () => {
-    const detail = detailOf('records.copies', { anyCopyStore: true });
-    expect(detail).toContain('copies.declare.core-table: allowed, expected KADK-323');
-    expect(detail).toContain('copies.declare.table-not-owned: allowed, expected KADK-323');
-    expect(failing({ anyCopyStore: true })).toEqual(['contracts.records.copies']);
-  });
-
-  it('fails a host that takes a rule with no code and no gap', () => {
-    expect(detailOf('records.copies', { incompleteCopies: true })).toContain('copies.declare.no-code-and-no-gap: allowed, expected KADK-324');
-  });
-
-  it('does not test a host that does not list the feature', () => {
-    const cases = contractCases(snapshotFor(['search.indexText']));
-    expect(cases.some((row) => row.id === 'contracts.records.copies' && row.status === 'fail')).toBe(false);
-  });
-});
