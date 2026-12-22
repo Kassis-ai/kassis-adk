@@ -5,66 +5,16 @@
  * a handler that answers without a signed-in user fails.
  */
 
-const CODE = /^[a-z][a-z0-9_.-]*$/i;
-const KINDS = new Set(['create', 'update', 'delete']);
-const PREVIEW_REFUSALS = new Set(['forbidden', 'not_found', 'invalid', 'conflict']);
+import { CODE, callerIssues, isI18nKey, isRecord, isText, testCaller } from './exerciseShared.mjs';
 
-/** @param {unknown} value */
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/** @param {unknown} value */
-function isText(value) {
-  return typeof value === 'string' && value.length > 0;
-}
-
-/** @param {unknown} value */
-function isI18nKey(value) {
-  return isText(value) && !/\s/.test(String(value));
-}
-
-/** A caller as a host builds it, for tests. `kind` is `user` unless set. */
-export function testCaller(overrides = {}) {
-  return {
-    principal: { kind: 'user', userId: 7, email: 'analyst@example.com' },
-    permissions: [],
-    departmentIds: [],
-    jurisdictionCodes: [],
-    clearance: null,
-    ...overrides,
-  };
-}
-
-/** The addon's own service principal as a caller: no person asked. */
-export function testServiceCaller() {
-  return testCaller({ principal: { kind: 'service', userId: null, email: null } });
-}
-
-/**
- * True when the call throws or rejects.
- * @param {() => unknown} call
- */
-async function refuses(call) {
-  try {
-    await call();
-    return false;
-  } catch {
-    return true;
-  }
-}
-
-/**
- * @param {(caller: unknown) => unknown} call
- * @param {string} name
- * @returns {Promise<string[]>}
- */
-async function callerIssues(call, name) {
-  const issues = [];
-  if (!(await refuses(() => call(undefined)))) issues.push(`${name} answered without a caller`);
-  if (!(await refuses(() => call(testServiceCaller())))) issues.push(`${name} answered a service caller`);
-  return issues;
-}
+export {
+  changeOperationIssues,
+  changePreviewIssues,
+  exerciseChangeBatch,
+  exerciseChangeOperation,
+  previewAnswerIssues,
+} from './exerciseChanges.mjs';
+export { testCaller, testServiceCaller } from './exerciseShared.mjs';
 
 /**
  * @param {unknown} list
@@ -147,9 +97,10 @@ export function indexTextIssues(contribution) {
 
 /**
  * @param {unknown} record one answer of `read`
- * @param {string} resourceType
+ * @param {string} resourceType the registered type
+ * @param {readonly string[]} [askedIds] the ids `read` was called with: a host refuses any other
  */
-export function indexRecordTextIssues(record, resourceType) {
+export function indexRecordTextIssues(record, resourceType, askedIds) {
   if (!isRecord(record)) return ['record text is required'];
   const ref = isRecord(record.record) ? record.record : {};
   const passages = Array.isArray(record.passages) ? record.passages : null;
@@ -158,6 +109,7 @@ export function indexRecordTextIssues(record, resourceType) {
   return [
     ...(ref.resourceType === resourceType ? [] : [`record.resourceType must be ${resourceType}`]),
     ...(isText(ref.id) ? [] : ['record.id is required']),
+    ...(!Array.isArray(askedIds) || askedIds.includes(ref.id) ? [] : ['record.id was not asked for']),
     ...(record.status === null || typeof record.status === 'string' ? [] : ['status must be a string or null']),
     ...(isText(record.updatedAt) && !Number.isNaN(Date.parse(String(record.updatedAt))) ? [] : ['updatedAt must be an ISO timestamp']),
     ...(isText(record.contentHash) ? [] : ['contentHash is required']),
@@ -168,60 +120,6 @@ export function indexRecordTextIssues(record, resourceType) {
       ? []
       : ['alsoRequires must list records']),
   ];
-}
-
-/** @param {unknown} definition */
-export function changeOperationIssues(definition) {
-  if (!isRecord(definition)) return ['operation is required'];
-  return [
-    ...(isText(definition.key) ? [] : ['key is required']),
-    ...(isText(definition.resourceType) ? [] : ['resourceType is required']),
-    ...(KINDS.has(String(definition.kind)) ? [] : ['kind must be create, update or delete']),
-    ...(isI18nKey(definition.labelKey) ? [] : ['labelKey must be an i18n key']),
-    ...(isRecord(definition.input) ? [] : ['input must be a JSON Schema']),
-    ...(typeof definition.preview === 'function' ? [] : ['preview must be a function']),
-    ...(typeof definition.apply === 'function' ? [] : ['apply must be a function']),
-  ];
-}
-
-/** @param {unknown} preview */
-export function changePreviewIssues(preview) {
-  if (!isRecord(preview)) return ['preview is required'];
-  if (preview.status === 'refused') {
-    return PREVIEW_REFUSALS.has(String(preview.reason)) ? [] : ['refused preview needs a known reason'];
-  }
-  if (preview.status !== 'ready') return ['preview.status must be ready or refused'];
-  const change = isRecord(preview.change) ? preview.change : {};
-  const changes = Array.isArray(preview.changes) ? preview.changes : null;
-  return [
-    ...(isText(change.operation) && isRecord(change.args) ? [] : ['preview.change must be the typed operation']),
-    ...(isRecord(preview.summary) && isI18nKey(preview.summary.key) ? [] : ['summary.key must be an i18n key']),
-    ...(changes ? [] : ['changes must be a list']),
-    ...((changes ?? []).every((row) => isRecord(row) && isText(row.field) && isI18nKey(row.labelKey) && 'from' in row && 'to' in row)
-      ? []
-      : ['each change needs field, labelKey, from and to']),
-    ...(Array.isArray(preview.consequences) ? [] : ['consequences must be a list']),
-    ...(preview.approval === 'none' || preview.approval === 'held' ? [] : ['approval must be none or held']),
-    ...(preview.targetVersion === null || typeof preview.targetVersion === 'string' ? [] : ['targetVersion must be a string or null']),
-  ];
-}
-
-/**
- * Runs `preview` only. `apply` is called without a caller and with a service caller, never
- * with a user, so nothing is written.
- * @param {object} definition
- * @param {{ target?: object | null, args?: object, caller?: object }} [input]
- */
-export async function exerciseChangeOperation(definition, input = {}) {
-  const issues = changeOperationIssues(definition);
-  if (issues.length > 0) return { ok: false, issues, preview: null };
-  const request = { operation: definition.key, target: input.target ?? null, args: input.args ?? {} };
-  const confirmed = { change: request, targetVersion: null, confirmationId: 'testkit-not-confirmed' };
-  issues.push(...(await callerIssues((caller) => definition.preview(caller, request), 'preview')));
-  issues.push(...(await callerIssues((caller) => definition.apply(caller, confirmed), 'apply')));
-  const preview = await definition.preview(input.caller ?? testCaller(), request);
-  issues.push(...changePreviewIssues(preview));
-  return { ok: issues.length === 0, issues, preview };
 }
 
 /**

@@ -155,6 +155,11 @@ describe('index text contribution', () => {
     ]);
     expect(indexTextIssues({ resourceType: 'acme:note', read: async () => [] })).toEqual(['listChanged must be a function']);
   });
+
+  it('rejects a record that read was not asked for', () => {
+    expect(indexRecordTextIssues(record, 'acme:note', ['n1', 'n2'])).toEqual([]);
+    expect(indexRecordTextIssues(record, 'acme:note', ['n2'])).toEqual(['record.id was not asked for']);
+  });
 });
 
 describe('change operation contribution', () => {
@@ -194,6 +199,7 @@ describe('change operation contribution', () => {
       'preview answered a service caller',
       'apply answered without a caller',
       'apply answered a service caller',
+      'an update preview must show at least one old and new value',
     ]);
   });
 
@@ -270,5 +276,15 @@ describe('caller-only capability', () => {
       asked: 7,
       through: 'party-management',
     });
+  });
+
+  it('refuses forCaller without a caller: no caller is never everyone', () => {
+    const provision = callerOnlyCapability({
+      capabilityId: 'acme.ownership',
+      version: '1.0.0',
+      forCaller: (caller) => ({ owners: () => (caller ? ['mine'] : ['everything']) }),
+    });
+    expect(() => provision.forCaller(undefined, { addonId: 'party-management' })).toThrow(/KADK-618/);
+    expect(() => provision.forCaller(testCaller(), undefined)).toThrow(/KADK-618.*consumer/);
   });
 });

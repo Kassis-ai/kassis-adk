@@ -31,6 +31,7 @@ export { createTestContext } from './createTestContext.mjs';
 export { runHostConformance } from './conformance/runHostConformance.mjs';
 export { exerciseOutsiders, OUTSIDER_HANDLERS } from './conformance/contributions/outsiders.mjs';
 export {
+  exerciseChangeBatch,
   exerciseChangeOperation,
   exerciseOutcomeCounts,
   exerciseViewerAnalytics,
