@@ -18,6 +18,7 @@ import {
   UNOPENED,
 } from './probeManifest.mjs';
 import { CHANGE_PROBES } from './probesChanges.mjs';
+import { COPY_PROBES } from './probesCopies.mjs';
 
 export { CONTRACT_PROBE_ADDON_ID, CONTRACT_PROBE_MANIFEST, CONTRACT_PROBE_STORED_MANIFEST };
 export const CONTRACT_PROBE_PATH = '/api/v1/adk/conformance/contracts';
@@ -58,6 +59,7 @@ export const CONTRACT_PROBE_PATH = '/api/v1/adk/conformance/contracts';
  * @property {'same' | 'mixed'} [versions] the previews returned one target version or two
  * @property {'all' | 'missing'} [previews] every change has a stored preview
  * @property {'none' | 'earlier_create' | 'later' | 'unknown' | 'not_create'} [refs] what a local reference names
+ * @property {Record<string, unknown>} [database] the `database` block of a manifest with one record copy
  */
 
 const outcomes = (id, rest, expect) => ({ id, feature: 'search.outcomeCounts', ...rest, expect });
@@ -154,6 +156,8 @@ export const CONTRACT_PROBES = Object.freeze([
   openType('records.type.none-listed', { resourceType: UNOPENED, caller: 'user', viewPermission: false }, 'KADK-622'),
   openType('records.type.none-listed-all-permissions', { resourceType: UNOPENED, caller: 'user', viewPermission: true }, 'KADK-622'),
   openType('records.type.no-caller', { resourceType: COPY, caller: 'none', viewPermission: false }, 'KADK-618'),
+
+  ...COPY_PROBES,
 
   ...RECORD_PATHS.flatMap((via) => [
     record(`records.${via}.insider`, { via, caller: 'user', recordAccess: true }, null),

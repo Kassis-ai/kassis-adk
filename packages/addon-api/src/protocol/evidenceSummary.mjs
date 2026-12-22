@@ -64,6 +64,18 @@ function handedOver(manifest) {
   return [...text, ...stringsFrom(changes.operations).map((key) => `propose:${key}`)];
 }
 
+/** Copies of record text the addon keeps in its own tables, and each rule that states a gap. */
+function recordCopies(database) {
+  const list = Array.isArray(database.recordCopies) ? database.recordCopies : [];
+  return list.flatMap((copy) => {
+    if (!copy || typeof copy !== 'object' || typeof copy.store !== 'string' || !copy.store) return [];
+    const gaps = ['access', 'erasure', 'retention'].filter(
+      (rule) => copy[rule] && typeof copy[rule] === 'object' && copy[rule].gap
+    );
+    return [`copy:${copy.store}`, ...gaps.map((rule) => `copy-gap:${copy.store}:${rule}`)];
+  });
+}
+
 function emptySurface() {
   return {
     tier: null,
@@ -97,7 +109,13 @@ export function manifestSurface(manifest) {
       ...capabilityNames(manifest.requires, 'require', 'range'),
       ...capabilityNames(manifest.optional, 'optional', 'range'),
     ]),
-    dataAccess: uniqueSorted([...owned, ...reads, ...writes, ...handedOver(manifest)]),
+    dataAccess: uniqueSorted([
+      ...owned,
+      ...reads,
+      ...writes,
+      ...handedOver(manifest),
+      ...recordCopies(database),
+    ]),
     hostServices: stringsFrom(manifest.hostServices),
   };
 }

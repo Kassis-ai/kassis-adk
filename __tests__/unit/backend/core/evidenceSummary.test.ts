@@ -88,6 +88,25 @@ describe('deployment evidence summary', () => {
     expect(diffManifestSurface(open, open).dataAccess).toEqual({ added: [], removed: [] });
   });
 
+  it('shows a copy of record text the addon starts to keep, and each rule with a gap', () => {
+    const rule = { today: 'Readers of the item only.', enforcedBy: ['src/routes/items.ts'] };
+    const open = { today: 'Nothing.', enforcedBy: [], gap: { found: '2026-12-22', closedBy: '1.1', missing: 'x' } };
+    const copy = { store: 'sample_items', holds: 'Item text.', sources: ['sample:item'], access: rule, erasure: rule };
+    const withCopy = (retention: unknown): ManifestSnapshot => ({
+      ...previous,
+      database: { ...previous.database, recordCopies: [{ ...copy, retention }] },
+    });
+    expect(diffManifestSurface(previous, withCopy(open)).dataAccess).toEqual({
+      added: ['copy-gap:sample_items:retention', 'copy:sample_items'],
+      removed: [],
+    });
+    expect(diffManifestSurface(withCopy(open), withCopy(rule)).dataAccess).toEqual({
+      added: [],
+      removed: ['copy-gap:sample_items:retention'],
+    });
+    expect(diffManifestSurface(withCopy(rule), previous).dataAccess).toEqual({ added: [], removed: ['copy:sample_items'] });
+  });
+
   it('gives the same bytes as before for a manifest without those fields', () => {
     const plain = { ...previous, resourceTypes: [{ type: 'sample:note' }], changes: {} };
     expect(JSON.stringify(manifestSurface(plain))).toBe(

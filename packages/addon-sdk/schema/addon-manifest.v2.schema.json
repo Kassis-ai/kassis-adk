@@ -270,6 +270,27 @@
               "why": { "type": "string", "minLength": 15, "maxLength": 500 }
             }
           }
+        },
+        "recordCopies": {
+          "description": "Owned tables that keep text taken from records (a snapshot, a history table, a cache, an export register). Each entry states who may read the store, what erases it and how long it is kept, or a dated gap. A copy the host keeps, such as the search index, is not listed here.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["store", "holds", "sources", "access", "erasure", "retention"],
+            "additionalProperties": false,
+            "properties": {
+              "store": { "$ref": "#/$defs/tableName" },
+              "holds": { "type": "string", "pattern": "\\S", "maxLength": 300 },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "\\S", "maxLength": 127 }
+              },
+              "access": { "$ref": "#/$defs/recordCopyRule" },
+              "erasure": { "$ref": "#/$defs/recordCopyRule" },
+              "retention": { "$ref": "#/$defs/recordCopyRule" }
+            }
+          }
         }
       }
     },
@@ -537,6 +558,29 @@
       "type": "string",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?$",
       "maxLength": 127
+    },
+    "recordCopyRule": {
+      "description": "One rule of a record copy: what applies today and the paths inside the addon package of the code that enforces it, or a dated gap.",
+      "type": "object",
+      "required": ["today", "enforcedBy"],
+      "additionalProperties": false,
+      "properties": {
+        "today": { "type": "string", "pattern": "\\S", "maxLength": 500 },
+        "enforcedBy": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?![/\\\\])(?!.*\\.\\.)\\S", "maxLength": 300 }
+        },
+        "gap": {
+          "type": "object",
+          "required": ["found", "closedBy", "missing"],
+          "additionalProperties": false,
+          "properties": {
+            "found": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "closedBy": { "type": "string", "pattern": "\\S", "maxLength": 120 },
+            "missing": { "type": "string", "pattern": "\\S", "maxLength": 500 }
+          }
+        }
+      }
     },
     "hostServiceName": {
       "description": "Host DI key, for example caseService, entity.matching or EVENTS.",

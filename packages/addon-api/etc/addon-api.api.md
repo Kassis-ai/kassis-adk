@@ -3769,6 +3769,12 @@ export interface ManifestSnapshot {
         readonly ownedTables?: readonly string[];
         readonly readAccess?: readonly string[];
         readonly writeAccess?: readonly { readonly table?: string }[];
+        readonly recordCopies?: readonly {
+            readonly store?: string;
+            readonly access?: { readonly gap?: unknown };
+            readonly erasure?: { readonly gap?: unknown };
+            readonly retention?: { readonly gap?: unknown };
+        }[];
     };
     // (undocumented)
     readonly egress?: { readonly hosts?: readonly string[] };

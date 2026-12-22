@@ -244,6 +244,8 @@ export {
   type ManifestChangePolicy,
   type ManifestRecordTextPolicy,
 } from './manifest/manifestV2Contributions.js';
+export type * from './manifest/manifestV2RecordCopies.js';
+export { manifestRecordCopies, recordCopyGaps } from './manifest/manifestV2RecordCopies.js';
 export { ADDON_MANIFEST_V2_SCHEMA } from './manifest/manifestV2Schema.js';
 export {
   addonDataSchemaName,

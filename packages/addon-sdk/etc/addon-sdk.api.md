@@ -1212,6 +1212,12 @@ export type ChangeText = {
     readonly params?: Readonly<Record<string, string | number>>;
 };
 
+// Warning: (ae-forgotten-export) The symbol "ManifestRecord" needs to be exported by the entry point index.d.ts
+// Warning: (ae-missing-release-tag) "checkManifestRecordCopyRules" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function checkManifestRecordCopyRules(manifest: ManifestRecord): KadkIssue[];
+
 // Warning: (ae-missing-release-tag) "CommunicableContribution" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1989,7 +1995,7 @@ export type GuardrailLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
-export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.batch', 'changes.operations', 'owners.access', 'owners.flagAccess', 'records.outsider', 'records.viewPermissions', 'search.indexText', 'search.outcomeCounts'];
+export const HOST_FEATURE_IDS: readonly ['analytics.viewer', 'capabilities.caller', 'changes.batch', 'changes.operations', 'owners.access', 'owners.flagAccess', 'records.copies', 'records.outsider', 'records.viewPermissions', 'search.indexText', 'search.outcomeCounts'];
 
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_METHODS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2661,12 +2667,32 @@ export type ManifestConsumedCapabilities<M> = (M extends {
     readonly optional: infer L;
 } ? FieldOf<L, 'capability'> : never);
 
+// Warning: (ae-missing-release-tag) "ManifestCopyGap" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ManifestCopyGap {
+    readonly closedBy: string;
+    readonly found: string;
+    readonly missing: string;
+}
+
+// Warning: (ae-missing-release-tag) "ManifestCopyRule" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ManifestCopyRule {
+    readonly enforcedBy: readonly string[];
+    // (undocumented)
+    readonly gap?: ManifestCopyGap;
+    readonly today: string;
+}
+
 // Warning: (ae-missing-release-tag) "ManifestDatabase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
 export interface ManifestDatabase {
     readonly ownedTables?: readonly string[];
     readonly readAccess?: readonly string[];
+    readonly recordCopies?: readonly ManifestRecordCopy[];
     readonly writeAccess?: readonly ManifestWriteGrant[];
 }
 
@@ -2823,6 +2849,26 @@ export type ManifestPublishedEvents<M> = M extends {
         readonly publishes: infer L;
     };
 } ? FieldOf<L, 'name'> : never;
+
+// Warning: (ae-missing-release-tag) "manifestRecordCopies" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function manifestRecordCopies(manifest: unknown): readonly ManifestRecordCopy[];
+
+// Warning: (ae-missing-release-tag) "ManifestRecordCopy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface ManifestRecordCopy {
+    // (undocumented)
+    readonly access: ManifestCopyRule;
+    // (undocumented)
+    readonly erasure: ManifestCopyRule;
+    readonly holds: string;
+    // (undocumented)
+    readonly retention: ManifestCopyRule;
+    readonly sources: readonly string[];
+    readonly store: string;
+}
 
 // Warning: (ae-missing-release-tag) "ManifestRecordTextPolicy" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -3571,6 +3617,21 @@ export interface RateLimitResult {
     // (undocumented)
     readonly remaining: number;
 }
+
+// Warning: (ae-missing-release-tag) "RECORD_COPY_RULES" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export const RECORD_COPY_RULES: readonly ['access', 'erasure', 'retention'];
+
+// Warning: (ae-missing-release-tag) "recordCopyGaps" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function recordCopyGaps(copy: ManifestRecordCopy): readonly RecordCopyRuleName[];
+
+// Warning: (ae-missing-release-tag) "RecordCopyRuleName" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export type RecordCopyRuleName = (typeof RECORD_COPY_RULES)[number];
 
 // Warning: (ae-missing-release-tag) "RecordRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
