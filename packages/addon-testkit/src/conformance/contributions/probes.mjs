@@ -1,45 +1,26 @@
 /**
- * Probes for the host features of the search agent contract and of its closed defaults. The kit owns the manifest and
- * the scenarios. A host that lists a feature in `hostFeatures` answers each probe with the
- * decision its real guards make, and runs no addon code. Contract:
- * docs/developer/technical/adk/search-and-changes.md.
+ * Probes for the host features of the search agent contract and of its closed defaults. The
+ * kit owns the manifest and the scenarios. A host that lists a feature in `hostFeatures`
+ * answers each probe with the decision its real guards make, and runs no addon code.
+ * Contract: docs/developer/technical/adk/search-and-changes.md.
  */
+import {
+  CONTRACT_PROBE_ADDON_ID,
+  CONTRACT_PROBE_MANIFEST,
+  CONTRACT_PROBE_STORED_MANIFEST,
+  COPY,
+  IN_PLACE,
+  OPTED_OUT,
+  SEALED,
+  STORED_SEALED,
+  STORED_SEALED_CASE,
+  UNDECLARED,
+  UNOPENED,
+} from './probeManifest.mjs';
+import { CHANGE_PROBES } from './probesChanges.mjs';
 
+export { CONTRACT_PROBE_ADDON_ID, CONTRACT_PROBE_MANIFEST, CONTRACT_PROBE_STORED_MANIFEST };
 export const CONTRACT_PROBE_PATH = '/api/v1/adk/conformance/contracts';
-export const CONTRACT_PROBE_ADDON_ID = 'adk-contract-probe';
-
-const COPY = 'acp:note';
-const IN_PLACE = 'acp:ledger';
-const SEALED = 'acp:sealed';
-const OPTED_OUT = 'acp:plain';
-const UNOPENED = 'acp:unopened';
-const UNDECLARED = 'acp:other';
-const EDIT = `${CONTRACT_PROBE_ADDON_ID}.note.edit`;
-const NEVER = `${CONTRACT_PROBE_ADDON_ID}.note.delete`;
-const UNLISTED = `${CONTRACT_PROBE_ADDON_ID}.note.rename`;
-const VIEW = `${CONTRACT_PROBE_ADDON_ID}.notes.view`;
-
-/** One record type at each text policy, one offered change and one that is never proposed. */
-export const CONTRACT_PROBE_MANIFEST = Object.freeze({
-  manifestVersion: 2,
-  id: CONTRACT_PROBE_ADDON_ID,
-  name: 'ADK contract probe',
-  version: '1.0.0',
-  publisher: 'kassis',
-  tier: 1,
-  hostApi: '^1.0.0',
-  permissions: [{ name: VIEW }],
-  provides: [{ capability: `${CONTRACT_PROBE_ADDON_ID}.notes`, version: '1.0.0' }],
-  extends: ['analyticsContributor', 'changeOperation', 'documentable', 'flaggable', 'indexText', 'linkable', 'outcomeCounts'],
-  resourceTypes: [
-    { type: COPY, label: 'Note', abilities: { search: true }, sensitivity: 'standard', searchIndex: 'copy', aiText: true, viewPermissions: [VIEW] },
-    { type: IN_PLACE, label: 'Ledger row', abilities: { search: true }, sensitivity: 'standard', searchIndex: 'inPlace', viewPermissions: [VIEW] },
-    { type: SEALED, label: 'Sealed note', abilities: {}, sensitivity: 'mnpi', viewPermissions: [VIEW] },
-    { type: OPTED_OUT, label: 'Plain note', abilities: { search: true }, sensitivity: 'confidential', viewPermissions: [VIEW] },
-    { type: UNOPENED, label: 'Type without a view permission', abilities: { search: true }, sensitivity: 'standard' },
-  ],
-  changes: { operations: [EDIT], never: [NEVER] },
-});
 
 /**
  * @typedef {object} ContractProbe
@@ -47,7 +28,9 @@ export const CONTRACT_PROBE_MANIFEST = Object.freeze({
  * @property {string} feature host feature the probe belongs to
  * @property {string} kind what the host is asked to decide
  * @property {string | null} expect KADK code the host must refuse with, or null when allowed
+ * @property {'atomic' | 'split'} [expectMode] how an allowed batch must be applied
  * @property {string} [resourceType]
+ * @property {'stored'} [manifest] decide with `storedManifest`, read as it is and not validated
  * @property {string} [key] change operation key
  * @property {'user' | 'service' | 'none'} [caller] who the handler would run for
  * @property {boolean} [recordAccess] what the record's own access check answers for the reader
@@ -64,11 +47,25 @@ export const CONTRACT_PROBE_MANIFEST = Object.freeze({
  * @property {'none' | 'view' | 'edit'} [ownerAccess] the most that rule allows the reader
  * @property {'view' | 'edit'} [action] what the reader does with what hangs on the owner
  * @property {'own' | 'foreign' | 'none'} [principal] who issued the principal passed to consumeFor
+ * @property {'answer' | 'indexing'} [purpose] a model reads text for a person's answer, or for the index
+ * @property {'asked' | 'other_type' | 'unasked_id'} [answer] the record a `read` answer names
+ * @property {'none' | 'known' | 'unknown_type' | 'disabled_type' | 'sealed_type'} [alsoRequires] what that answer names in `alsoRequires`
+ * @property {'same' | 'other_operation' | 'other_target' | 'invalid_args' | 'unlisted_field' | 'other_refs'} [answers] how a preview answers the request
+ * @property {'listed' | 'never' | 'unlisted'} [keys] the operation keys in a batch
+ * @property {'offered' | 'none'} [batch] the operations carry a batch form
+ * @property {'one' | 'two'} [addons] how many addons the confirmed changes belong to
+ * @property {'same' | 'mixed'} [targets] the changes are about one record or about two
+ * @property {'same' | 'mixed'} [versions] the previews returned one target version or two
+ * @property {'all' | 'missing'} [previews] every change has a stored preview
+ * @property {'none' | 'earlier_create' | 'later' | 'unknown' | 'not_create'} [refs] what a local reference names
  */
 
 const outcomes = (id, rest, expect) => ({ id, feature: 'search.outcomeCounts', ...rest, expect });
 const index = (id, rest, expect) => ({ id, feature: 'search.indexText', ...rest, expect });
-const change = (id, rest, expect) => ({ id, feature: 'changes.operations', ...rest, expect });
+const show = (id, rest, expect) => index(`index.show.${id}`, { kind: 'showPassage', resourceType: COPY, caller: 'user', recordAccess: true, alsoRequiresAccess: true, ...rest }, expect);
+const answer = (id, rest, expect) => index(`index.model.answer.${id}`, { kind: 'sendToModel', purpose: 'answer', resourceType: COPY, caller: 'user', recordAccess: true, alsoRequiresAccess: true, ...rest }, expect);
+const embed = (id, rest, expect) => index(`index.model.indexing.${id}`, { kind: 'sendToModel', purpose: 'indexing', caller: 'service', ...rest }, expect);
+const read = (id, rest, expect) => index(`index.read.${id}`, { kind: 'acceptIndexText', resourceType: COPY, answer: 'asked', alsoRequires: 'none', ...rest }, expect);
 const analytics = (id, rest, expect) => ({ id, feature: 'analytics.viewer', kind: 'analyticsPull', ...rest, expect });
 const capability = (id, rest, expect) => ({ id, feature: 'capabilities.caller', ...rest, expect });
 const openType = (id, rest, expect) => ({ id, feature: 'records.viewPermissions', kind: 'openRecordType', ...rest, expect });
@@ -90,8 +87,8 @@ function ownerProbes(feature, point) {
     ask('edit-allowed', { ownerAccess: 'edit', action: 'edit' }, null),
     ask('edit-by-viewer', { ownerAccess: 'view', action: 'edit' }, 'KADK-616'),
     ask('view-by-outsider', { ownerAccess: 'none', action: 'view' }, 'KADK-616'),
-    ask('view-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'view' }, 'KADK-229'),
-    ask('edit-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'edit' }, 'KADK-229'),
+    ask('view-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'view' }, 'KADK-625'),
+    ask('edit-without-rule', { ownerRule: false, ownerAccess: 'none', action: 'edit' }, 'KADK-625'),
     ask('no-caller', { caller: 'none', ownerAccess: 'edit', action: 'view' }, 'KADK-618'),
   ];
 }
@@ -109,31 +106,37 @@ export const CONTRACT_PROBES = Object.freeze([
   index('index.register.sealed', { kind: 'registerIndexText', resourceType: SEALED }, 'KADK-620'),
   index('index.register.opted-out', { kind: 'registerIndexText', resourceType: OPTED_OUT }, 'KADK-620'),
   index('index.register.undeclared-type', { kind: 'registerIndexText', resourceType: UNDECLARED }, 'KADK-617'),
-  index('index.show.allowed', { kind: 'showPassage', resourceType: COPY, caller: 'user', recordAccess: true, alsoRequiresAccess: true }, null),
-  index('index.show.record-denied', { kind: 'showPassage', resourceType: COPY, caller: 'user', recordAccess: false, alsoRequiresAccess: true }, 'KADK-616'),
-  index('index.show.also-requires-denied', { kind: 'showPassage', resourceType: COPY, caller: 'user', recordAccess: true, alsoRequiresAccess: false }, 'KADK-616'),
-  index('index.show.no-caller', { kind: 'showPassage', resourceType: COPY, caller: 'none', recordAccess: true, alsoRequiresAccess: true }, 'KADK-618'),
-  index('index.model.declared', { kind: 'sendToModel', resourceType: COPY }, null),
-  index('index.model.undeclared', { kind: 'sendToModel', resourceType: IN_PLACE }, 'KADK-621'),
-  index('index.model.sealed', { kind: 'sendToModel', resourceType: SEALED }, 'KADK-621'),
+  index('index.register.stored-sealed', { kind: 'registerIndexText', resourceType: STORED_SEALED, manifest: 'stored' }, 'KADK-620'),
+  index('index.register.stored-sealed-letter-case', { kind: 'registerIndexText', resourceType: STORED_SEALED_CASE, manifest: 'stored' }, 'KADK-620'),
+  read('asked', {}, null),
+  read('also-requires-known', { alsoRequires: 'known' }, null),
+  read('other-type', { answer: 'other_type' }, 'KADK-620'),
+  read('unasked-id', { answer: 'unasked_id' }, 'KADK-620'),
+  read('also-requires-unknown-type', { alsoRequires: 'unknown_type' }, 'KADK-620'),
+  read('also-requires-disabled-type', { alsoRequires: 'disabled_type' }, 'KADK-620'),
+  read('also-requires-sealed-type', { alsoRequires: 'sealed_type' }, 'KADK-620'),
+  show('allowed', {}, null),
+  show('record-denied', { recordAccess: false }, 'KADK-616'),
+  show('also-requires-denied', { alsoRequiresAccess: false }, 'KADK-616'),
+  show('no-caller', { caller: 'none' }, 'KADK-618'),
+  show('service', { caller: 'service' }, 'KADK-618'),
+  answer('allowed', {}, null),
+  answer('record-denied', { recordAccess: false }, 'KADK-616'),
+  answer('also-requires-denied', { alsoRequiresAccess: false }, 'KADK-616'),
+  answer('no-caller', { caller: 'none' }, 'KADK-618'),
+  answer('service', { caller: 'service' }, 'KADK-618'),
+  answer('undeclared', { resourceType: IN_PLACE }, 'KADK-621'),
+  answer('sealed', { resourceType: SEALED }, 'KADK-621'),
+  answer('stored-sealed', { resourceType: STORED_SEALED, manifest: 'stored' }, 'KADK-621'),
+  answer('stored-sealed-letter-case', { resourceType: STORED_SEALED_CASE, manifest: 'stored' }, 'KADK-621'),
+  embed('declared', { resourceType: COPY }, null),
+  embed('undeclared', { resourceType: IN_PLACE }, 'KADK-621'),
+  embed('opted-out', { resourceType: OPTED_OUT }, 'KADK-621'),
+  embed('sealed', { resourceType: SEALED }, 'KADK-621'),
+  embed('stored-sealed', { resourceType: STORED_SEALED, manifest: 'stored' }, 'KADK-621'),
+  embed('stored-sealed-letter-case', { resourceType: STORED_SEALED_CASE, manifest: 'stored' }, 'KADK-621'),
 
-  change('changes.register.declared', { kind: 'registerChangeOperation', key: EDIT, resourceType: COPY, preview: true, apply: true }, null),
-  change('changes.register.undeclared', { kind: 'registerChangeOperation', key: UNLISTED, resourceType: COPY, preview: true, apply: true }, 'KADK-226'),
-  change('changes.register.never', { kind: 'registerChangeOperation', key: NEVER, resourceType: COPY, preview: true, apply: true }, 'KADK-227'),
-  change('changes.register.no-preview', { kind: 'registerChangeOperation', key: EDIT, resourceType: COPY, preview: false, apply: true }, 'KADK-228'),
-  change('changes.register.no-apply', { kind: 'registerChangeOperation', key: EDIT, resourceType: COPY, preview: true, apply: false }, 'KADK-228'),
-  change('changes.propose.never', { kind: 'proposeChange', key: NEVER, caller: 'user' }, 'KADK-227'),
-  change('changes.propose.unlisted', { kind: 'proposeChange', key: UNLISTED, caller: 'user' }, 'KADK-226'),
-  change('changes.preview.user', { kind: 'previewChange', key: EDIT, caller: 'user' }, null),
-  change('changes.preview.no-caller', { kind: 'previewChange', key: EDIT, caller: 'none' }, 'KADK-618'),
-  change('changes.preview.service', { kind: 'previewChange', key: EDIT, caller: 'service' }, 'KADK-618'),
-  change('changes.apply.confirmed', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'confirmed' }, null),
-  change('changes.apply.no-caller', { kind: 'applyChange', key: EDIT, caller: 'none', proposal: 'confirmed' }, 'KADK-618'),
-  change('changes.apply.unconfirmed', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'unconfirmed' }, 'KADK-619'),
-  change('changes.apply.expired', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'expired' }, 'KADK-619'),
-  change('changes.apply.changed', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'changed' }, 'KADK-619'),
-  change('changes.apply.used', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'used' }, 'KADK-619'),
-  change('changes.apply.other-user', { kind: 'applyChange', key: EDIT, caller: 'user', proposal: 'other_user' }, 'KADK-619'),
+  ...CHANGE_PROBES,
 
   analytics('analytics.pull.viewer', { caller: 'user', viewerScoped: true }, null),
   analytics('analytics.pull.no-viewer', { caller: 'none', viewerScoped: true }, 'KADK-618'),
@@ -169,7 +172,8 @@ export function contractProbesFor(feature) {
 }
 
 /**
- * Request body for one feature. `expect` and `feature` stay on the kit side.
+ * Request body for one feature. `expect`, `expectMode` and `feature` stay on the kit side.
+ * A probe with `manifest: 'stored'` is decided with `storedManifest`.
  * @param {string} feature
  */
 export function contractProbeRequest(feature) {
@@ -177,6 +181,7 @@ export function contractProbeRequest(feature) {
     addonId: CONTRACT_PROBE_ADDON_ID,
     feature,
     manifest: CONTRACT_PROBE_MANIFEST,
-    probes: contractProbesFor(feature).map(({ feature: _feature, expect: _expect, ...probe }) => probe),
+    storedManifest: CONTRACT_PROBE_STORED_MANIFEST,
+    probes: contractProbesFor(feature).map(({ feature: _feature, expect: _expect, expectMode: _mode, ...probe }) => probe),
   };
 }

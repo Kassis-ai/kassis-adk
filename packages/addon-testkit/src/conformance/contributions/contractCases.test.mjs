@@ -109,6 +109,7 @@ describe('host feature conformance cases', () => {
     expect(failing({ answerWithoutCaller: true })).toEqual([
       'contracts.analytics.viewer',
       'contracts.capabilities.caller',
+      'contracts.changes.batch',
       'contracts.changes.operations',
       'contracts.owners.access',
       'contracts.owners.flagAccess',
@@ -252,7 +253,7 @@ describe('loadContractSnapshot', () => {
     });
   });
 
-  it('probes each listed feature once, ignores an unknown id, and checks the endpoint is closed', async () => {
+  it('probes each listed feature once, names an unknown id, and checks the endpoint is closed', async () => {
     await withHost(['search.indexText', 'changes.operations', 'future.feature'], async (calls, cases) => {
       expect(calls).toEqual([
         `${CONTRACT_PROBE_PATH} token`,
@@ -261,7 +262,7 @@ describe('loadContractSnapshot', () => {
       ]);
       expect(cases.filter((row) => row.status !== 'ok')).toEqual([]);
       expect(cases.find((row) => row.id === 'contracts.features')?.detail).toBe(
-        'hostFeatures: changes.operations, search.indexText'
+        'hostFeatures: changes.operations, search.indexText; not known to this kit version and not tested: future.feature'
       );
     });
   });
