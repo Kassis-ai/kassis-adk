@@ -138,7 +138,7 @@ Optional additions inside host API 1. A host lists the ones it enforces in `host
 | The addon's rule for what hangs on its records | `canAccessOwner` on `registerDocumentable`, `registerLinkable` and `registerFlaggable`, `ownerAccessAllows`, `ownerAccessFinding` | `owners.access`, `owners.flagAccess` |
 | Text for the shared search index | `ctx.extend.registerIndexText?`, `IndexTextContribution`, manifest `resourceTypes[].searchIndex` and `aiText`, `manifestRecordTextPolicy` | `search.indexText` |
 | Change operations: preview, then apply | `ctx.extend.registerChangeOperation?`, `defineChangeOperation`, manifest `changes`, `manifestChangePolicy`, `changePreviewMismatches`, `previewContentToConfirm` | `changes.operations` |
-| Several confirmed changes to one record, all or none | `batch` on the operation, `defineChangeBatch`, `resolveChangeLocalRefs`, `changeBatchIssues`, `changeBatchResultIssues` | `changes.batch` |
+| Several confirmed changes to one record, all or none | `batch` on the operation, `defineChangeBatch`, `resolveChangeLocalRefs`, `batchContentToConfirm`, `changeBatchIssues`, `changeBatchResultIssues`, `changeBatchOutcome` | `changes.batch` |
 | Analytics by viewer | `AnalyticsPullArgs.viewer`, `viewerScopedAnalytics` | `analytics.viewer` |
 | Capabilities with a caller | `callerOnlyCapability`, `CapabilityProvision.forCaller`, `ctx.capabilities.consumeFor?` | `capabilities.caller` |
 
