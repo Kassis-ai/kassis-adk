@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   diffManifestSurface,
+  manifestSurface,
   summarizeDeploymentEvidence,
   type ManifestSnapshot,
 } from '@kassis/adk-protocol';
@@ -72,6 +73,28 @@ describe('deployment evidence summary', () => {
     const diff = diffManifestSurface(previous, widened);
     expect(diff.dataAccess).toEqual({ added: ['write:entities'], removed: [] });
     expect(diff.hostServices).toEqual({ added: ['caseService'], removed: [] });
+  });
+
+  it('shows text that leaves the addon and proposable changes as widened access', () => {
+    const type = { type: 'sample:note', label: 'Note', searchIndex: 'copy', aiText: true };
+    const open: ManifestSnapshot = {
+      ...previous,
+      resourceTypes: [type, { type: 'sample:row', searchIndex: 'inPlace', aiText: false }],
+      changes: { operations: ['sample.note.edit'] },
+    };
+    const entries = ['ai:sample:note', 'index:sample:note=copy', 'propose:sample.note.edit'];
+    expect(diffManifestSurface(previous, open).dataAccess).toEqual({ added: entries, removed: [] });
+    expect(diffManifestSurface(open, previous).dataAccess).toEqual({ added: [], removed: entries });
+    expect(diffManifestSurface(open, open).dataAccess).toEqual({ added: [], removed: [] });
+  });
+
+  it('gives the same bytes as before for a manifest without those fields', () => {
+    const plain = { ...previous, resourceTypes: [{ type: 'sample:note' }], changes: {} };
+    expect(JSON.stringify(manifestSurface(plain))).toBe(
+      '{"tier":1,"permissions":["sample.view"],"egressHosts":["old.example"],' +
+        '"events":["publish:sample.case.opened","subscribe:core.case.closed"],"capabilities":[],' +
+        '"dataAccess":["owned:sample_items","read:cases"],"hostServices":[]}'
+    );
   });
 
   it('matches when the host recomputes the same content hash', () => {

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   getKadkCode,
+  manifestAccessFindings,
   validateManifestV2,
   type KadkIssue as SdkKadkIssue,
 } from '@kassis/addon-sdk';
@@ -48,7 +49,7 @@ export function checkManifestDirectory(dir: string): AdkIssue[] {
     ];
   }
   const { issues } = validateManifestV2(parsed);
-  const mapped = issues.map(toAdkIssue);
+  const mapped = [...issues, ...manifestAccessFindings(parsed)].map(toAdkIssue);
   if (!isRecordValue(parsed)) return mapped;
   return [...mapped, ...entryFileIssues(parsed)];
 }

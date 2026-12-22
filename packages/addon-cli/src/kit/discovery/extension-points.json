@@ -45,6 +45,12 @@
       "summary": "Register an automation trigger the Weave engine can fire."
     },
     {
+      "id": "changeOperation",
+      "method": "ctx.extend.registerChangeOperation",
+      "manifestExtendsId": "changeOperation",
+      "summary": "Offer a change the search agent may draft: a preview step and an apply step, both for the asking user. Needs host feature changes.operations."
+    },
+    {
       "id": "communicable",
       "method": "ctx.extend.registerCommunicable",
       "manifestExtendsId": "communicable",
@@ -94,6 +100,12 @@
       "summary": "Import a questionnaire pack into core tables (idempotent)."
     },
     {
+      "id": "indexText",
+      "method": "ctx.extend.registerIndexText",
+      "manifestExtendsId": "indexText",
+      "summary": "Hand the host the text of a record type declared with searchIndex copy, for the shared search index. Needs host feature search.indexText."
+    },
+    {
       "id": "investigationDomain",
       "method": "ctx.extend.registerInvestigationDomain",
       "manifestExtendsId": "investigationDomain",
@@ -116,6 +128,12 @@
       "method": "ctx.extend.registerLinkable",
       "manifestExtendsId": "linkable",
       "summary": "Register a record type that can participate in entity linking."
+    },
+    {
+      "id": "outcomeCounts",
+      "method": "ctx.extend.registerOutcomeCounts",
+      "manifestExtendsId": "outcomeCounts",
+      "summary": "Count how past records of a type ended, by outcome and reason, as the asking user. Needs host feature search.outcomeCounts."
     },
     {
       "id": "predictionCapability",

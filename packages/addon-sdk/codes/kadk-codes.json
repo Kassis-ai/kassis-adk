@@ -263,6 +263,42 @@
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-129"
     },
     {
+      "code": "KADK-130",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Change operation outside the addon namespace",
+      "message": "Change operation '{value}' at {path} must start with {prefixes}",
+      "fix": "Rename the operation so it starts with {prefixes}.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-130"
+    },
+    {
+      "code": "KADK-131",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Change operation is both offered and never proposed",
+      "message": "Change operation '{value}' at {path} is also listed in changes.operations",
+      "fix": "List '{value}' once: in changes.operations when it may be proposed, or in changes.never when it may not.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-131"
+    },
+    {
+      "code": "KADK-132",
+      "category": "manifest",
+      "severity": "error",
+      "title": "Sealed record type sends text out",
+      "message": "{path} is not allowed on a record type whose sensitivity is '{level}'",
+      "fix": "Remove aiText and use searchIndex 'inPlace' or 'none' on a record type sealed as '{level}'. A type that states no sensitivity, or one the kit does not know, is read as sealed: state 'standard' or 'confidential' to let text out.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-132"
+    },
+    {
+      "code": "KADK-133",
+      "category": "manifest",
+      "severity": "warning",
+      "title": "Record type names no view permission",
+      "message": "{path}: record type '{value}' lists no view permission, so nobody can open it",
+      "fix": "List at least one permission in viewPermissions. A host that declares records.viewPermissions reads an empty or missing list as nobody.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-133"
+    },
+    {
       "code": "KADK-201",
       "category": "boundaries",
       "severity": "error",
@@ -486,6 +522,42 @@
       "message": "hostServices is allowed only for tier 1 addons",
       "fix": "Remove hostServices. A tier 2 addon reaches the host through ctx facades only.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-225"
+    },
+    {
+      "code": "KADK-226",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation is not declared",
+      "message": "Add-on '{id}' registered change operation '{value}', which is not in changes.operations",
+      "fix": "Add '{value}' to changes.operations in the manifest.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-226"
+    },
+    {
+      "code": "KADK-227",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation may never be proposed",
+      "message": "Add-on '{id}': change operation '{value}' is listed in changes.never",
+      "fix": "An operation in changes.never is not registered, proposed, or applied. Remove the registration, or ask the user to make the change on its own screen.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-227"
+    },
+    {
+      "code": "KADK-228",
+      "category": "boundaries",
+      "severity": "error",
+      "title": "Change operation has no preview",
+      "message": "Change operation '{value}' has no {missing} function",
+      "fix": "Give the operation a preview and an apply function. An operation is applied only after its preview was shown and confirmed.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-228"
+    },
+    {
+      "code": "KADK-229",
+      "category": "boundaries",
+      "severity": "warning",
+      "title": "Owner type has no access rule",
+      "message": "Owner type '{value}' was registered without canAccessOwner, so nobody can open what hangs on it",
+      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration. It decides who may view and who may edit. A host that declares owners.access or owners.flagAccess refuses every read and write of an owner type without it (KADK-625).",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-229"
     },
     {
       "code": "KADK-301",
@@ -918,6 +990,78 @@
       "message": "Add-on '{id}' called {operation} on record type '{value}', which is not open to it",
       "fix": "Use a record type the addon owns: one it registered through ctx.extend, or one in its namespace. Core record types are reached only through the facade operations that apply their API checks.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-617"
+    },
+    {
+      "code": "KADK-618",
+      "category": "security",
+      "severity": "error",
+      "title": "Caller is required",
+      "message": "{operation} needs {need}",
+      "fix": "Pass the caller the host issued for the signed-in user. A call without a caller is refused. It is never answered as if every user had asked.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-618"
+    },
+    {
+      "code": "KADK-619",
+      "category": "security",
+      "severity": "error",
+      "title": "Change is not confirmed",
+      "message": "Add-on '{id}': {operation} was refused because the proposal is {state}",
+      "fix": "Apply only an operation the user confirmed from a stored proposal. An expired, changed, or already used proposal is refused.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-619"
+    },
+    {
+      "code": "KADK-620",
+      "category": "security",
+      "severity": "error",
+      "title": "Record text refused for the search index",
+      "message": "Add-on '{id}' offered text of record type '{value}' that the search index refuses: {reason}",
+      "fix": "Set searchIndex to 'copy' on the record type in the manifest, and answer read only with the records that were asked for. Text of a sealed type, an in-place type, a type that did not opt in, or a record whose alsoRequires names an unknown, switched-off or sealed type is never copied.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-620"
+    },
+    {
+      "code": "KADK-621",
+      "category": "security",
+      "severity": "error",
+      "title": "Record text refused for a model",
+      "message": "Add-on '{id}': text of record type '{value}' was refused for a model because the type does not declare aiText",
+      "fix": "Set aiText to true on the record type in the manifest. Text of a sealed type, or of a type that did not opt in, is never sent to a model.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-621"
+    },
+    {
+      "code": "KADK-622",
+      "category": "security",
+      "severity": "error",
+      "title": "Record type open to nobody",
+      "message": "Add-on '{id}': {operation} on record type '{value}' was refused because the type lists no view permission",
+      "fix": "List at least one permission in viewPermissions of the record type in the manifest.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-622"
+    },
+    {
+      "code": "KADK-623",
+      "category": "security",
+      "severity": "error",
+      "title": "Preview answers another change",
+      "message": "The preview of change operation '{value}' answered with another {part}",
+      "fix": "Return in preview.change the operation and the target that were asked for, args that match the input schema, the same local references, and only fields listed in fields.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-623"
+    },
+    {
+      "code": "KADK-624",
+      "category": "security",
+      "severity": "error",
+      "title": "Change batch refused",
+      "message": "{operation} was refused because {reason}",
+      "fix": "Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form. A batch is applied or held for approval as a whole: an answer that is part applied and part held is refused.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-624"
+    },
+    {
+      "code": "KADK-625",
+      "category": "security",
+      "severity": "error",
+      "title": "Owner type open to nobody",
+      "message": "{operation} on owner type '{value}' was refused because its registration has no canAccessOwner",
+      "fix": "Pass canAccessOwner(caller, ownerId, action) in the registration of the owner type.",
+      "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-625"
     },
     {
       "code": "KADK-701",

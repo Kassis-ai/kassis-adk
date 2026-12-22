@@ -5,7 +5,7 @@ Tier 2 process isolation is accident isolation until the container runner is the
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-12-18
+**Last reviewed:** 2026-12-22
 
 ## Tier 1
 
@@ -67,6 +67,7 @@ These keys are read from Settings. A missing or invalid value refuses to start t
 
 | Date       | Change                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | `ctx.extend.registerOutcomeCounts`, `registerIndexText`, `registerChangeOperation` and `ctx.capabilities.consumeFor` are on the tier matrix for tier 1 only. Tier 2 follows when a host forwards them. |
 | 2026-12-18 | Approval outcome hooks and appliers receive `ctx.principal` for the approver. `describe` on `registerApprovable` is optional. `ctx.core.approvals.isEnforced` is removed with the cutover gate. |
 | 2026-11-19 | A tier 2 MCP tool handler receives `(args, ctx)`. `acme-swift-approval` no longer keeps `ctx` in module state. |
 | 2026-11-16 | Wave 6 opens investigation domain and template, echo strategy, questionnaire domain, adapter and pack import, and the employee directory for tier 2. Pack import retires only a pack that call created (S2.26). |

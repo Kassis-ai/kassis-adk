@@ -8,6 +8,7 @@ import type { JsonSchema } from '../json.js';
 import type {
   ManifestExtendPointId,
   ManifestResourceSensitivity,
+  ManifestSearchIndexMode,
 } from './manifestV2Catalog.js';
 
 /** One process pack file. The body schema, when the host has one, is named in process-pack-kinds.json. */
@@ -186,12 +187,25 @@ export interface ManifestResourceType {
   readonly abilities: { readonly [ability in ResourceTypeAbility]?: boolean };
   readonly icon?: string;
   readonly sensitivity?: ManifestResourceSensitivity;
+  /** Absent means `none`. `copy` is refused on an `mnpi` type (KADK-132). */
+  readonly searchIndex?: ManifestSearchIndexMode;
+  /** True when text of this type may be sent to a model. Absent means false. */
+  readonly aiText?: boolean;
+  /** Any one of these opens the type. None listed means nobody can open it (KADK-133). */
   readonly viewPermissions?: readonly string[];
   readonly access?: string;
   readonly table?: string;
   readonly urlTemplate?: string;
   readonly relations?: readonly ManifestResourceRelation[];
   readonly events?: { readonly deleted?: string; readonly changed?: string };
+}
+
+/** Changes the addon may offer as a draft. Keys are in the addon namespace. */
+export interface ManifestChanges {
+  /** Operations registered through `ctx.extend.registerChangeOperation`. */
+  readonly operations?: readonly string[];
+  /** Operations that are never registered, proposed, or applied. */
+  readonly never?: readonly string[];
 }
 
 /** Informational only. Nothing in the host enforces these fields. */
@@ -262,6 +276,7 @@ export interface AddonManifestV2 {
   /** `ctx.extend` registrations the addon uses; undeclared registration is refused at run time. */
   readonly extends?: readonly ManifestExtendPointId[];
   readonly resourceTypes?: readonly ManifestResourceType[];
+  readonly changes?: ManifestChanges;
   readonly ui?: ManifestUi;
   readonly metadata?: ManifestMetadata;
 }

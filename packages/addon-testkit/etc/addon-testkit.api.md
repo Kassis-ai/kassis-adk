@@ -75,6 +75,29 @@ export interface AuditSubject {
     readonly type: string;
 }
 
+// Warning: (ae-missing-release-tag) "BatchApplyCheck" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type BatchApplyCheck =
+| 'moved_version'
+| 'outsider'
+| 'apply'
+| 'held'
+| 'rollback'
+| 'second_apply';
+
+// Warning: (ae-missing-release-tag) "BatchChangeInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface BatchChangeInput {
+    // (undocumented)
+    readonly args?: Readonly<Record<string, unknown>>;
+    // (undocumented)
+    readonly operation: string;
+    // (undocumented)
+    readonly ref?: string;
+}
+
 // Warning: (ae-missing-release-tag) "CertifyReport" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -92,6 +115,16 @@ export function checkAddonImports(addonDir: string): AddonImportIssue[];
 //
 // @public (undocumented)
 export function checkAddonTierRefusals(addonDir: string, tier: 1 | 2): TierRefusalIssue[];
+
+// Warning: (ae-missing-release-tag) "ContributionExercise" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ContributionExercise {
+    // (undocumented)
+    readonly issues: readonly string[];
+    // (undocumented)
+    readonly ok: boolean;
+}
 
 // Warning: (ae-missing-release-tag) "createTestContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -125,6 +158,66 @@ export interface Disposable {
     // (undocumented)
     dispose(): Promise<void>;
 }
+
+// Warning: (ae-missing-release-tag) "exerciseChangeBatch" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseChangeBatch(
+operations: readonly object[],
+input: {
+    readonly target: { readonly resourceType: string; readonly id: string };
+    readonly changes: readonly BatchChangeInput[];
+    readonly caller?: TestCaller;
+    readonly apply?: boolean;
+    readonly snapshot?: () => unknown;
+    readonly shows?: (ref: string, state: unknown) => boolean | Promise<boolean>;
+    readonly outsider?: TestCaller;
+    readonly skipOutsider?: string;
+    readonly expectRollback?: boolean;
+}
+): Promise<
+ContributionExercise & {
+    readonly previews: readonly unknown[];
+    readonly result: unknown;
+    readonly checked: readonly BatchApplyCheck[];
+}
+>;
+
+// Warning: (ae-missing-release-tag) "exerciseChangeOperation" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseChangeOperation(
+definition: object,
+input?: {
+    readonly target?: { readonly resourceType: string; readonly id: string } | null;
+    readonly args?: Readonly<Record<string, unknown>>;
+    readonly caller?: TestCaller;
+}
+): Promise<ContributionExercise & { readonly preview: unknown }>;
+
+// Warning: (ae-missing-release-tag) "exerciseOutcomeCounts" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseOutcomeCounts(
+contribution: object,
+input?: { readonly caller?: TestCaller; readonly query?: Readonly<Record<string, unknown>> }
+): Promise<ContributionExercise & { readonly result: unknown }>;
+
+// Warning: (ae-missing-release-tag) "exerciseOutsiders" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseOutsiders(input: {
+    readonly manifest: unknown;
+    readonly records: Readonly<Record<string, OutsiderSubject>>;
+}): Promise<ContributionExercise & { readonly checked: readonly OutsiderCheck[] }>;
+
+// Warning: (ae-missing-release-tag) "exerciseViewerAnalytics" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function exerciseViewerAnalytics(
+contributor: object,
+input?: { readonly viewer?: TestCaller }
+): Promise<ContributionExercise & { readonly rows: Readonly<Record<string, unknown>> }>;
 
 // Warning: (ae-missing-release-tag) "HostConformanceCase" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -166,6 +259,15 @@ export interface HttpFetchResponse {
     text(): Promise<string>;
 }
 
+// Warning: (ae-missing-release-tag) "indexRecordTextIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function indexRecordTextIssues(
+record: unknown,
+resourceType: string,
+askedIds?: readonly string[]
+): string[];
+
 // Warning: (ae-missing-release-tag) "JobRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -202,7 +304,7 @@ export interface JsonObject {
 
 // Warning: (ae-missing-release-tag) "JsonPrimitive" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
-// @public (undocumented)
+// @public
 export type JsonPrimitive = string | number | boolean | null;
 
 // Warning: (ae-missing-release-tag) "LlmResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -221,6 +323,61 @@ export interface LlmResult {
     readonly text: string;
     // (undocumented)
     readonly usage: null;
+}
+
+// Warning: (ae-missing-release-tag) "OUTSIDER_HANDLERS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const OUTSIDER_HANDLERS: readonly [
+'open',
+'search',
+'preview',
+'related',
+'outcomeCounts',
+'changePreview',
+'changeApply',
+'changeApplyAll',
+'analytics',
+'capability',
+];
+
+// Warning: (ae-missing-release-tag) "OutsiderCheck" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public (undocumented)
+export interface OutsiderCheck {
+    // (undocumented)
+    readonly handler: string;
+    // (undocumented)
+    readonly insider: OutsiderOutcome;
+    // (undocumented)
+    readonly outsider: OutsiderOutcome;
+    // (undocumented)
+    readonly permissionOutsider: OutsiderOutcome | 'skipped';
+    // (undocumented)
+    readonly type: string;
+}
+
+// Warning: (ae-missing-release-tag) "OutsiderHandler" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutsiderHandler = (caller: TestCaller) => unknown;
+
+// Warning: (ae-missing-release-tag) "OutsiderOutcome" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type OutsiderOutcome = 'refused' | 'leaky' | 'nothing' | 'answered' | 'broken';
+
+// Warning: (ae-missing-release-tag) "OutsiderSubject" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface OutsiderSubject {
+    readonly handlers: Readonly<Record<string, OutsiderHandler>>;
+    readonly insider: TestCaller;
+    readonly outsider?: TestCaller;
+    readonly permissionOutsider?: TestCaller;
+    readonly sees?: (answer: unknown, handler: string) => boolean;
+    readonly skip?: Readonly<Record<string, string>>;
+    readonly skipPermissionOutsider?: string;
 }
 
 // Warning: (ae-missing-release-tag) "RecordedAudit" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -563,12 +720,38 @@ export interface TestAddonContext {
     };
 }
 
+// Warning: (ae-missing-release-tag) "TestCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface TestCaller {
+    // (undocumented)
+    readonly clearance: string | null;
+    // (undocumented)
+    readonly departmentIds: readonly number[];
+    // (undocumented)
+    readonly jurisdictionCodes: readonly string[];
+    // (undocumented)
+    readonly permissions: readonly string[];
+    // (undocumented)
+    readonly principal: {
+        readonly kind: 'user' | 'service';
+        readonly userId: number | null;
+        readonly email: string | null;
+    };
+}
+
+// Warning: (ae-missing-release-tag) "testCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function testCaller(overrides?: Partial<TestCaller>): TestCaller;
+
 // Warning: (ae-missing-release-tag) "TestCapabilitiesFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
 export interface TestCapabilitiesFacade {
     // (undocumented)
     consume(capability: string): Promise<unknown>;
+    consumeFor(principal: unknown, capability: string): null;
     // (undocumented)
     get(capability: string): Promise<unknown>;
     // (undocumented)
@@ -817,6 +1000,11 @@ export interface TestRiskFacade {
         readonly snapshot: null;
     }>;
 }
+
+// Warning: (ae-missing-release-tag) "testServiceCaller" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function testServiceCaller(): TestCaller;
 
 // Warning: (ae-missing-release-tag) "TestSettingsFacade" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

@@ -3763,6 +3763,8 @@ audit: Pick<MandatoryContractAudit, 'ok' | 'issues'>
 // @public (undocumented)
 export interface ManifestSnapshot {
     // (undocumented)
+    readonly changes?: { readonly operations?: readonly string[] };
+    // (undocumented)
     readonly database?: {
         readonly ownedTables?: readonly string[];
         readonly readAccess?: readonly string[];
@@ -3785,6 +3787,12 @@ export interface ManifestSnapshot {
     readonly provides?: readonly { readonly capability?: string; readonly version?: string }[];
     // (undocumented)
     readonly requires?: readonly { readonly capability?: string; readonly range?: string }[];
+    // (undocumented)
+    readonly resourceTypes?: readonly {
+        readonly type?: string;
+        readonly searchIndex?: string;
+        readonly aiText?: boolean;
+    }[];
     // (undocumented)
     readonly signing?: { readonly keyId?: string };
     // (undocumented)

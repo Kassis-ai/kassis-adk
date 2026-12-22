@@ -2,8 +2,10 @@
 
 Rules for agents working in kassis-adk.
 
-- Addon-facing change? It starts in this kit. Add the contract in `@kassis/addon-api`
-  (protocol, MCP, and the host interfaces). Kassis implements that contract in the host.
+- Addon-facing change? It starts in this kit. Add the contract where it lives: the
+  server-side contract (context, extension points, manifest, KADK codes) in
+  `@kassis/addon-sdk`, and protocol, MCP and the manifest surface in `@kassis/addon-api`.
+  Kassis implements that contract in the host.
   Do not decide in Kassis whether a change affects addons; the conformance suite does
   (`kassis-host-conformance` in `@kassis/addon-testkit`).
 - The kit never imports Kassis host code. `npm run ci:packages:addon-sdk-boundary` fails on

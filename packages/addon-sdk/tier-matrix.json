@@ -28,6 +28,13 @@
       "permission": "requires.optional"
     },
     {
+      "method": "ctx.capabilities.consumeFor",
+      "tier1": true,
+      "tier2": false,
+      "permission": "requires.optional",
+      "note": "host feature capabilities.caller; the principal must be one issued to the consumer; tier 2 follows when the host forwards it"
+    },
+    {
       "method": "ctx.capabilities.get",
       "tier1": true,
       "tier2": true,
@@ -385,6 +392,13 @@
       "note": "wave 5; a down child throws and the mirror transaction rolls back"
     },
     {
+      "method": "ctx.extend.registerIndexText",
+      "tier1": true,
+      "tier2": false,
+      "permission": "extends",
+      "note": "host feature search.indexText; only for a record type whose searchIndex is copy; tier 2 follows when the host forwards it"
+    },
+    {
       "method": "ctx.extend.registerInvestigationDomain",
       "tier1": true,
       "tier2": true,
@@ -413,11 +427,25 @@
       "note": "wave 1"
     },
     {
+      "method": "ctx.extend.registerChangeOperation",
+      "tier1": true,
+      "tier2": false,
+      "permission": "extends",
+      "note": "host feature changes.operations; preview and apply take the caller; tier 2 follows when the host forwards it"
+    },
+    {
       "method": "ctx.extend.registerCommunicable",
       "tier1": true,
       "tier2": true,
       "permission": "extends",
       "note": "wave 2; owner type for ctx.core.communication.send and list"
+    },
+    {
+      "method": "ctx.extend.registerOutcomeCounts",
+      "tier1": true,
+      "tier2": false,
+      "permission": "extends",
+      "note": "host feature search.outcomeCounts; count takes the caller; tier 2 follows when the host forwards it"
     },
     {
       "method": "ctx.extend.registerPredictionCapability",

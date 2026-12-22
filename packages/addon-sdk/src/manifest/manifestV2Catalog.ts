@@ -12,6 +12,7 @@ export const MANIFEST_EXTEND_POINT_IDS = [
   'automationAction',
   'automationFields',
   'automationTrigger',
+  'changeOperation',
   'communicable',
   'deletable',
   'documentable',
@@ -20,10 +21,12 @@ export const MANIFEST_EXTEND_POINT_IDS = [
   'flaggable',
   'graphRiskMirror',
   'importQuestionnairePack',
+  'indexText',
   'investigationDomain',
   'investigationTemplate',
   'licenseFeatures',
   'linkable',
+  'outcomeCounts',
   'predictionCapability',
   'questionnaireDomain',
   'questionnaireDomainAdapter',
@@ -42,3 +45,15 @@ export const MANIFEST_RESOURCE_SENSITIVITY_LEVELS = [
 ] as const;
 
 export type ManifestResourceSensitivity = (typeof MANIFEST_RESOURCE_SENSITIVITY_LEVELS)[number];
+
+/** Seal levels whose text is never copied into the shared index or sent to a model. */
+export const MANIFEST_SEALED_SENSITIVITY_LEVELS: readonly ManifestResourceSensitivity[] = ['mnpi'];
+
+/**
+ * How the shared search index reaches a record type. `copy`: the host pulls passages from the
+ * addon. `inPlace`: the type is searched through the addon and nothing is copied. `none`: the
+ * type is not indexed. A type that declares nothing is `none`.
+ */
+export const MANIFEST_SEARCH_INDEX_MODES = ['copy', 'inPlace', 'none'] as const;
+
+export type ManifestSearchIndexMode = (typeof MANIFEST_SEARCH_INDEX_MODES)[number];

@@ -4,12 +4,12 @@ title: Client ADK docs
 summary: Pages an addon author reads, mirrored into the CLI for offline search; maintainers.md stays out of that mirror
 kind: cross-cutting
 group: docs
-aliases: [client docs, quickstart, cli reference, tiers, install, addon anatomy, ai agents]
+aliases: [client docs, quickstart, cli reference, tiers, install, addon anatomy, ai agents, search and changes]
 touches: [docs, cli]
 related: [addon-cli, maintainer-tools, plans]
 owns:
   - docs/developer/**
-verified: 2026-12-08
+verified: 2026-12-22
 ---
 
 # Client ADK docs
@@ -29,6 +29,7 @@ verified: 2026-12-08
 
 ## Where it lives
 
+- `docs/developer/technical/adk/search-and-changes.md`: search agent contract (outcome counts, index text, change operations, caller), host duties and the conformance probe
 - Client pages: `docs/developer/technical/adk/`. One file per topic (`install.md`, `testing.md`, `signing-and-trust.md`, `publishing.md`, `ui-page.md`, `tiers.md`).
 - Mirror: `packages/addon-cli/src/kit/client-docs/`. Same file names, no `maintainers.md`.
 - Error codes: `docs/developer/technical/reference/`.

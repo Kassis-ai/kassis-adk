@@ -3,7 +3,7 @@
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-12-15
+**Last reviewed:** 2026-12-22
 
 ## Enable and disable
 
@@ -69,6 +69,8 @@ On-prem uses `docker-compose.onprem.yml`. Air-gapped install uses the bundle fro
 `GET /api/v1/adk/catalog` needs a signed-in user with `system.admin`. `GET /api/v1/adk/version` stays open and still returns only `hostApi`.
 
 The catalog is built from `@kassis/addon-sdk` tier-matrix data and the host registries. It lists facade method names with tier flags and the permission each call needs, capability ids with version and owning addon, event names with their JSON schemas, host slot, deep-link and source names, and reserved permission namespaces. It does not return capability implementations, settings values, tenant rows, or secrets.
+
+`hostFeatures` lists the optional contract features this host enforces: `analytics.viewer`, `capabilities.caller`, `changes.batch`, `changes.operations`, `owners.access`, `owners.flagAccess`, `records.outsider`, `records.viewPermissions`, `search.indexText` and `search.outcomeCounts`. A feature is listed only when the host enforces all of its duties. `kassis-host-conformance` tests each listed feature through `POST /api/v1/adk/conformance/contracts` and skips the others. The duties and the probe contract are in [Search, outcome counts and proposed changes](./search-and-changes.md#for-a-host).
 
 ## Process packs (kind 1)
 
@@ -142,6 +144,7 @@ Both fields are optional manifest additions in host API 1. A manifest written be
 
 | Date       | Change                                                                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | The catalog gains `hostFeatures`. Host conformance tests each listed feature through `POST /api/v1/adk/conformance/contracts`. |
 | 2026-12-15 | Tier 1 isolation: `database.readAccess` is read only, `database.writeAccess[]` declares a justified write grant, `hostServices` lists the host container keys an addon resolves. `ADDON_HOST_SERVICES_MODE` joins `ADDON_DB_ALLOWLIST_MODE`. Host conformance probes both through `POST /api/v1/adk/conformance/isolation`. |
 | 2026-11-19 | `kassis-addon rollback` refuses a non-manifest addon id, a non-`x.y.z` version, and an HTTP redirect. |
 | 2026-11-19 | Documented `kassis-addon rollback` for `POST /api/v1/platform/addons/:id/rollback` (same `KASSIS_ADK_TOKEN` and `system.admin` gate as deploy and status). |

@@ -50,6 +50,12 @@ export interface ManifestSnapshot {
     readonly writeAccess?: readonly { readonly table?: string }[];
   };
   readonly hostServices?: readonly string[];
+  readonly resourceTypes?: readonly {
+    readonly type?: string;
+    readonly searchIndex?: string;
+    readonly aiText?: boolean;
+  }[];
+  readonly changes?: { readonly operations?: readonly string[] };
   readonly signing?: { readonly keyId?: string };
 }
 
@@ -64,7 +70,10 @@ export interface ManifestSurfaceDiff {
   readonly egressHosts: NameListDiff;
   readonly events: NameListDiff;
   readonly capabilities: NameListDiff;
-  /** `owned:`, `read:` and `write:` table entries. */
+  /**
+   * `owned:`, `read:` and `write:` table entries, then `index:<type>=copy` and `ai:<type>` for
+   * record text the addon lets out, and `propose:<key>` for a change it may draft.
+   */
   readonly dataAccess: NameListDiff;
   readonly hostServices: NameListDiff;
 }

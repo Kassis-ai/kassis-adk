@@ -48,6 +48,7 @@ describe('@kassis/addon-sdk types', () => {
       path.join(FIXTURES, 'dataClient.fixture.ts'),
       path.join(FIXTURES, 'defineAddon.fixture.ts'),
       path.join(FIXTURES, 'approvableDefinition.fixture.ts'),
+      path.join(FIXTURES, 'searchAgentContract.fixture.ts'),
     ]);
 
     expect(diagnostics).toEqual([]);
