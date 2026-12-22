@@ -1,5 +1,20 @@
 # @kassis/adk-core
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [346de9a]
+- Updated dependencies [a981b28]
+- Updated dependencies [0976b00]
+- Updated dependencies [a2e4e40]
+- Updated dependencies [03bcf88]
+- Updated dependencies [9bc8a56]
+- Updated dependencies [ce1f75c]
+- Updated dependencies [550c1f5]
+  - @kassis/addon-api@0.5.0
+  - @kassis/addon-cli@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes

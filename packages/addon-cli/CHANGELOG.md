@@ -1,5 +1,26 @@
 # @kassis/addon-cli
 
+## 0.5.0
+
+### Patch Changes
+
+- a981b28: The CLI reference now says that `kassis-addon test` runs `npm install` when `node_modules` is missing, then runs `node --experimental-strip-types --test`. It also notes that `certify` runs `test` after `build`, so the first `certify` on a fresh addon records a failed build.
+- 0976b00: Let pending command output finish writing so scripts receive complete JSON on failure.
+- 9bc8a56: Document the public tier 2 preview, the supported local features and the separate private Kassis lab for conformance.
+- Updated dependencies [346de9a]
+- Updated dependencies [6d688a5]
+- Updated dependencies [539046f]
+- Updated dependencies [a2e4e40]
+- Updated dependencies [03bcf88]
+- Updated dependencies [41ed084]
+- Updated dependencies [ce1f75c]
+- Updated dependencies [550c1f5]
+  - @kassis/addon-sdk@0.5.0
+  - @kassis/addon-api@0.5.0
+  - @kassis/addon-testkit@0.5.0
+  - @kassis/adk-protocol@0.5.0
+  - @kassis/adk-ui@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes
