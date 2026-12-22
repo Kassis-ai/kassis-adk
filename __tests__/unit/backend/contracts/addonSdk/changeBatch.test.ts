@@ -1,13 +1,16 @@
 import {
   AddonContractError,
   CHANGE_LOCAL_REF_KEY,
+  batchContentToConfirm,
   changeBatchIssues,
+  changeBatchOutcome,
   changeBatchResultIssues,
   changeLocalRefsIn,
   changePreviewMismatches,
   defineChangeBatch,
   defineChangeOperation,
   getKadkCode,
+  hasMalformedChangeLocalRef,
   isChangeLocalRef,
   previewContentToConfirm,
   resolveChangeLocalRefs,
@@ -72,6 +75,22 @@ describe('local references', () => {
   });
 });
 
+describe('a malformed local reference', () => {
+  const extra = { [CHANGE_LOCAL_REF_KEY]: 'c9', x: 1 };
+
+  it('is any object with the key that is not exactly one name', () => {
+    expect(hasMalformedChangeLocalRef({ to: extra })).toBe(true);
+    expect(hasMalformedChangeLocalRef({ to: [{ [CHANGE_LOCAL_REF_KEY]: '' }] })).toBe(true);
+    expect(hasMalformedChangeLocalRef({ to: { [CHANGE_LOCAL_REF_KEY]: 'c1' }, name: 'x' })).toBe(false);
+  });
+
+  it('stops a batch and is never resolved', () => {
+    const batch = batchOf({ ref: 'c1', change: change(ADD_LINK, { from: 'n7', to: extra }) });
+    expect(changeBatchIssues(batch, KINDS)).toEqual(['malformed_ref']);
+    expect(codeOf(() => resolveChangeLocalRefs({ to: extra }, { c9: 'n1' }))).toBe('KADK-624');
+  });
+});
+
 describe('changeBatchIssues', () => {
   it('accepts changes to one target, and a reference to an earlier change that creates', () => {
     expect(changeBatchIssues(nodeThenLink, KINDS)).toEqual([]);
@@ -107,6 +126,47 @@ describe('changeBatchIssues', () => {
   });
 });
 
+describe('what is confirmed for several changes', () => {
+  const ready = (request: ChangeRequest): ChangePreview => ({
+    status: 'ready',
+    change: request,
+    summary: { key: 'acme.changes.summary' },
+    changes: [],
+    consequences: [],
+    approval: 'none',
+    targetVersion: '4',
+  });
+  const ann = ready(change(ADD_NODE, { name: 'Ann' }));
+  const bob = ready(change(ADD_NODE, { name: 'Bob' }));
+  const link = ready(change(ADD_LINK, { from: 'n7', to: { $changeRef: 'c1' } }));
+  const hashOf = (value: unknown): string => JSON.stringify(value);
+  const asBatch = (rows: readonly { ref: string; preview: ChangePreview }[]): ConfirmedChangeBatch =>
+    batchOf(...rows.flatMap(({ ref, preview }) => (preview.status === 'ready' ? [{ ref, change: preview.change }] : [])));
+
+  const confirmed = [{ ref: 'c1', preview: ann }, { ref: 'c2', preview: bob }, { ref: 'c3', preview: link }];
+  const renamed = [{ ref: 'c2', preview: ann }, { ref: 'c1', preview: bob }, { ref: 'c3', preview: link }];
+  const reordered = [{ ref: 'c2', preview: bob }, { ref: 'c1', preview: ann }, { ref: 'c3', preview: link }];
+
+  it('covers the local names: two swapped names send the link to another person', () => {
+    const each = (rows: typeof confirmed): string[] => rows.map((row) => hashOf(previewContentToConfirm(row.preview))).sort();
+    expect(each(renamed)).toEqual(each(confirmed));
+    expect(changeBatchIssues(asBatch(renamed), KINDS)).toEqual([]);
+    expect(hashOf(batchContentToConfirm(renamed))).not.toBe(hashOf(batchContentToConfirm(confirmed)));
+  });
+
+  it('covers the order of the changes', () => {
+    expect(changeBatchIssues(asBatch(reordered), KINDS)).toEqual([]);
+    expect(hashOf(batchContentToConfirm(reordered))).not.toBe(hashOf(batchContentToConfirm(confirmed)));
+  });
+
+  it('is the ordered list of local name and shown content, and null with a refused preview', () => {
+    const content = batchContentToConfirm(confirmed);
+    expect(content?.map((row) => row.ref)).toEqual(['c1', 'c2', 'c3']);
+    expect(content?.[2]?.content).toEqual(previewContentToConfirm(link));
+    expect(batchContentToConfirm([...confirmed, { ref: 'c4', preview: { status: 'refused', reason: 'forbidden' } }])).toBeNull();
+  });
+});
+
 describe('changeBatchResultIssues', () => {
   const applied = { status: 'applied', record: null } as const;
   const result = (committed: boolean, ...results: ChangeBatchResult['results'][number]['result'][]): unknown => ({
@@ -118,8 +178,38 @@ describe('changeBatchResultIssues', () => {
     expect(changeBatchResultIssues(nodeThenLink, result(true, applied, applied))).toEqual([]);
     const rolledBack = result(false, { status: 'skipped', reason: 'rolled_back' }, { status: 'failed', reason: 'conflict' });
     expect(changeBatchResultIssues(nodeThenLink, rolledBack)).toEqual([]);
-    const held = result(true, { status: 'sent_for_approval', requestId: 'r1' }, { status: 'sent_for_approval', requestId: 'r1' });
-    expect(changeBatchResultIssues(nodeThenLink, held)).toEqual([]);
+    expect(changeBatchOutcome(nodeThenLink, result(true, applied, applied))).toBe('applied');
+    expect(changeBatchOutcome(nodeThenLink, rolledBack)).toBe('rolled_back');
+    const again = result(true, { status: 'skipped', reason: 'already_applied' }, { status: 'skipped', reason: 'already_applied' });
+    expect(changeBatchOutcome(nodeThenLink, again)).toBe('applied');
+  });
+
+  const held = (requestId: string) => ({ status: 'sent_for_approval', requestId }) as const;
+  const twoNodes = batchOf(
+    { ref: 'c1', change: change(ADD_NODE, { name: 'Acme Ltd' }) },
+    { ref: 'c2', change: change(ADD_NODE, { name: 'Beta Ltd' }) }
+  );
+
+  it('accepts a batch held as a whole: nothing committed, one approval request', () => {
+    const whole = result(false, held('r1'), held('r1'));
+    expect(changeBatchResultIssues(twoNodes, whole)).toEqual([]);
+    expect(changeBatchOutcome(twoNodes, whole)).toBe('held');
+  });
+
+  it('refuses a batch that is part applied and part held, also when neither change names the other', () => {
+    const part = result(true, applied, held('r1'));
+    expect(changeBatchResultIssues(twoNodes, part)).toEqual(['held_but_committed']);
+    expect(changeBatchOutcome(twoNodes, part)).toBeNull();
+    expect(changeBatchResultIssues(twoNodes, result(true, held('r1'), held('r1')))).toEqual(['held_but_committed']);
+    expect(changeBatchResultIssues(twoNodes, result(false, applied, held('r1')))).toEqual([
+      'written_after_rollback',
+      'rollback_without_failure',
+    ]);
+  });
+
+  it('refuses a held batch with more than one approval request, or with none named', () => {
+    expect(changeBatchResultIssues(twoNodes, result(false, held('r1'), held('r2')))).toEqual(['held_without_one_request']);
+    expect(changeBatchResultIssues(twoNodes, result(false, held(''), held('')))).toEqual(['held_without_one_request']);
   });
 
   it('refuses an answer that is not one result per change, in order', () => {
@@ -140,7 +230,7 @@ describe('changeBatchResultIssues', () => {
   it('refuses a commit that reports a failure, or a link applied to a node that was not', () => {
     const failed = result(true, applied, { status: 'failed', reason: 'error' });
     expect(changeBatchResultIssues(nodeThenLink, failed)).toEqual(['failure_after_commit']);
-    const dangling = result(true, { status: 'sent_for_approval', requestId: 'r1' }, applied);
+    const dangling = result(true, { status: 'skipped', reason: 'no_change' }, applied);
     expect(changeBatchResultIssues(nodeThenLink, dangling)).toEqual(['applied_on_unapplied']);
   });
 });

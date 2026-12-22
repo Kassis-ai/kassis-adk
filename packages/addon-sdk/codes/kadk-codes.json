@@ -1051,7 +1051,7 @@
       "severity": "error",
       "title": "Change batch refused",
       "message": "{operation} was refused because {reason}",
-      "fix": "Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form.",
+      "fix": "Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form. A batch is applied or held for approval as a whole: an answer that is part applied and part held is refused.",
       "docs": "docs/developer/technical/reference/adk-error-codes.md#kadk-624"
     },
     {

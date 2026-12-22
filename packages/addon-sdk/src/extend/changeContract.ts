@@ -27,7 +27,7 @@ export type ChangeText = {
 export type ChangeRequest = {
   /** A key from the manifest `changes.operations`. */
   readonly operation: string;
-  /** Null for a create. */
+  /** Null for a create that is not inside another record. In a batch, the containing record. */
   readonly target: RecordRef | null;
   readonly args: JsonObject;
 };
@@ -62,7 +62,10 @@ export type ChangePreview =
       readonly consequences: readonly ChangeConsequence[];
       /** `held`: the caller's approval rules hold this change, and `apply` sends it for approval. */
       readonly approval: 'none' | 'held';
-      /** Version of the target the preview read. Null for a create. */
+      /**
+       * Version of the target the preview read. Null for a create that is not inside another
+       * record. In a batch, the version of the containing record.
+       */
       readonly targetVersion: string | null;
     }
   | {
@@ -201,4 +204,22 @@ export function previewContentToConfirm(
   if (preview.status !== 'ready') return null;
   const { change, summary, changes, consequences, approval, targetVersion } = preview;
   return { change, summary, changes, consequences, approval, targetVersion };
+}
+
+/** One confirmed change of a batch as the person saw it: its local name and its content. */
+export type BatchContentToConfirm = readonly {
+  readonly ref: string;
+  readonly content: NonNullable<ReturnType<typeof previewContentToConfirm>>;
+}[];
+
+/**
+ * What a host hashes for several changes confirmed together: the selected changes in order,
+ * each with its local name. The order and the names are part of what was confirmed, because a
+ * local reference means the change that carries that name. Null when a preview is not ready.
+ */
+export function batchContentToConfirm(
+  changes: readonly { readonly ref: string; readonly preview: ChangePreview }[]
+): BatchContentToConfirm | null {
+  const rows = changes.map(({ ref, preview }) => ({ ref, content: previewContentToConfirm(preview) }));
+  return rows.every((row): row is BatchContentToConfirm[number] => row.content !== null) ? rows : null;
 }

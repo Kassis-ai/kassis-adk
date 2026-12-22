@@ -210,6 +210,7 @@ export type * from './extend/searchContract.js';
 export type * from './extend/changeContract.js';
 export {
   CHANGE_KINDS,
+  batchContentToConfirm,
   changePreviewMismatches,
   defineChangeOperation,
   previewContentToConfirm,

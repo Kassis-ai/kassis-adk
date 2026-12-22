@@ -1087,7 +1087,7 @@ A published code keeps its number, category and meaning. A retired code is marke
 
 - Severity: error
 - Message: `{operation} was refused because {reason}`
-- Fix: Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form.
+- Fix: Send one batch for one target and one target version, with every change previewed and confirmed. A local reference names an earlier change of the same batch that creates a record, and an operation that uses one needs a batch form. A batch is applied or held for approval as a whole: an answer that is part applied and part held is refused.
 - Reported by: `changeBatchIssues`, `changeBatchResultIssues` and `resolveChangeLocalRefs` in `@kassis/addon-sdk`; a host that declares `changes.batch`
 
 <a id="kadk-625"></a>

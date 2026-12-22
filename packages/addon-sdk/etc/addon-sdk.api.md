@@ -899,6 +899,22 @@ export type AutomationTriggerContribution = {
     hidden?: boolean;
 };
 
+// Warning: (ae-missing-release-tag) "BatchContentToConfirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type BatchContentToConfirm = readonly {
+    readonly ref: string;
+    readonly content: NonNullable<ReturnType<typeof previewContentToConfirm>>;
+}[];
+
+// Warning: (ae-missing-release-tag) "batchContentToConfirm" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function batchContentToConfirm(changes: readonly {
+    readonly ref: string;
+    readonly preview: ChangePreview;
+}[]): BatchContentToConfirm | null;
+
 // Warning: (ae-missing-release-tag) "CallerOnlyCapability" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -1067,7 +1083,7 @@ export type ChangeBatch = {
 // Warning: (ae-missing-release-tag) "ChangeBatchIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type ChangeBatchIssue = 'empty' | 'no_target' | 'duplicate_ref' | 'mixed_target' | 'unknown_ref' | 'ref_not_create';
+export type ChangeBatchIssue = 'empty' | 'no_target' | 'duplicate_ref' | 'mixed_target' | 'unknown_ref' | 'ref_not_create' | 'malformed_ref';
 
 // Warning: (ae-missing-release-tag) "changeBatchIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1081,6 +1097,16 @@ export type ChangeBatchItemResult = ChangeApplyResult | {
     readonly status: 'skipped';
     readonly reason: 'rolled_back';
 };
+
+// Warning: (ae-missing-release-tag) "ChangeBatchOutcome" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type ChangeBatchOutcome = 'applied' | 'held' | 'rolled_back';
+
+// Warning: (ae-missing-release-tag) "changeBatchOutcome" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function changeBatchOutcome(batch: Pick<ConfirmedChangeBatch, 'changes'>, result: unknown): ChangeBatchOutcome | null;
 
 // Warning: (ae-missing-release-tag) "ChangeBatchResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1096,7 +1122,7 @@ export type ChangeBatchResult = {
 // Warning: (ae-missing-release-tag) "ChangeBatchResultIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
-export type ChangeBatchResultIssue = 'shape' | 'missing_result' | 'written_after_rollback' | 'rollback_without_failure' | 'failure_after_commit' | 'applied_on_unapplied';
+export type ChangeBatchResultIssue = 'shape' | 'missing_result' | 'written_after_rollback' | 'rollback_without_failure' | 'failure_after_commit' | 'applied_on_unapplied' | 'held_but_committed' | 'held_without_one_request';
 
 // Warning: (ae-missing-release-tag) "changeBatchResultIssues" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1985,6 +2011,11 @@ export type GuardrailGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 //
 // @public (undocumented)
 export type GuardrailLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
+
+// Warning: (ae-missing-release-tag) "hasMalformedChangeLocalRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function hasMalformedChangeLocalRef(value: unknown): boolean;
 
 // Warning: (ae-missing-release-tag) "HOST_FEATURE_IDS" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
