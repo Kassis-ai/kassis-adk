@@ -114,7 +114,7 @@ describe('batch of confirmed changes', () => {
   it('passes a host that applies together what can be, and says so when it cannot', () => {
     expect(failing({})).toEqual([]);
     const answers = answerContractProbes(contractProbeRequest('changes.batch')).results;
-    const modes = Object.fromEntries(answers.filter((row) => !row.refused).map((row) => [row.id, row.mode]));
+    const modes = Object.fromEntries(answers.filter((row) => !row.refused && row.id.startsWith('batch.apply.')).map((row) => [row.id, row.mode]));
     expect(modes).toEqual({
       'batch.apply.atomic': 'atomic',
       'batch.apply.local-ref': 'atomic',
@@ -158,6 +158,34 @@ describe('batch of confirmed changes', () => {
 
   it('does not send the expected mode to the host', () => {
     for (const probe of contractProbeRequest('changes.batch').probes) expect(probe).not.toHaveProperty('expectMode');
+  });
+});
+
+describe('what was confirmed for a batch, and what its answer means', () => {
+  it('fails a host that hashes each change alone, so a reordered or renamed list is applied', () => {
+    const detail = detailOf('changes.batch', { hashEachChangeAlone: true });
+    expect(detail).toContain('batch.apply.reordered: allowed, expected KADK-619');
+    expect(detail).toContain('batch.apply.renamed: allowed, expected KADK-619');
+  });
+
+  it('fails a host that reports a batch with a held change as applied', () => {
+    const detail = detailOf('changes.batch', { heldCountsAsApplied: true });
+    expect(detail).toContain('batch.result.part-held: allowed, expected KADK-624');
+    expect(detail).toContain('batch.result.held-but-committed: allowed, expected KADK-624');
+    expect(detail).toContain('batch.result.held: mode applied, expected held');
+  });
+
+  it('passes a host that applies, holds or rolls back a batch as a whole', () => {
+    expect(failing({})).toEqual([]);
+    const answers = answerContractProbes(contractProbeRequest('changes.batch'), {}).results;
+    const modes = Object.fromEntries(answers.filter((row) => row.id.startsWith('batch.result.')).map((row) => [row.id, row.mode ?? row.code]));
+    expect(modes).toEqual({
+      'batch.result.applied': 'applied',
+      'batch.result.held': 'held',
+      'batch.result.rolled-back': 'rolled_back',
+      'batch.result.part-held': 'KADK-624',
+      'batch.result.held-but-committed': 'KADK-624',
+    });
   });
 });
 

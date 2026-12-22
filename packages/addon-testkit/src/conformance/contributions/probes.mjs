@@ -58,6 +58,8 @@ export const CONTRACT_PROBE_PATH = '/api/v1/adk/conformance/contracts';
  * @property {'same' | 'mixed'} [versions] the previews returned one target version or two
  * @property {'all' | 'missing'} [previews] every change has a stored preview
  * @property {'none' | 'earlier_create' | 'later' | 'unknown' | 'not_create'} [refs] what a local reference names
+ * @property {'confirmed' | 'reordered' | 'renamed'} [list] the changes to apply against the confirmed list: its order and its local names
+ * @property {'applied' | 'held' | 'rolled_back' | 'part_held' | 'held_but_committed'} [result] the `applyAll` answer a host is handed
  */
 
 const outcomes = (id, rest, expect) => ({ id, feature: 'search.outcomeCounts', ...rest, expect });

@@ -12,11 +12,17 @@ const accept = (id, answers, expect) => change(`changes.preview.answer.${id}`, {
 
 /**
  * One batch: an addon that offers the batch form, a signed-in user, a confirmed proposal, one
- * target at one version, listed keys, every change previewed, no local reference.
+ * target at one version, listed keys, every change previewed, no local reference, and the
+ * changes as they were confirmed: same order, same local names.
  */
 const batch = (id, rest, expect, expectMode) => ({
   id: `batch.apply.${id}`, feature: 'changes.batch', kind: 'applyBatch', keys: 'listed', caller: 'user', proposal: 'confirmed', batch: 'offered',
-  addons: 'one', targets: 'same', versions: 'same', previews: 'all', refs: 'none', ...rest, expect, ...(expectMode ? { expectMode } : {}),
+  addons: 'one', targets: 'same', versions: 'same', previews: 'all', refs: 'none', list: 'confirmed', ...rest, expect, ...(expectMode ? { expectMode } : {}),
+});
+
+/** What the host does with an `applyAll` answer, and what it then tells the person (`mode`). */
+const answer = (id, result, expect, expectMode) => ({
+  id: `batch.result.${id}`, feature: 'changes.batch', kind: 'acceptBatchResult', result, expect, ...(expectMode ? { expectMode } : {}),
 });
 
 export const CHANGE_PROBES = Object.freeze([
@@ -69,6 +75,14 @@ export const CHANGE_PROBES = Object.freeze([
   batch('changed', { proposal: 'changed' }, 'KADK-619'),
   batch('used', { proposal: 'used' }, 'KADK-619'),
   batch('other-user', { proposal: 'other_user' }, 'KADK-619'),
+  batch('reordered', { list: 'reordered' }, 'KADK-619'),
+  batch('renamed', { list: 'renamed', refs: 'earlier_create' }, 'KADK-619'),
+
+  answer('applied', 'applied', null, 'applied'),
+  answer('held', 'held', null, 'held'),
+  answer('rolled-back', 'rolled_back', null, 'rolled_back'),
+  answer('part-held', 'part_held', 'KADK-624'),
+  answer('held-but-committed', 'held_but_committed', 'KADK-624'),
 ]);
 
 export const CHANGE_PROBE_KEYS = Object.freeze({ listed: [CREATE, EDIT], never: [CREATE, NEVER], unlisted: [CREATE, UNLISTED] });

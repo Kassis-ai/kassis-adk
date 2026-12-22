@@ -5,7 +5,7 @@
  */
 import { manifestChangePolicy, manifestRecordTextPolicy, manifestRecordViewPolicy } from '@kassis/addon-sdk';
 
-import { decideBatch } from './fakeHostBatch.test-support.mjs';
+import { decideBatch, decideBatchResult } from './fakeHostBatch.test-support.mjs';
 
 /**
  * Each flag is one way a host gets the contract wrong.
@@ -34,6 +34,8 @@ import { decideBatch } from './fakeHostBatch.test-support.mjs';
  * @property {boolean} [anyLocalRef] apply a batch whatever its local references name
  * @property {boolean} [mixedVersions] apply a batch whose previews saw two versions of the target
  * @property {boolean} [batchWithoutPreviews] apply a batch with a change that has no stored preview
+ * @property {boolean} [hashEachChangeAlone] apply a batch whose changes were reordered or renamed after the confirmation
+ * @property {boolean} [heldCountsAsApplied] report a batch with a change that waits for approval as applied
  * @property {boolean} [refuseAll]
  */
 
@@ -186,6 +188,7 @@ export function answerContractProbes(body, options = {}) {
     results: probes.map((probe) => {
       const manifest = probe.manifest === 'stored' ? body.storedManifest : body.manifest;
       if (probe.kind === 'applyBatch' && !options.refuseAll) return { id: probe.id, ...decideBatch(probe, manifest, options) };
+      if (probe.kind === 'acceptBatchResult' && !options.refuseAll) return { id: probe.id, ...decideBatchResult(probe, options) };
       const code = decide(probe, manifest, options);
       return { id: probe.id, refused: code !== null, code };
     }),
