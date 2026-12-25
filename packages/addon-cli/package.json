@@ -46,7 +46,7 @@
     "@kassis/adk-protocol": "0.5.0",
     "@kassis/adk-ui": "0.5.0",
     "@kassis/addon-testkit": "0.5.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "ajv": "^8.20.0",
     "es-module-lexer": "^2.1.0"
   },
