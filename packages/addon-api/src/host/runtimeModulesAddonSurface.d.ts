@@ -36,6 +36,11 @@ declare module '@kassis/host-sdk' {
   export type { TemplateValidationResult, ComplianceScoreApi } from '@kassis/addon-api/host';
   export { QuestionsRunner } from '@kassis/addon-api/host';
   export type { QuestionsRunnerProps } from '@kassis/addon-api/host';
+  export { hostEvents } from '@kassis/addon-api/host';
+  export type { DocumentFieldHighlightDetail, HighlightRecordRef } from '@kassis/addon-api/host';
+  export type { SearchHighlightDetail, RiskSnapshotEventDetail } from '@kassis/addon-api/host';
+  export type { DateFormatChangedDetail, HostEventMap, HostEventName } from '@kassis/addon-api/host';
+  export type { HostEventHandler, HostEventBus } from '@kassis/addon-api/host';
 }
 
 declare module '@kassis/host-sdk/i18n' {

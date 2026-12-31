@@ -12,6 +12,7 @@ export type { HostComponent, HostOpenProps } from './component.js';
 export * from './documents.js';
 export * from './documentWorkspace.js';
 export * from './echo.js';
+export * from './events.js';
 export * from './entities.js';
 export * from './feedback.js';
 export * from './groups.js';

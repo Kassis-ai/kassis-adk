@@ -49,6 +49,7 @@ describe('@kassis/addon-sdk types', () => {
       path.join(FIXTURES, 'defineAddon.fixture.ts'),
       path.join(FIXTURES, 'approvableDefinition.fixture.ts'),
       path.join(FIXTURES, 'searchAgentContract.fixture.ts'),
+      path.join(FIXTURES, 'cmfTypedDataClient.fixture.ts'),
     ]);
 
     expect(diagnostics).toEqual([]);
