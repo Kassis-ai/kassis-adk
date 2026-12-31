@@ -22,6 +22,14 @@ export interface AddonCaller {
     readonly principal: AddonPrincipal;
 }
 
+// Warning: (ae-missing-release-tag) "AddonCapabilityConsumer" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface AddonCapabilityConsumer<TCapabilities extends Record<string, unknown> = Record<string, unknown>> {
+    // (undocumented)
+    consume<K extends keyof TCapabilities & string>(id: K): TCapabilities[K] | null;
+}
+
 // Warning: (ae-missing-release-tag) "AddonContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -429,6 +437,44 @@ export interface AddonManifestV2 {
     readonly version: string;
 }
 
+// Warning: (ae-missing-release-tag) "AddonModelDelegate" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface AddonModelDelegate<TRow = Record<string, unknown>> {
+    // (undocumented)
+    aggregate(args?: object): Promise<Record<string, unknown>>;
+    // (undocumented)
+    count(args?: object): Promise<number>;
+    // (undocumented)
+    create(args?: object): Promise<TRow>;
+    // (undocumented)
+    createMany(args?: object): Promise<{
+        count: number;
+    }>;
+    // (undocumented)
+    delete(args?: object): Promise<TRow>;
+    // (undocumented)
+    deleteMany(args?: object): Promise<{
+        count: number;
+    }>;
+    // (undocumented)
+    findFirst(args?: object): Promise<TRow | null>;
+    // (undocumented)
+    findMany(args?: object): Promise<TRow[]>;
+    // (undocumented)
+    findUnique(args?: object): Promise<TRow | null>;
+    // (undocumented)
+    groupBy(args?: object): Promise<Array<Record<string, unknown>>>;
+    // (undocumented)
+    update(args?: object): Promise<TRow>;
+    // (undocumented)
+    updateMany(args?: object): Promise<{
+        count: number;
+    }>;
+    // (undocumented)
+    upsert(args?: object): Promise<TRow>;
+}
+
 // Warning: (ae-missing-release-tag) "AddonModule" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -469,6 +515,32 @@ export type AddonPromptPack = {
 // @public
 export type AddonRouter = (...args: never[]) => void | Promise<void>;
 
+// Warning: (ae-missing-release-tag) "AddonRuntimeHostContext" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface AddonRuntimeHostContext<TCapabilities extends Record<string, unknown> = Record<string, unknown>> {
+    // (undocumented)
+    readonly addon?: AddonIdentity;
+    // (undocumented)
+    readonly capabilities?: AddonCapabilityConsumer<TCapabilities>;
+    // (undocumented)
+    readonly core?: CoreFacades;
+    // (undocumented)
+    readonly events?: EventsFacade;
+    // (undocumented)
+    readonly jobs?: JobsFacade;
+    // (undocumented)
+    readonly logger?: AddonLogger;
+    // (undocumented)
+    readonly principal?: PrincipalFacade;
+    // (undocumented)
+    readonly routes?: RoutesFacade;
+    // (undocumented)
+    readonly sql?: SqlNamespace;
+    // (undocumented)
+    readonly tenant?: TenantScope;
+}
+
 // Warning: (ae-missing-release-tag) "AddonSqlParam" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public
@@ -504,6 +576,13 @@ export interface AddonTier2DataClient {
     // (undocumented)
     transaction(statements: readonly AddonDataBatchStatement[]): Promise<AddonDataBatchResult>;
 }
+
+// Warning: (ae-missing-release-tag) "AddonTypedDataClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type AddonTypedDataClient<TModels extends Record<string, AddonModelDelegate<object>>> = Omit<AddonTier1DataClient, '$transaction'> & {
+    $transaction<T>(work: (tx: AddonTypedDataClient<TModels>) => Promise<T>): Promise<T>;
+} & TModels;
 
 // Warning: (ae-missing-release-tag) "AddonTypeMap" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -609,6 +688,16 @@ export type ApprovableFieldsContribution = {
     resolve: (subject: JsonObject) => Promise<JsonObject>;
 };
 
+// Warning: (ae-missing-release-tag) "APPROVAL_UNAVAILABLE_KEY" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const APPROVAL_UNAVAILABLE_KEY = "approvalHold.engineUnavailable";
+
+// Warning: (ae-missing-release-tag) "APPROVAL_UNAVAILABLE_MESSAGE" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const APPROVAL_UNAVAILABLE_MESSAGE = "Approvals are not available right now, so nothing was changed. Try again in a few minutes.";
+
 // Warning: (ae-missing-release-tag) "ApprovalActor" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -644,6 +733,79 @@ export type ApprovalDescribe = (subject: JsonObject, proposedChange: JsonObject 
 // @public (undocumented)
 export type ApprovalGateKind = 'hold_change' | 'hold_action';
 
+// Warning: (ae-missing-release-tag) "ApprovalGuardActor" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalGuardActor {
+    // (undocumented)
+    readonly email: string;
+    // (undocumented)
+    readonly userId: number;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalGuardClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalGuardClient<TSubject extends string = string, TAction extends string = string> {
+    // (undocumented)
+    askApproval(input: ApprovalGuardClientInput<TSubject, TAction>): Promise<ApprovalHoldResult<TSubject, TAction> | null>;
+    // (undocumented)
+    readonly holdNotice: typeof createApprovalHoldNotice;
+    // (undocumented)
+    readonly isHold: typeof isApprovalHoldResult;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalGuardClientInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalGuardClientInput<TSubject extends string = string, TAction extends string = string> {
+    // (undocumented)
+    readonly action: TAction;
+    // (undocumented)
+    readonly actorEmail?: string;
+    // (undocumented)
+    readonly actorId?: number;
+    // (undocumented)
+    readonly proposedChange?: Record<string, unknown> | null;
+    // (undocumented)
+    readonly subjectId: string | number;
+    // (undocumented)
+    readonly subjectType: TSubject;
+    // (undocumented)
+    readonly userId: unknown;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalGuardClientOptions" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalGuardClientOptions {
+    // (undocumented)
+    readonly createBadActorError: (message: string) => unknown;
+    // (undocumented)
+    readonly createUnavailableError: (message: string, messageKey: string, subjectType: string) => unknown;
+    // (undocumented)
+    readonly getEngine: () => ApprovalGuardEngineLike | null;
+    readonly onUnavailable?: (subjectType: string) => void;
+    readonly strictUserId?: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalGuardEngineLike" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalGuardEngineLike {
+    // (undocumented)
+    guard(input: {
+        subjectType: string;
+        subjectId: string;
+        action: string;
+        proposedChange?: Record<string, unknown> | null;
+        actor: ApprovalGuardActor;
+    }): Promise<{
+        readonly status?: unknown;
+        readonly requestId?: unknown;
+    } | null | undefined>;
+}
+
 // Warning: (ae-missing-release-tag) "ApprovalGuardInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -669,6 +831,40 @@ export type ApprovalGuardResult = {
 } | {
     readonly status: 'unavailable';
 };
+
+// Warning: (ae-missing-release-tag) "ApprovalHoldNotice" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalHoldNotice<TSubject extends string = string, TAction extends string = string> {
+    // (undocumented)
+    readonly action: TAction;
+    // (undocumented)
+    readonly approvalRequestId: string;
+    // (undocumented)
+    readonly messageKey: `holdNotice.${TSubject}.${TAction}`;
+    // (undocumented)
+    readonly pendingApproval: true;
+    // (undocumented)
+    readonly subjectType: TSubject;
+    // (undocumented)
+    readonly success: true;
+}
+
+// Warning: (ae-missing-release-tag) "ApprovalHoldResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface ApprovalHoldResult<TSubject extends string = string, TAction extends string = string> {
+    // (undocumented)
+    readonly action: TAction;
+    // (undocumented)
+    readonly approvalRequestId: string;
+    // (undocumented)
+    readonly pendingApproval: true;
+    // (undocumented)
+    readonly status: 'pending';
+    // (undocumented)
+    readonly subjectType: TSubject;
+}
 
 // Warning: (ae-missing-release-tag) "ApprovalOutcome" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -1405,6 +1601,16 @@ export interface CoreFacades {
     // (undocumented)
     readonly users: UsersFacade;
 }
+
+// Warning: (ae-missing-release-tag) "createApprovalGuardClient" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function createApprovalGuardClient<TSubject extends string = string, TAction extends string = string>(options: ApprovalGuardClientOptions): ApprovalGuardClient<TSubject, TAction>;
+
+// Warning: (ae-missing-release-tag) "createApprovalHoldNotice" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function createApprovalHoldNotice<TSubject extends string = string, TAction extends string = string>(subjectType: TSubject, action: TAction, requestId: string): ApprovalHoldNotice<TSubject, TAction>;
 
 // Warning: (ae-missing-release-tag) "createKadkIssue" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -2150,6 +2356,11 @@ export type InvestigationTemplateDefaults = {
     triggerDescription?: string;
     keyQuestion?: string;
 };
+
+// Warning: (ae-missing-release-tag) "isApprovalHoldResult" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export function isApprovalHoldResult(value: unknown): value is ApprovalHoldResult;
 
 // Warning: (ae-missing-release-tag) "isChangeLocalRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //

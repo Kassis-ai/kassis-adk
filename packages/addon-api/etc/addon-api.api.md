@@ -1717,6 +1717,14 @@ export interface CrossWidgetFilter {
     isItemSelected: (entityType: string, entityId: string) => boolean;
 }
 
+// Warning: (ae-missing-release-tag) "DateFormatChangedDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface DateFormatChangedDetail {
+    // (undocumented)
+    dateFormat: string;
+}
+
 // Warning: (ae-missing-release-tag) "defineMcpTool" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -2030,6 +2038,18 @@ export interface DocumentApi {
     upload: (input: Record<string, unknown> | FormData) => Promise<unknown>;
     // (undocumented)
     uploadBlob(formData: FormData): Promise<unknown>;
+}
+
+// Warning: (ae-missing-release-tag) "DocumentFieldHighlightDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface DocumentFieldHighlightDetail {
+    // (undocumented)
+    documentId: string | number;
+    // (undocumented)
+    find: string;
+    // (undocumented)
+    page: number;
 }
 
 // Warning: (ae-missing-release-tag) "DocumentFilterParams" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
@@ -2908,6 +2928,14 @@ export function hashAddonContentFiles(
 files: ReadonlyArray<{ relativePath: string; absolutePath: string }>
 ): Promise<string>;
 
+// Warning: (ae-missing-release-tag) "HighlightRecordRef" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type HighlightRecordRef = string | {
+    type?: string;
+    id?: string | number | null;
+};
+
 // Warning: (ae-missing-release-tag) "HOST_SDK_VERSION" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -3014,6 +3042,55 @@ export interface HostContextProviderProps {
     // (undocumented)
     value?: HostContext;
 }
+
+// Warning: (ae-missing-release-tag) "HostEventBus" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface HostEventBus {
+    // (undocumented)
+    emit<K extends HostEventName>(...args: HostEventMap[K] extends void ? [event: K] : [event: K, detail: HostEventMap[K]]): void;
+    // (undocumented)
+    on<K extends HostEventName>(event: K, handler: HostEventHandler<K>): () => void;
+}
+
+// Warning: (ae-missing-release-tag) "HostEventHandler" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type HostEventHandler<K extends HostEventName> = HostEventMap[K] extends void ? () => void : (detail: HostEventMap[K]) => void;
+
+// Warning: (ae-missing-release-tag) "HostEventMap" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface HostEventMap {
+    // (undocumented)
+    'investigation-graph-redo': void;
+    // (undocumented)
+    'investigation-graph-undo': void;
+    // (undocumented)
+    'investigation-highlight-records': SearchHighlightDetail;
+    // (undocumented)
+    'kassis-look-changed': void;
+    // (undocumented)
+    'kassis:addons-ready': void;
+    // (undocumented)
+    'kassis:document-field-highlight': DocumentFieldHighlightDetail;
+    // (undocumented)
+    'kassis:risk:snapshot-current': RiskSnapshotEventDetail;
+    // (undocumented)
+    'kassis:search-highlight': SearchHighlightDetail;
+    // (undocumented)
+    'kassis:settings:date-format': DateFormatChangedDetail;
+}
+
+// Warning: (ae-missing-release-tag) "HostEventName" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type HostEventName = keyof HostEventMap;
+
+// Warning: (ae-missing-release-tag) "hostEvents" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export const hostEvents: HostEventBus;
 
 // Warning: (ae-missing-release-tag) "HostGraphApi" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -5619,6 +5696,16 @@ export interface RiskSnapshotDetail {
     version: number;
 }
 
+// Warning: (ae-missing-release-tag) "RiskSnapshotEventDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export type RiskSnapshotEventDetail = RiskSnapshotCurrentDetail & {
+    domain?: string;
+    version?: number;
+    score?: number;
+    level?: string;
+};
+
 // Warning: (ae-missing-release-tag) "RiskSnapshotQuery" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
 // @public (undocumented)
@@ -5775,6 +5862,32 @@ export interface SearchClearButtonProps {
     onClear: () => void;
     // (undocumented)
     visible: boolean;
+}
+
+// Warning: (ae-missing-release-tag) "SearchHighlightDetail" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+//
+// @public
+export interface SearchHighlightDetail {
+    // (undocumented)
+    [key: string]: unknown;
+    // (undocumented)
+    connectionIds?: string[];
+    // (undocumented)
+    graphId?: string | number | null;
+    // (undocumented)
+    id?: string | number;
+    // (undocumented)
+    ids?: Array<string | number>;
+    // (undocumented)
+    kind?: string;
+    // (undocumented)
+    label?: string;
+    // (undocumented)
+    nodeIds?: string[];
+    // (undocumented)
+    query?: string;
+    // (undocumented)
+    recordIds?: HighlightRecordRef[];
 }
 
 // Warning: (ae-missing-release-tag) "SearchInput" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)

@@ -48,6 +48,7 @@ export type {
   AddonTier2DataClient,
   SqlValue,
 } from './context/dataClient.js';
+export type * from './context/typedDataClient.js';
 export type {
   AddonEvent,
   AddonFetchInit,
@@ -216,6 +217,7 @@ export {
   previewContentToConfirm,
 } from './extend/changeContract.js';
 export * from './extend/changeBatch.js';
+export * from './extend/approvalGuard.js';
 export {
   HOST_FEATURE_IDS,
   HOST_FEATURE_METHODS,
