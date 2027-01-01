@@ -131,7 +131,7 @@ export declare function CaseAuditTab(input: CaseAuditTabProps): ReactNode;
 export interface CaseChatWidgetProps {
   caseData: { id: string | number; discussion_messages?: CaseDiscussionMessage[] | null };
   currentUser?: { id?: string | number; email?: string; full_name?: string; username?: string;
-    user_role?: string; role?: string; profile_picture_url?: string; avatar_url?: string } | null;
+    profile_picture_url?: string; avatar_url?: string } | null;
   onUpdateCaseMessages: (messages: CaseDiscussionMessage[]) => void;
   onClose?: () => void;
   isOpen?: boolean;

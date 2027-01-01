@@ -45,6 +45,7 @@ verified: 2026-12-08
 - Engine: `packages/addon-cli/src/kit/engine/`. Signing, certify, budgets, guardrails, and the scaffold live here.
 - BRD: `packages/addon-cli/src/kit/brd/`. Questions, order check, and PDF text extraction.
 - MCP: `packages/addon-cli/src/kit/cli/kassis-adk-mcp.mjs`, `mcpServer.ts`, and `mcpDiscovery.ts`.
+- Event catalogue: `packages/addon-cli/src/kit/discovery/platform-events.json`. Edited by hand. Kassis compares each schema with its own host file, so content and `version` must match it. A removed field needs the next `version`.
 - Client-doc mirror: `packages/addon-cli/src/kit/client-docs/`. Search index: `packages/addon-cli/src/kit/discovery/docs-index.json`.
 - Prepack: `packages/addon-cli/prepack.mjs` writes gitignored `lib/`.
 

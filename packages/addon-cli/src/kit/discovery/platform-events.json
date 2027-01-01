@@ -242,7 +242,7 @@
       "source": "platform",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "version": 3,
+        "version": 4,
         "compatibility": "backward",
         "type": "object",
         "eventName": "calendar.event_deleted",
@@ -308,12 +308,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -344,7 +338,7 @@
       "source": "platform",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "eventName": "calendar.event_purged",
@@ -381,12 +375,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -400,7 +388,7 @@
       "source": "platform",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "eventName": "calendar.event_restored",
@@ -437,12 +425,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -1202,7 +1184,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "case.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -1235,12 +1217,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -2239,7 +2215,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "case.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -2272,12 +2248,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -2292,7 +2262,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "case.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -2325,12 +2295,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -3028,7 +2992,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "control-room.breach.escalated",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "additionalProperties": false,
@@ -3142,12 +3106,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -3167,7 +3125,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "control-room.clearance.approved",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "additionalProperties": false,
@@ -3324,12 +3282,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -3432,7 +3384,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "control-room.wallcross.approved",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "additionalProperties": false,
@@ -3529,12 +3481,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -3901,7 +3847,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "document.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -3934,12 +3880,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -4292,7 +4232,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "document.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -4325,12 +4265,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -4345,7 +4279,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "document.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -4378,12 +4312,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -6246,7 +6174,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "iam.permission_cache.invalidated",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -6258,9 +6186,6 @@
               "string",
               "number"
             ]
-          },
-          "role": {
-            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6305,13 +6230,12 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "iam.user.created",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
           "userId",
           "email",
-          "role",
           "departmentIds"
         ],
         "properties": {
@@ -6323,12 +6247,6 @@
           },
           "email": {
             "type": "string"
-          },
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "departmentIds": {
             "type": "array",
@@ -6369,13 +6287,12 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "iam.user.updated",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
           "userId",
           "email",
-          "role",
           "departmentIds"
         ],
         "properties": {
@@ -6387,12 +6304,6 @@
           },
           "email": {
             "type": "string"
-          },
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "departmentIds": {
             "type": "array",
@@ -6898,7 +6809,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "investigation.created",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "additionalProperties": false,
@@ -7086,12 +6997,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -7242,7 +7147,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "investigation.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -7275,12 +7180,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -8441,7 +8340,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "investigation.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -8474,12 +8373,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -8494,7 +8387,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "investigation.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -8527,12 +8420,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -9205,7 +9092,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "investigation.updated",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "additionalProperties": false,
@@ -9415,12 +9302,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -9705,6 +9586,56 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "knowledge_base.entry_deleted",
+        "version": 3,
+        "compatibility": "backward",
+        "type": "object",
+        "required": [
+          "family",
+          "id",
+          "actor"
+        ],
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "object",
+            "required": [
+              "userId",
+              "userEmail"
+            ],
+            "properties": {
+              "userId": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "knowledge_base.entry_purged",
+      "source": "platform",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "eventName": "knowledge_base.entry_purged",
         "version": 2,
         "compatibility": "backward",
         "type": "object",
@@ -9741,68 +9672,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "knowledge_base.entry_purged",
-      "source": "platform",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "eventName": "knowledge_base.entry_purged",
-        "version": 1,
-        "compatibility": "backward",
-        "type": "object",
-        "required": [
-          "family",
-          "id",
-          "actor"
-        ],
-        "properties": {
-          "family": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "actor": {
-            "type": "object",
-            "required": [
-              "userId",
-              "userEmail"
-            ],
-            "properties": {
-              "userId": {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              "userEmail": {
-                "type": "string"
-              },
-              "userName": {
-                "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -9817,7 +9686,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "knowledge_base.entry_restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -9853,12 +9722,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -9956,7 +9819,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "list.archived",
-        "version": 2,
+        "version": 3,
         "compatibility": "backward",
         "type": "object",
         "properties": {
@@ -10002,12 +9865,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -10082,7 +9939,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "list.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -10118,12 +9975,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -10281,7 +10132,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "list.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -10317,12 +10168,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -10337,7 +10182,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "list.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -10373,12 +10218,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -10995,7 +10834,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "party.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -11031,12 +10870,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -11247,7 +11080,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "party.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -11283,12 +11116,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -11548,7 +11375,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "party.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -11584,12 +11411,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -12421,7 +12242,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "record.archived",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -12457,12 +12278,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -12477,7 +12292,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "record.deleted",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -12513,12 +12328,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -12557,7 +12366,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "record.purged",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -12593,12 +12402,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
@@ -12613,7 +12416,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "eventName": "record.restored",
-        "version": 1,
+        "version": 2,
         "compatibility": "backward",
         "type": "object",
         "required": [
@@ -12649,12 +12452,6 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               }
             },
             "additionalProperties": false
