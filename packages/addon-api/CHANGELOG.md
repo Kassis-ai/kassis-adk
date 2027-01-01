@@ -1,5 +1,26 @@
 # @kassis/addon-api
 
+## 0.6.0
+
+### Minor Changes
+
+- 32b8f37: Closed access defaults, additive in host API 1. An addon that installs today still installs.
+  
+  - A `resourceTypes[]` entry that lists no `viewPermissions` is open to nobody. `kassis-addon check` warns with KADK-133. `manifestRecordViewPolicy` and `manifestAccessFindings` give a host the same reading, and `validateManifestV2` is unchanged. New host feature `records.viewPermissions`, refused with KADK-622.
+  - `registerDocumentable`, `registerLinkable` and `registerFlaggable` take an optional `canAccessOwner(caller, ownerId, action)`, where `action` is `view` or `edit`. Without a rule nobody may open what hangs on the record: `ownerAccessFinding` reports the warning KADK-229, and a host that lists the feature refuses each read and write with KADK-625. `ownerAccessAllows` is the decision a host enforces. New host features `owners.access` and `owners.flagAccess`.
+  - `@kassis/addon-testkit`: `exerciseOutsiders` runs every handler and route of every declared record type as two people who may not open the record and as one who may. The first outsider holds no permission. The second holds the type's view permissions and is not on the record, so a handler that checks the permission and never the record fails. The whole answer is read: a count or a facet is an answer, and a refusal that carries more than a code and a message is an issue. `kassis-host-conformance` probes the new features, including `records.outsider`, only on a host that lists them. The fake `guards.permission` and `guards.anyOf` throw when no permission is named. The host refuses an empty `anyOf` the same way, and an empty `permission` only when a request arrives.
+  - `manifestSurface` and `diffManifestSurface` show record text that leaves the addon and changes it may draft, as `index:<type>=copy`, `ai:<type>` and `propose:<key>` in `dataAccess`. A manifest without those fields gives the same output as before.
+- 05f5880: Add batched additive host API 1 contracts (CMF-08, CMF-07, CMF-17).
+  
+  - **CMF-08 (`@kassis/addon-sdk`)**: Add pure TypeScript fail-closed approval guard helpers (`APPROVAL_UNAVAILABLE_KEY`, `APPROVAL_UNAVAILABLE_MESSAGE`, `createApprovalHoldNotice`, `isApprovalHoldResult`, `createApprovalGuardClient`, and supporting types including `ApprovalGuardClientInput`, `ApprovalGuardClientOptions`, `ApprovalGuardClient`, `ApprovalGuardEngineLike`, `ApprovalGuardActor`, `ApprovalHoldResult`, and `ApprovalHoldNotice`). The existing facade-level `ApprovalGuardInput` in `coreFacades.ts` is unchanged.
+  - **CMF-07 (`@kassis/addon-sdk`)**: Add additive typed Prisma-style delegate and runtime host context types (`AddonModelDelegate`, `AddonTypedDataClient`, `AddonCapabilityConsumer`, and `AddonRuntimeHostContext`) without altering `AddonTier1DataClient` or `AddonContext`.
+  - **CMF-17 (`@kassis/addon-api`)**: Add typed host↔addon DOM event bridge contract (`events.ts`, re-exported from `@kassis/addon-api/host` and declared on `@kassis/host-sdk`): `hostEvents`, `HostEventBus`, `HostEventMap`, `HostEventName`, `HostEventHandler`, `DocumentFieldHighlightDetail`, `HighlightRecordRef`, `SearchHighlightDetail`, `RiskSnapshotEventDetail` (extending the existing `RiskSnapshotCurrentDetail`), and `DateFormatChangedDetail`.
+- 237edca: The contract no longer describes a person by a role label. Access comes from permissions: use `hasPermission` in a page and `ctx.users.hasPermission` on the server. Host API stays 1.
+  
+  - `@kassis/addon-api`: `CaseChatWidgetProps.currentUser` no longer declares `user_role` and `role`. The host widget does not read them. An addon that writes either name in an object literal for that prop removes it. This is a removal from a public type, so it is a breaking bump of the 0.x line.
+  - `@kassis/addon-cli`, event catalogue of `list_events` and `get_event_schema`: `iam.user.created` and `iam.user.updated` version 2 have no `role`, which was required in version 1. `iam.permission_cache.invalidated` version 2 has no `role`. The 31 events that carried an optional `actor.roles` move to their next version without it. A subscriber that read either field stops reading it and asks for the permission it needs. The version a host emits is the one in its own schema files.
+  - `@kassis/addon-cli`, client docs: the tiers page says that an addon's service account carries no role name and holds no permission until an operator grants one.
+
 ## 0.5.0
 
 ### Minor Changes
