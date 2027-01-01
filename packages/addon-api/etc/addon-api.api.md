@@ -966,8 +966,6 @@ export interface CaseChatWidgetProps {
         email?: string;
         full_name?: string;
         username?: string;
-        user_role?: string;
-        role?: string;
         profile_picture_url?: string;
         avatar_url?: string;
     } | null;

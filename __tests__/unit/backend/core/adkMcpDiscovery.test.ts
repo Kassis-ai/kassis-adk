@@ -111,6 +111,28 @@ describe('offline ADK MCP discovery tools (S2.38 / S2.50)', () => {
     expect(body.type).toBe('object');
   });
 
+  it('no event schema describes a person by a role label', () => {
+    for (const name of ['iam.user.created', 'iam.user.updated', 'iam.permission_cache.invalidated']) {
+      const schema = getEventSchema({ name }).data.schema as {
+        version: number;
+        required: string[];
+        properties: Record<string, unknown>;
+      };
+      expect(schema.version).toBe(2);
+      expect(schema.required).not.toContain('role');
+      expect(schema.properties).not.toHaveProperty('role');
+    }
+
+    const events = listEvents({}).data.events as { name: string }[];
+    expect(events.length).toBeGreaterThan(0);
+    for (const { name } of events) {
+      const schema = getEventSchema({ name }).data.schema as {
+        properties?: { actor?: { properties?: Record<string, unknown> } };
+      };
+      expect(Object.keys(schema.properties?.actor?.properties ?? {}), name).not.toContain('roles');
+    }
+  });
+
   it('search_docs finds bundled ADK documentation without network', () => {
     const result = searchDocs({ query: 'tier matrix' });
     expect(result.ok).toBe(true);

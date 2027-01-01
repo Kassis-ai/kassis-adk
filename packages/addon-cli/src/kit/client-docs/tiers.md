@@ -5,7 +5,7 @@ Tier 2 process isolation is accident isolation until the container runner is the
 **Status:** GA
 **Version checked:** 2026-10-28
 **Technical owner:** Platform Engineering (ADK)
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2027-01-01
 
 ## Tier 1
 
@@ -31,7 +31,7 @@ When the restart limit or the health-failure limit is hit, the supervisor disabl
 
 The child does not import core and does not receive `DATABASE_URL` or the host environment. `initialize(ctx)` runs in the child. Calls shaped `ctx.<facade>.<method>` go over the same JSON-RPC line to the facade objects `createAddonContext` builds for tier 1. The manifest policy and `AddonAccessGuard` are unchanged. The host inserts the addon's service principal. The child cannot choose that principal or a schema or role name.
 
-The host provisions one IAM user per addon, `addon.<id>@service.kassis.local`, with role `addon_service`. That role has no grants until an operator adds them. A call the account cannot make is refused (KADK-615). A route permission that is not in the manifest is refused (KADK-216). The child cannot call `ctx.core.approvals.applyRegistered`. That call would let it choose `decidedBy`. The host delivers `approval.apply` when the engine approves a record type the addon owns. The delivered context includes `principal`, issued for the approver.
+The host provisions one IAM user per addon, `addon.<id>@service.kassis.local`. The account holds no permission until an operator grants one. The host recognises the account by that address, not by a role name. A call the account cannot make is refused (KADK-615). A route permission that is not in the manifest is refused (KADK-216). The child cannot call `ctx.core.approvals.applyRegistered`. That call would let it choose `decidedBy`. The host delivers `approval.apply` when the engine approves a record type the addon owns. The delivered context includes `principal`, issued for the approver.
 
 `ctx.events.subscribe`, `ctx.jobs.register`, and `ctx.jobs.schedule` are registered on the host during `initialize()`. The host delivers them with `event.deliver` and `job.run`. A failed event delivery is written to the existing domain-events queue and retried there. A failed job stays on the job queue that `ctx.jobs` already uses. A child crash does not drop that work.
 
@@ -67,6 +67,7 @@ These keys are read from Settings. A missing or invalid value refuses to start t
 
 | Date       | Change                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2027-01-01 | The addon service account carries no role name. It holds no permission until an operator grants one. |
 | 2026-12-22 | `ctx.extend.registerOutcomeCounts`, `registerIndexText`, `registerChangeOperation` and `ctx.capabilities.consumeFor` are on the tier matrix for tier 1 only. Tier 2 follows when a host forwards them. |
 | 2026-12-18 | Approval outcome hooks and appliers receive `ctx.principal` for the approver. `describe` on `registerApprovable` is optional. `ctx.core.approvals.isEnforced` is removed with the cutover gate. |
 | 2026-11-19 | A tier 2 MCP tool handler receives `(args, ctx)`. `acme-swift-approval` no longer keeps `ctx` in module state. |
